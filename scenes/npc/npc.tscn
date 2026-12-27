@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/npc/npc.gd" id="1_npc"]
 [ext_resource type="Resource" path="res://resources/npc_stats.tres" id="2_stats"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/npc/states/watch_show_state.gd" id="9_watch"]
 [ext_resource type="Script" path="res://scripts/npc/states/drink_state.gd" id="10_drink"]
 [ext_resource type="Script" path="res://scripts/npc/states/sleep_state.gd" id="11_sleep"]
+[ext_resource type="Script" path="res://scripts/npc/states/call_police_state.gd" id="12_call"]
 
 [sub_resource type="RectangleShape2D" id="Shape_feet"]
 size = Vector2(12, 6)
@@ -48,12 +49,18 @@ offset_bottom = -17.0
 mouse_filter = 2
 color = Color(0.1, 0.08, 0.1, 1)
 
+[node name="TargetMarker" type="Polygon2D" parent="."]
+visible = false
+z_index = 9
+color = Color(1, 0.45, 0.05, 1)
+polygon = PackedVector2Array(-5, -33, 5, -33, 0, -26)
+
 [node name="StatusLabel" type="Label" parent="."]
 z_index = 10
 offset_left = -12.0
-offset_top = -46.0
+offset_top = -54.0
 offset_right = 12.0
-offset_bottom = -23.0
+offset_bottom = -31.0
 mouse_filter = 2
 theme_override_constants/outline_size = 4
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -108,3 +115,8 @@ status_color = Color(1, 0.9, 0.3, 1)
 
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("8_dead")
+
+[node name="CallPolice" type="Node" parent="StateMachine"]
+script = ExtResource("12_call")
+status_text = "TEL"
+status_color = Color(1, 0.6, 0.2, 1)

@@ -6,6 +6,7 @@ var _time_left: float = 0.0
 
 
 func enter() -> void:
+	npc.killer_identified = true
 	_time_left = npc.stats.panic_duration
 	_flee()
 
@@ -17,10 +18,14 @@ func exit() -> void:
 func physics_update(delta: float) -> void:
 	_time_left -= delta
 	if _time_left <= 0.0:
-		# Provisoire : passera à CALL_POLICE à l'étape 5.
-		npc.resume_routine()
+		npc.change_state(^"CallPolice")
 	elif not npc.is_moving() or npc.is_stuck():
 		_flee()
+
+
+## Déjà en fuite : ne pas relancer le délai, sinon il n'appellerait jamais.
+func on_murder_seen() -> void:
+	pass
 
 
 ## Un PNJ en fuite ne s'arrête pas pour regarder un corps.

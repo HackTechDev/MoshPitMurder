@@ -7,6 +7,9 @@
 [ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="5_npc"]
 [ext_resource type="Script" path="res://scripts/level/crowd_zone.gd" id="6_zone"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="7_hud"]
+[ext_resource type="Script" path="res://scripts/police/police_dispatcher.gd" id="8_police"]
+[ext_resource type="Resource" path="res://resources/police_stats.tres" id="9_police_stats"]
+[ext_resource type="PackedScene" path="res://scenes/police/officer.tscn" id="10_officer"]
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_level"]
 outlines = Array[PackedVector2Array]([PackedVector2Array(0, 0, 640, 0, 640, 360, 0, 360)])
@@ -84,4 +87,12 @@ mouse_filter = 2
 script = ExtResource("6_zone")
 kind = 2
 
-[node name="Hud" parent="." instance=ExtResource("7_hud")]
+[node name="PoliceDispatcher" type="Node" parent="." node_paths=PackedStringArray("entities", "exit_point") groups=["police_dispatcher"]]
+script = ExtResource("8_police")
+stats = ExtResource("9_police_stats")
+officer_scene = ExtResource("10_officer")
+entities = NodePath("../Entities")
+exit_point = NodePath("../ExitPoint")
+
+[node name="Hud" parent="." node_paths=PackedStringArray("police_dispatcher") instance=ExtResource("7_hud")]
+police_dispatcher = NodePath("../PoliceDispatcher")

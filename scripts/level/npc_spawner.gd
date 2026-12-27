@@ -2,6 +2,8 @@ class_name NpcSpawner
 extends Node
 ## Fait apparaître les festivaliers dans les zones accessibles depuis la sortie.
 
+signal crowd_spawned(npcs: Array[Npc])
+
 @export var npc_scene: PackedScene
 @export_range(0, 200) var npc_count: int = 30
 ## Parent des PNJ, trié en Y.
@@ -12,12 +14,17 @@ extends Node
 
 func _ready() -> void:
 	var map: RID = exit_point.get_world_2d().navigation_map
+	# Au moins une frame d'attente : après une relance, le serveur connaît encore l'ancien niveau.
+	await get_tree().physics_frame
 	while not _is_navigation_ready(map):
 		await get_tree().physics_frame
+	var npcs: Array[Npc] = []
 	for i: int in npc_count:
 		var npc: Npc = npc_scene.instantiate()
 		npc.position = NavigationUtils.random_reachable_point(map, exit_point.global_position)
 		entities.add_child(npc)
+		npcs.append(npc)
+	crowd_spawned.emit(npcs)
 
 
 ## Le serveur de navigation ne prend le niveau en compte qu'après quelques frames.

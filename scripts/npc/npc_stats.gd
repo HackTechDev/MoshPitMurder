@@ -51,6 +51,9 @@ extends Resource
 @export_range(0.0, 5.0, 0.05, "suffix:s") var noise_reaction_time: float = 0.6
 @export_range(0.0, 60.0, 0.1, "suffix:s") var investigate_duration: float = 2.0
 
+@export_group("Appel à la police")
+@export_range(0.0, 60.0, 0.1, "suffix:s") var call_duration: float = 4.0
+
 @export_group("Apparence provisoire")
 # Constructeur explicite obligatoire : avec un simple [Color.GRAY], les couleurs du .tres
 # sont perdues à l'export.

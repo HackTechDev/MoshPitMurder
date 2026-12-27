@@ -9,6 +9,7 @@ bg_color = Color(0.06, 0.06, 0.08, 1)
 bg_color = Color(1, 1, 1, 1)
 
 [node name="Hud" type="CanvasLayer"]
+process_mode = 3
 script = ExtResource("1_hud")
 
 [node name="ConcertGauge" type="ProgressBar" parent="."]
@@ -33,3 +34,60 @@ theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 10
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="TargetsLabel" type="Label" parent="."]
+offset_left = 8.0
+offset_top = 1.0
+offset_right = 160.0
+offset_bottom = 15.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="PoliceLabel" type="Label" parent="."]
+offset_left = 430.0
+offset_top = 1.0
+offset_right = 632.0
+offset_bottom = 15.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 2
+vertical_alignment = 1
+theme_override_colors/font_color = Color(1, 0.6, 0.3, 1)
+
+[node name="ResultPanel" type="ColorRect" parent="."]
+visible = false
+offset_top = 130.0
+offset_right = 640.0
+offset_bottom = 230.0
+color = Color(0, 0, 0, 0.8)
+
+[node name="ResultLabel" type="Label" parent="ResultPanel"]
+offset_left = 0.0
+offset_top = 14.0
+offset_right = 640.0
+offset_bottom = 58.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HintLabel" type="Label" parent="ResultPanel"]
+offset_left = 0.0
+offset_top = 64.0
+offset_right = 640.0
+offset_bottom = 84.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "R pour recommencer"

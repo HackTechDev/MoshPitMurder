@@ -64,5 +64,6 @@ func _approach() -> void:
 func _finish() -> void:
 	if _has_body():
 		npc.known_bodies.append(npc.inspected_body)
-	# Provisoire : passera à CALL_POLICE à l'étape 5 si un corps a été trouvé.
-	npc.resume_routine()
+		npc.change_state(^"CallPolice")
+	else:
+		npc.resume_routine()

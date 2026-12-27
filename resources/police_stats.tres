@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PoliceStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/police/police_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+arrival_delay = 10.0
+max_chasers = 3
+chase_speed = 85.0
+arrest_distance = 14.0
+walk_speed = 60.0
+collect_distance = 16.0
+collect_duration = 2.0

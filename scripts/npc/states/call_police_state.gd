@@ -1,0 +1,41 @@
+class_name CallPoliceState
+extends NpcState
+## CALL_POLICE : le PNJ téléphone, à l'arrêt. S'il meurt avant la fin, l'appel est annulé.
+
+var _time_left: float = 0.0
+
+
+func enter() -> void:
+	_time_left = npc.stats.call_duration
+	npc.stop()
+
+
+func physics_update(delta: float) -> void:
+	_time_left -= delta
+	if _time_left > 0.0:
+		return
+	_report()
+	npc.resume_routine()
+
+
+## Il découvre le tueur pendant qu'il signale un corps : il fuit, puis rappellera.
+func on_murder_seen() -> void:
+	if not npc.killer_identified:
+		super()
+
+
+func on_body_seen(_body: Npc) -> void:
+	pass
+
+
+func on_noise_heard(_source: Vector2) -> void:
+	pass
+
+
+func _report() -> void:
+	var dispatcher: PoliceDispatcher = get_tree().get_first_node_in_group(&"police_dispatcher")
+	if npc.killer_identified:
+		npc.killer_identified = false
+		dispatcher.report_killer()
+	elif is_instance_valid(npc.inspected_body):
+		dispatcher.report_body(npc.inspected_body)

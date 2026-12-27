@@ -3,6 +3,8 @@ extends CharacterBody2D
 ## Festivalier. L'origine du nœud est placée aux pieds.
 ## Les états décident quoi faire, ce script s'occupe du déplacement et de l'apparence.
 
+signal died
+
 @export var stats: NpcStats
 
 @export_group("Apparence provisoire")
@@ -15,6 +17,8 @@ extends CharacterBody2D
 var facing: Vector2 = Vector2.DOWN
 ## Dernier endroit où le PNJ a vu le tueur.
 var threat_position: Vector2
+## Vrai si le PNJ sait qui est le tueur et ne l'a pas encore dénoncé.
+var killer_identified: bool = false
 ## Corps que le PNJ va regarder (null s'il a seulement entendu un bruit).
 var inspected_body: Npc
 ## Endroit que le PNJ va inspecter.
@@ -38,6 +42,7 @@ var _last_progress_position: Vector2
 @onready var _placeholder: ColorRect = $Placeholder
 @onready var _face: Node2D = $Face
 @onready var _blood: ColorRect = $Blood
+@onready var _target_marker: Node2D = $TargetMarker
 @onready var _status_label: Label = $StatusLabel
 
 
@@ -141,9 +146,15 @@ func is_dead() -> bool:
 	return is_in_group(&"bodies")
 
 
+## Désigne ce PNJ comme une cible à éliminer.
+func mark_as_target() -> void:
+	_target_marker.show()
+
+
 ## Appelée par le tueur.
 func die() -> void:
 	change_state(^"Dead")
+	died.emit()
 
 
 ## Transforme le PNJ en corps : plus de déplacement, de vision ni de collision.
@@ -159,6 +170,7 @@ func become_body() -> void:
 	_placeholder.size = body_rect.size
 	_placeholder.color = _placeholder.color.darkened(body_darkening)
 	_face.hide()
+	_target_marker.hide()
 	_blood.show()
 
 
