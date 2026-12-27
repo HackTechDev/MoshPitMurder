@@ -1,0 +1,8 @@
+# Cache et fichiers générés par Godot
+.godot/
+/android/
+
+# Exports
+/build/
+/export/
+export_credentials.cfg
