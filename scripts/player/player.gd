@@ -103,6 +103,10 @@ func _try_kill() -> void:
 	_cooldown_left = kill_cooldown
 	_murder_time_left = murder_visible_duration
 	victim.die()
+	AudioManager.play(&"stab")
+	# Pendant un morceau, le cri est couvert par la musique.
+	if not ConcertManager.is_song_playing():
+		AudioManager.play(&"death")
 	_alert_listeners()
 
 
@@ -130,12 +134,14 @@ func _try_pick_up() -> void:
 		return
 	_carried_body = body
 	_carried_body.is_carried = true
+	AudioManager.play(&"pick_up")
 
 
 func _drop_body() -> void:
 	_carried_body.global_position = global_position
 	_carried_body.is_carried = false
 	_carried_body = null
+	AudioManager.play(&"drop")
 
 
 func _find_nearest(candidates: Array) -> Npc:

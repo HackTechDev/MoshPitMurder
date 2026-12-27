@@ -36,6 +36,7 @@ func _on_crowd_spawned(npcs: Array[Npc]) -> void:
 
 func _on_target_died() -> void:
 	_targets_killed += 1
+	AudioManager.play(&"target_down")
 	_hud.show_targets(_targets_killed, target_count)
 	if _targets_killed >= target_count:
 		_end_game(true)
@@ -47,8 +48,10 @@ func _end_game(victory: bool) -> void:
 	_game_over = true
 	get_tree().paused = true
 	_hud.show_result(victory)
+	AudioManager.play(&"victory" if victory else &"defeat")
 
 
 func _restart() -> void:
 	get_tree().paused = false
+	AudioManager.stop_all()
 	get_tree().reload_current_scene()

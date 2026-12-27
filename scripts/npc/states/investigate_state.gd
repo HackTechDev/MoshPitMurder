@@ -8,6 +8,7 @@ var _look_time_left: float = 0.0
 
 
 func enter() -> void:
+	AudioManager.play(&"huh")
 	_looking = false
 	_look_time_left = npc.stats.investigate_duration
 	# Un bruit surprend : le PNJ met un instant à se retourner.

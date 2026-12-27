@@ -35,12 +35,14 @@ var _search_position: Vector2
 
 func _ready() -> void:
 	_agent.target_position = global_position
+	if mode == Mode.CHASE:
+		_start_chase()
 
 
 func _physics_process(delta: float) -> void:
 	velocity = Vector2.ZERO
 	if mode != Mode.CHASE and _sees_killer():
-		mode = Mode.CHASE
+		_start_chase()
 	match mode:
 		Mode.CHASE:
 			_chase()
@@ -91,6 +93,11 @@ func _sees_killer() -> bool:
 	)
 
 
+func _start_chase() -> void:
+	mode = Mode.CHASE
+	AudioManager.play(&"whistle")
+
+
 func _chase() -> void:
 	var player: Player = get_tree().get_first_node_in_group(&"player")
 	var distance: float = global_position.distance_to(player.global_position)
@@ -124,7 +131,7 @@ func _collect(delta: float) -> void:
 		return
 	if body.is_carried:
 		# Pris sur le fait : quelqu'un se promène avec le corps.
-		mode = Mode.CHASE
+		_start_chase()
 		return
 	_collect_time += delta
 	if _collect_time >= stats.collect_duration:

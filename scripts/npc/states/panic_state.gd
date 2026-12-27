@@ -8,6 +8,7 @@ var _time_left: float = 0.0
 func enter() -> void:
 	npc.killer_identified = true
 	_time_left = npc.stats.panic_duration
+	AudioManager.play_random([&"scream_1", &"scream_2", &"scream_3"])
 	_flee()
 
 

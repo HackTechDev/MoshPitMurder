@@ -9,6 +9,7 @@ func enter() -> void:
 	_time_left = npc.stats.call_duration
 	npc.stop()
 	npc.idle_action = &"phone"
+	AudioManager.play(&"phone")
 
 
 func physics_update(delta: float) -> void:

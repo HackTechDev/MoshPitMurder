@@ -33,6 +33,7 @@ func _physics_process(delta: float) -> void:
 func report_killer() -> void:
 	if _pending_chasers.size() + count_chasers() < stats.max_chasers:
 		_pending_chasers.append(stats.arrival_delay)
+		AudioManager.play(&"siren")
 
 
 ## Quelqu'un a trouvé un corps, sans savoir qui est le tueur.
@@ -42,6 +43,7 @@ func report_body(body: Npc) -> void:
 	# Même pour un corps déjà signalé : le policier précédent a pu partir en poursuite.
 	if _pending_collector < 0.0 and not _has_collector():
 		_pending_collector = stats.arrival_delay
+		AudioManager.play(&"siren")
 
 
 ## Prochain corps à ramasser, ou null.

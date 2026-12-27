@@ -9,6 +9,7 @@ func enter() -> void:
 	_time_left = npc.stats.sleep_duration
 	npc.set_vision_enabled(false)
 	npc.idle_action = &"sleep"
+	AudioManager.play(&"snore")
 
 
 func exit() -> void:

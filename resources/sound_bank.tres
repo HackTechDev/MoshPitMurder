@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="SoundBank" format=3]
+
+[ext_resource type="Script" path="res://scripts/autoload/sound_bank.gd" id="1_bank"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/song_gallop.wav" id="song_gallop"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/song_thrash.wav" id="song_thrash"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/song_doom.wav" id="song_doom"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/crowd_loop.wav" id="crowd_loop"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/stab.wav" id="stab"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/death.wav" id="death"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/scream_1.wav" id="scream_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/scream_2.wav" id="scream_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/scream_3.wav" id="scream_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/huh.wav" id="huh"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/snore.wav" id="snore"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/phone.wav" id="phone"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/siren.wav" id="siren"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/whistle.wav" id="whistle"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/pick_up.wav" id="pick_up"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/drop.wav" id="drop"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/target_down.wav" id="target_down"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/song_end.wav" id="song_end"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cheer.wav" id="cheer"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/victory.wav" id="victory"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/defeat.wav" id="defeat"]
+
+[resource]
+script = ExtResource("1_bank")
+songs = Array[AudioStream]([ExtResource("song_gallop"), ExtResource("song_thrash"), ExtResource("song_doom")])
+crowd = ExtResource("crowd_loop")
+song_volume = -9.0
+crowd_volume = -14.0
+crowd_fade = 2.0
+effects = Dictionary[StringName, AudioStream]({
+&"stab": ExtResource("stab"),
+&"death": ExtResource("death"),
+&"scream_1": ExtResource("scream_1"),
+&"scream_2": ExtResource("scream_2"),
+&"scream_3": ExtResource("scream_3"),
+&"huh": ExtResource("huh"),
+&"snore": ExtResource("snore"),
+&"phone": ExtResource("phone"),
+&"siren": ExtResource("siren"),
+&"whistle": ExtResource("whistle"),
+&"pick_up": ExtResource("pick_up"),
+&"drop": ExtResource("drop"),
+&"target_down": ExtResource("target_down"),
+&"song_end": ExtResource("song_end"),
+&"cheer": ExtResource("cheer"),
+&"victory": ExtResource("victory"),
+&"defeat": ExtResource("defeat")
+})
+effects_volume = -4.0
+min_repeat_delay = 0.12
+max_voices = 16
