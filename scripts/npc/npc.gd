@@ -48,8 +48,8 @@ var _last_progress_position: Vector2
 @onready var _vision: NpcVision = $Vision
 @onready var _sprite: CharacterSprite = $Sprite
 @onready var _blood: Sprite2D = $Blood
-@onready var _target_marker: Node2D = $TargetMarker
-@onready var _status_label: Label = $StatusLabel
+@onready var _target_marker: Sprite2D = $TargetMarker
+@onready var _status_icon: Sprite2D = $StatusIcon
 
 
 func _ready() -> void:
@@ -184,6 +184,8 @@ func is_dead() -> bool:
 ## Désigne ce PNJ comme une cible à éliminer.
 func mark_as_target() -> void:
 	_target_marker.show()
+	# La bulle se place au-dessus du marqueur.
+	_status_icon.position.y -= _target_marker.texture.get_height()
 
 
 ## Appelée par le tueur.
@@ -253,5 +255,6 @@ func _on_body_seen(body: Npc) -> void:
 
 
 func _on_state_changed(state: NpcState) -> void:
-	_status_label.text = state.status_text
-	_status_label.modulate = state.status_color
+	_status_icon.visible = state.status_icon != NpcState.StatusIcon.NONE
+	if _status_icon.visible:
+		_status_icon.frame = state.status_icon

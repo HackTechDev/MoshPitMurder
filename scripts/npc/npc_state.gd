@@ -2,9 +2,11 @@ class_name NpcState
 extends Node
 ## Classe de base des états d'un PNJ. Un script par état, le nom du nœud sert d'identifiant.
 
-## Signe affiché au-dessus du PNJ (vide = rien).
-@export var status_text: String = ""
-@export var status_color: Color = Color.WHITE
+## Bulles de status_icons.png, dans l'ordre de l'image.
+enum StatusIcon { NONE = -1, ALERT, QUESTION, PHONE, SLEEP }
+
+## Bulle affichée au-dessus du PNJ.
+@export var status_icon: StatusIcon = StatusIcon.NONE
 
 ## Vrai si un changement de phase du concert peut interrompre cet état.
 @export var follows_concert: bool = false

@@ -15,6 +15,8 @@
 [ext_resource type="Script" path="res://scripts/characters/character_sprite.gd" id="30_sprite"]
 [ext_resource type="Texture2D" path="res://assets/sprites/fan_01.png" id="31_sheet"]
 [ext_resource type="Texture2D" path="res://assets/sprites/blood.png" id="32_blood"]
+[ext_resource type="Texture2D" path="res://assets/ui/target_marker.png" id="33_target"]
+[ext_resource type="Texture2D" path="res://assets/ui/status_icons.png" id="34_status"]
 
 [sub_resource type="RectangleShape2D" id="Shape_feet"]
 size = Vector2(12, 6)
@@ -37,22 +39,20 @@ offset = Vector2(-8, -24)
 script = ExtResource("30_sprite")
 sheet = ExtResource("31_sheet")
 
-[node name="TargetMarker" type="Polygon2D" parent="."]
+[node name="TargetMarker" type="Sprite2D" parent="."]
 visible = false
 z_index = 9
-color = Color(1, 0.45, 0.05, 1)
-polygon = PackedVector2Array(-5, -33, 5, -33, 0, -26)
+texture = ExtResource("33_target")
+centered = false
+offset = Vector2(-6, -38)
 
-[node name="StatusLabel" type="Label" parent="."]
+[node name="StatusIcon" type="Sprite2D" parent="."]
+visible = false
 z_index = 10
-offset_left = -12.0
-offset_top = -54.0
-offset_right = 12.0
-offset_bottom = -31.0
-mouse_filter = 2
-theme_override_constants/outline_size = 4
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-horizontal_alignment = 1
+texture = ExtResource("34_status")
+centered = false
+offset = Vector2(-8, -40)
+hframes = 4
 
 [node name="FeetCollision" type="CollisionShape2D" parent="."]
 position = Vector2(0, -3)
@@ -88,23 +88,19 @@ follows_concert = true
 
 [node name="Sleep" type="Node" parent="StateMachine"]
 script = ExtResource("11_sleep")
-status_text = "Zz"
-status_color = Color(0.6, 0.8, 1, 1)
+status_icon = 3
 
 [node name="Panic" type="Node" parent="StateMachine"]
 script = ExtResource("6_panic")
-status_text = "!"
-status_color = Color(1, 0.3, 0.25, 1)
+status_icon = 0
 
 [node name="Investigate" type="Node" parent="StateMachine"]
 script = ExtResource("7_investigate")
-status_text = "?"
-status_color = Color(1, 0.9, 0.3, 1)
+status_icon = 1
 
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("8_dead")
 
 [node name="CallPolice" type="Node" parent="StateMachine"]
 script = ExtResource("12_call")
-status_text = "TEL"
-status_color = Color(1, 0.6, 0.2, 1)
+status_icon = 2

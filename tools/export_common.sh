@@ -39,6 +39,10 @@ run_export() {
 	# on vide ce cache pour ne pas exporter de valeurs périmées.
 	rm -rf "$PROJECT_DIR/.godot/exported"
 
+	# Import préalable : sur une copie neuve du projet, le premier passage signale des
+	# ressources pas encore importées. Ces erreurs-là sont normales, l'export est contrôlé après.
+	"$GODOT_BIN" --headless --path "$PROJECT_DIR" --import >/dev/null 2>&1 || true
+
 	log="$(mktemp)"
 	echo "Export « $preset » ($EXPORT_MODE)…"
 	"$GODOT_BIN" --headless --path "$PROJECT_DIR" "--export-$EXPORT_MODE" "$preset" "$output" \

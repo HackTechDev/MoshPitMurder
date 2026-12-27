@@ -1,93 +1,148 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
-
-[sub_resource type="StyleBoxFlat" id="Style_background"]
-bg_color = Color(0.06, 0.06, 0.08, 1)
-
-[sub_resource type="StyleBoxFlat" id="Style_fill"]
-bg_color = Color(1, 1, 1, 1)
+[ext_resource type="Texture2D" path="res://assets/ui/gauge_frame.png" id="2_frame"]
+[ext_resource type="Texture2D" path="res://assets/ui/gauge_song.png" id="3_song"]
+[ext_resource type="Texture2D" path="res://assets/ui/gauge_silence.png" id="4_silence"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_note.png" id="5_note"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_ear.png" id="6_ear"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_skull.png" id="7_skull"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_siren.png" id="8_siren"]
+[ext_resource type="Texture2D" path="res://assets/ui/tag.png" id="9_tag"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel.png" id="10_panel"]
+[ext_resource type="Texture2D" path="res://assets/ui/key_r.png" id="11_key"]
+[ext_resource type="FontFile" path="res://assets/ui/font_title.fnt" id="12_title"]
 
 [node name="Hud" type="CanvasLayer"]
 process_mode = 3
 script = ExtResource("1_hud")
+song_fill = ExtResource("3_song")
+silence_fill = ExtResource("4_silence")
+song_icon = ExtResource("5_note")
+silence_icon = ExtResource("6_ear")
 
-[node name="ConcertGauge" type="ProgressBar" parent="."]
+[node name="ConcertGauge" type="TextureProgressBar" parent="."]
 offset_left = 220.0
-offset_top = 1.0
 offset_right = 420.0
-offset_bottom = 15.0
+offset_bottom = 16.0
 mouse_filter = 2
-theme_override_font_sizes/font_size = 8
-theme_override_styles/background = SubResource("Style_background")
-theme_override_styles/fill = SubResource("Style_fill")
 step = 0.0
-show_percentage = false
+texture_under = ExtResource("2_frame")
+texture_progress = ExtResource("3_song")
 
 [node name="Label" type="Label" parent="ConcertGauge"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+offset_top = 2.0
+offset_right = 200.0
+offset_bottom = 13.0
 mouse_filter = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 10
 horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="TargetsLabel" type="Label" parent="."]
-offset_left = 8.0
-offset_top = 1.0
-offset_right = 160.0
+[node name="ConcertIcon" type="TextureRect" parent="."]
+offset_left = 205.0
+offset_top = 2.0
+offset_right = 218.0
 offset_bottom = 15.0
 mouse_filter = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 10
-horizontal_alignment = 0
-vertical_alignment = 1
+texture = ExtResource("5_note")
 
-[node name="PoliceLabel" type="Label" parent="."]
-offset_left = 430.0
-offset_top = 1.0
-offset_right = 632.0
+[node name="Targets" type="NinePatchRect" parent="."]
+offset_left = 2.0
+offset_right = 72.0
+offset_bottom = 16.0
+mouse_filter = 2
+texture = ExtResource("9_tag")
+patch_margin_left = 4
+patch_margin_top = 4
+patch_margin_right = 4
+patch_margin_bottom = 4
+
+[node name="Icon" type="TextureRect" parent="Targets"]
+offset_left = 3.0
+offset_top = 2.0
+offset_right = 16.0
 offset_bottom = 15.0
 mouse_filter = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 10
-horizontal_alignment = 2
-vertical_alignment = 1
-theme_override_colors/font_color = Color(1, 0.6, 0.3, 1)
+texture = ExtResource("7_skull")
 
-[node name="ResultPanel" type="ColorRect" parent="."]
+[node name="Label" type="Label" parent="Targets"]
+offset_left = 20.0
+offset_top = 2.0
+offset_right = 67.0
+offset_bottom = 13.0
+mouse_filter = 2
+
+[node name="Police" type="NinePatchRect" parent="."]
 visible = false
-offset_top = 130.0
-offset_right = 640.0
-offset_bottom = 230.0
-color = Color(0, 0, 0, 0.8)
-
-[node name="ResultLabel" type="Label" parent="ResultPanel"]
-offset_left = 0.0
-offset_top = 14.0
-offset_right = 640.0
-offset_bottom = 58.0
+offset_left = 478.0
+offset_right = 638.0
+offset_bottom = 16.0
 mouse_filter = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 32
-horizontal_alignment = 1
-vertical_alignment = 1
+texture = ExtResource("9_tag")
+patch_margin_left = 4
+patch_margin_top = 4
+patch_margin_right = 4
+patch_margin_bottom = 4
 
-[node name="HintLabel" type="Label" parent="ResultPanel"]
-offset_left = 0.0
-offset_top = 64.0
-offset_right = 640.0
-offset_bottom = 84.0
+[node name="Siren" type="Sprite2D" parent="Police"]
+position = Vector2(3, 2)
+texture = ExtResource("8_siren")
+centered = false
+hframes = 2
+
+[node name="Label" type="Label" parent="Police"]
+offset_left = 19.0
+offset_top = 2.0
+offset_right = 156.0
+offset_bottom = 13.0
 mouse_filter = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(1, 0.72, 0.4, 1)
+
+[node name="Result" type="Control" parent="."]
+visible = false
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+
+[node name="Shade" type="ColorRect" parent="Result"]
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+color = Color(0.05, 0.03, 0.07, 0.55)
+
+[node name="Panel" type="NinePatchRect" parent="Result"]
+offset_left = 180.0
+offset_top = 124.0
+offset_right = 460.0
+offset_bottom = 236.0
+mouse_filter = 2
+texture = ExtResource("10_panel")
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="Title" type="Label" parent="Result/Panel"]
+offset_top = 16.0
+offset_right = 280.0
+offset_bottom = 68.0
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("12_title")
+theme_override_font_sizes/font_size = 50
+text = "Victoire"
 horizontal_alignment = 1
-vertical_alignment = 1
-text = "R pour recommencer"
+
+[node name="Key" type="TextureRect" parent="Result/Panel"]
+offset_left = 78.0
+offset_top = 84.0
+offset_right = 93.0
+offset_bottom = 98.0
+mouse_filter = 2
+texture = ExtResource("11_key")
+
+[node name="Hint" type="Label" parent="Result/Panel"]
+offset_left = 98.0
+offset_top = 86.0
+offset_right = 230.0
+offset_bottom = 97.0
+mouse_filter = 2
+text = "Recommencer"
