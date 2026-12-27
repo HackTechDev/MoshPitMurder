@@ -5,6 +5,8 @@ Attention : relancer ce script écrase les PNG, y compris les retouches faites �
 
 Planche : cases de 16x24, une colonne par pose (voir POSES), trois lignes (face, dos, profil
 droit). Le corps allongé (24x16) est placé sous ces lignes, en bas à gauche.
+
+Groupe (band_*.png) : six cases de 32x24 en ligne, quatre pour jouer, deux pour la pause.
 """
 import struct
 import sys
@@ -467,6 +469,34 @@ HEADS = {
             "...O.OO.O...",
         ],
     },
+    "goat": {
+        "down": [
+            "WO........OW",
+            "WWO......OWW",
+            "OWWOOOOOOWWO",
+            ".OWWWWWWWWO.",
+            "..OWWWWWWO..",
+            ".OWKKWWKKWO.",
+            ".OWKGWWGKWO.",
+            "..OWWWWWWO..",
+            "..OZWKKWZO..",
+            "...OWWWWO...",
+            "...OZKKZO...",
+            "....OOOO....",
+        ],
+        "bang": [
+            "............",
+            "WO........OW",
+            "WWO......OWW",
+            "OWWOOOOOOWWO",
+            ".OWWWZZWWWO.",
+            ".OWWWZZWWWO.",
+            ".OWWWWWWWWO.",
+            "..OWKWWKWO..",
+            "...OZWWZO...",
+            "....OOOO....",
+        ],
+    },
     "officer": {
         "down": [
             "..OOOOOOOO..",
@@ -556,6 +586,33 @@ LOOKS = {
 }
 
 
+# --- Groupe --------------------------------------------------------------------------------
+
+BAND_W = 32
+STUDS = [(5, 11, "Z"), (10, 11, "Z"), (6, 17, "Z"), (8, 17, "Z"), (9, 17, "Z")]
+BAND = {
+    "band_singer": look("goat", "d8b8a0", "2a2630", "2e2a36", "3a3444",
+                        logo=STUDS + [(7, 13, "W"), (8, 13, "W"), (7, 14, "W"), (8, 14, "W")]),
+    "band_guitarist": look("long", "f0c8a8", "8a58c8", "2e2a36", "3a3444", logo=STUDS),
+    "band_bassist": look("beard", "a87050", "2a2428", "3a4a40", "34303e", beard="2a2428",
+                         logo=STUDS),
+    "band_drummer": look("mohawk", "e8b490", "40c0d8", "e8b490", "34303e"),
+}
+INSTRUMENTS = {"band_guitarist": "4fc0a8", "band_bassist": "e07030"}
+GUITAR = [
+    ".................OO.",
+    "...............OObKO",
+    ".............OObbKKO",
+    "..OOO......OObbbOO..",
+    ".OmmmOO..OObbbOO....",
+    ".OmmmmmOObbbOO......",
+    ".OmmKKmmbbOO........",
+    ".OmmKKmmmO..........",
+    "..OmmmmmmO..........",
+    "...OOOOOO...........",
+]
+
+
 class Canvas:
     def __init__(self, width, height):
         self.width, self.height = width, height
@@ -593,7 +650,7 @@ def draw_head(canvas, person, direction, dx=0, dy=0, bang=False, face=None):
     grid = heads[direction]
     if bang and direction == "down":
         # Tête baissée : on voit le sommet du crâne.
-        grid = heads.get("bang", heads["up"])
+        grid = heads.get("bang") or heads["up"]
     grid = [list(row) for row in grid]
     if face == "closed" and direction != "up":
         eyes = [(x, y) for y, row in enumerate(grid) for x, k in enumerate(row) if k == "E"]
@@ -684,6 +741,78 @@ def draw_dead(person):
     return lying
 
 
+def draw_band_front(name, person, frame):
+    """Chanteur, guitariste ou bassiste : quatre images de jeu, deux de pause."""
+    c = Canvas(BAND_W, H)
+    body = Canvas(W, H)
+    playing, bang, drinking = frame < 4, frame in (1, 3), frame == 5
+    singer = name == "band_singer"
+    body.blit(LEGS_FRONT[{0: "a", 2: "b"}.get(frame, "idle")], 0, 18)
+    draw_torso(body, person, "down", TORSO["down"], 10)
+    draw_head(body, person, "down", 0, 4 if bang else 0, bang=bang)
+    c.blit(body.rows, 8, 0)
+
+    if singer:
+        # Micro sur pied, tenu à bout de bras quand il chante.
+        if playing:
+            lean = 0 if frame in (0, 1) else 1
+            c.blit(["OOO", "OZO", "OKO", "OSO", "OTO"], 14 + lean, 9)
+            if frame == 2:
+                # Cornes du diable.
+                c.blit(["O.O.", "SOS.", "SSS.", "OSO.", "OTO.", "OTO.", "OTO.", "OTO."], 21, 3)
+                c.blit(["OTTTO", "TTTO."], 19, 11)
+        else:
+            c.blit(["OOO", "OZO", "OKO", ".K."] + [".K."] * 7 + ["OOO"], 24, 12)
+    else:
+        c.blit(GUITAR, 6, 11)
+        c.blit(["SS", "SS"], 19 if frame % 2 else 17, 14)
+        c.blit(["OSS", "OSS"], 10, 14 + (2 if frame in (1, 3) else 0))
+    if drinking:
+        c.blit(["OOOO", "OWWO", "OGGO", "OGGO", "OOOO"], 14, 7)
+        c.blit(["OSO", "OTO", "OTO"], 18, 10)
+    return c
+
+
+def draw_drummer(person, frame):
+    """Buste seul : le reste est caché par la batterie, dessinée dans les tuiles."""
+    c = Canvas(BAND_W, H)
+    bang = frame in (1, 3)
+    for y, row in enumerate(TORSO["down"][:6]):
+        for x, key in enumerate(row):
+            # Bras retirés : ils tiennent les baguettes.
+            if key != "." and 4 <= x <= 11:
+                c.put(8 + x, 18 + y, "O" if x in (4, 11) else key)
+    body = Canvas(W, H)
+    draw_head(body, person, "down", 0, 9 + (2 if bang else 0))
+    c.blit(body.rows, 8, 0)
+    raised = [["..b.....", "..b.....", "...b....", "..OSO...", "..OSO...", "..OSSO..",
+               "...OSSO.", "....OSSO", ".....OO."], 4, 9]
+    lowered = [["..OOOOOO", ".OSSSSSO", "bSSOOOO.", ".bOO....", "..bb...."], 4, 18]
+    if frame < 4:
+        left_up = frame in (0, 1)
+        for is_left in (True, False):
+            rows, x, y = raised if is_left == left_up else lowered
+            rows = rows if is_left else [row[::-1] for row in rows]
+            c.blit(rows, x if is_left else BAND_W - x - 8, y)
+    else:
+        rows, x, y = lowered
+        c.blit(rows, x, y)
+        if frame == 5:
+            c.blit(["OOOO", "OWWO", "OGGO", "OGGO", "OOOO"], 14, 16)
+            c.blit(["OOO..", "SSSO.", "OOSSO", "..OSO"], 17, 18)
+        else:
+            c.blit([row[::-1] for row in rows], BAND_W - x - 8, y)
+    return c
+
+
+def build_band_sheet(name, person):
+    palette = dict(person["palette"], m=INSTRUMENTS.get(name, "000000"), b="d0a468")
+    frames = [draw_drummer(person, i) if name == "band_drummer"
+              else draw_band_front(name, person, i) for i in range(6)]
+    images = [to_pixels(frame, palette) for frame in frames]
+    return [sum((image[y] for image in images), []) for y in range(H)]
+
+
 def used_poses(name):
     if name == "player":
         return {"idle", "step_a", "step_b", "bang", "kill_a", "kill_b", "carry", "carry_a",
@@ -751,8 +880,10 @@ def main():
         Path(__file__).resolve().parent.parent / "assets" / "sprites")
     for name, person in LOOKS.items():
         write_png(target / f"{name}.png", build_sheet(name, person))
+    for name, person in BAND.items():
+        write_png(target / f"{name}.png", build_band_sheet(name, person))
     write_png(target / "blood.png", build_blood())
-    print(f"{len(LOOKS)} personnages dessinés dans {target}")
+    print(f"{len(LOOKS) + len(BAND)} personnages dessinés dans {target}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/band_member.gd" id="1_member"]
+[ext_resource type="Texture2D" path="res://assets/sprites/band_singer.png" id="2_sheet"]
+
+[node name="BandMember" type="Sprite2D"]
+texture = ExtResource("2_sheet")
+centered = false
+offset = Vector2(-16, -24)
+hframes = 6
+script = ExtResource("1_member")
