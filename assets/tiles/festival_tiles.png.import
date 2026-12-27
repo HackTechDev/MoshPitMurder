@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c5f2by71ysd6k"
-path="res://.godot/imported/placeholder_tiles.png-5dae0d9c0d368e7e5abd61088400999c.ctex"
+uid="uid://cmuy3knbqp5nx"
+path="res://.godot/imported/festival_tiles.png-8efe5ef09166b92f97ad40f1b4db211d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tiles/placeholder_tiles.png"
-dest_files=["res://.godot/imported/placeholder_tiles.png-5dae0d9c0d368e7e5abd61088400999c.ctex"]
+source_file="res://assets/tiles/festival_tiles.png"
+dest_files=["res://.godot/imported/festival_tiles.png-8efe5ef09166b92f97ad40f1b4db211d.ctex"]
 
 [params]
 
