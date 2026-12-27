@@ -1,0 +1,9 @@
+extends SceneTree
+# Lance un test une fois les autoloads chargés : boot.gd -- <nom du test>
+func _initialize() -> void:
+	await process_frame
+	var s = load(get_script().resource_path.get_base_dir().path_join(OS.get_cmdline_user_args()[0] + ".gd"))
+	if s == null or not s.can_instantiate(): print("KO chargement du test"); quit(1); return
+	var n: Node = s.new()
+	root.add_child(n)
+	n._initialize()
