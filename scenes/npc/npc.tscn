@@ -1,0 +1,43 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/npc.gd" id="1_npc"]
+[ext_resource type="Resource" path="res://resources/npc_stats.tres" id="2_stats"]
+[ext_resource type="Script" path="res://scripts/npc/npc_state_machine.gd" id="3_machine"]
+[ext_resource type="Script" path="res://scripts/npc/states/wander_state.gd" id="4_wander"]
+
+[sub_resource type="RectangleShape2D" id="Shape_feet"]
+size = Vector2(12, 6)
+
+[node name="Npc" type="CharacterBody2D"]
+collision_layer = 4
+motion_mode = 1
+script = ExtResource("1_npc")
+stats = ExtResource("2_stats")
+
+[node name="Placeholder" type="ColorRect" parent="."]
+offset_left = -8.0
+offset_top = -24.0
+offset_right = 8.0
+offset_bottom = 0.0
+mouse_filter = 2
+color = Color(0.55, 0.58, 0.65, 1)
+
+[node name="FeetCollision" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+shape = SubResource("Shape_feet")
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="."]
+path_desired_distance = 4.0
+target_desired_distance = 4.0
+avoidance_enabled = true
+radius = 7.0
+neighbor_distance = 48.0
+max_neighbors = 8
+time_horizon_agents = 0.6
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("3_machine")
+initial_state = NodePath("Wander")
+
+[node name="Wander" type="Node" parent="StateMachine"]
+script = ExtResource("4_wander")
