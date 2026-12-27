@@ -19,7 +19,7 @@ func physics_update(delta: float) -> void:
 
 
 ## Il découvre le tueur pendant qu'il signale un corps : il fuit, puis rappellera.
-func on_murder_seen() -> void:
+func on_killer_seen() -> void:
 	if not npc.killer_identified:
 		super()
 

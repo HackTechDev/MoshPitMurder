@@ -17,6 +17,8 @@ var dispatcher: PoliceDispatcher
 var exit_position: Vector2
 
 var _collect_time: float = 0.0
+var _searching: bool = false
+var _search_position: Vector2
 
 @onready var _agent: NavigationAgent2D = $NavigationAgent2D
 
@@ -37,10 +39,24 @@ func _physics_process(delta: float) -> void:
 
 func _chase() -> void:
 	var player: Player = get_tree().get_first_node_in_group(&"player")
-	if global_position.distance_to(player.global_position) <= stats.arrest_distance:
+	var distance: float = global_position.distance_to(player.global_position)
+	if distance <= stats.arrest_distance:
 		player_reached.emit()
-		return
-	_walk_towards(player.global_position, stats.chase_speed)
+	elif player.is_headbanging() and distance > stats.recognition_distance:
+		_search()
+	else:
+		_searching = false
+		_walk_towards(player.global_position, stats.chase_speed)
+
+
+## Le tueur se fond dans la foule : le policier le cherche au hasard.
+func _search() -> void:
+	if not _searching or global_position.distance_to(_search_position) <= stats.collect_distance:
+		_searching = true
+		_search_position = NavigationUtils.random_reachable_point(
+			_agent.get_navigation_map(), global_position
+		)
+	_walk_towards(_search_position, stats.walk_speed)
 
 
 func _collect(delta: float) -> void:
@@ -51,6 +67,10 @@ func _collect(delta: float) -> void:
 	if global_position.distance_to(body.global_position) > stats.collect_distance:
 		_collect_time = 0.0
 		_walk_towards(body.global_position, stats.walk_speed)
+		return
+	if body.is_carried:
+		# Pris sur le fait : quelqu'un se promène avec le corps.
+		mode = Mode.CHASE
 		return
 	_collect_time += delta
 	if _collect_time >= stats.collect_duration:

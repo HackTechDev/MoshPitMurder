@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/npc/npc.gd" id="1_npc"]
 [ext_resource type="Resource" path="res://resources/npc_stats.tres" id="2_stats"]
@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/npc/states/drink_state.gd" id="10_drink"]
 [ext_resource type="Script" path="res://scripts/npc/states/sleep_state.gd" id="11_sleep"]
 [ext_resource type="Script" path="res://scripts/npc/states/call_police_state.gd" id="12_call"]
+[ext_resource type="Script" path="res://scripts/player/headbang_animator.gd" id="20_headbang"]
 
 [sub_resource type="RectangleShape2D" id="Shape_feet"]
 size = Vector2(12, 6)
@@ -120,3 +121,7 @@ script = ExtResource("8_dead")
 script = ExtResource("12_call")
 status_text = "TEL"
 status_color = Color(1, 0.6, 0.2, 1)
+
+[node name="HeadbangAnimator" type="Node" parent="." node_paths=PackedStringArray("targets")]
+script = ExtResource("20_headbang")
+targets = [NodePath("../Placeholder"), NodePath("../Face/Placeholder")]

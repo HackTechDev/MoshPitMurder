@@ -1,6 +1,6 @@
 class_name PanicState
 extends NpcState
-## PANIC : le PNJ a vu un meurtre, il court loin du danger.
+## PANIC : le PNJ a démasqué le tueur, il court loin du danger.
 
 var _time_left: float = 0.0
 
@@ -24,7 +24,7 @@ func physics_update(delta: float) -> void:
 
 
 ## Déjà en fuite : ne pas relancer le délai, sinon il n'appellerait jamais.
-func on_murder_seen() -> void:
+func on_killer_seen() -> void:
 	pass
 
 

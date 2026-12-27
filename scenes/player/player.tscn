@@ -1,6 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/player/headbang_animator.gd" id="20_headbang"]
 
 [sub_resource type="RectangleShape2D" id="Shape_feet"]
 size = Vector2(12, 6)
@@ -33,3 +34,7 @@ monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="KillArea"]
 shape = SubResource("Shape_kill")
+
+[node name="HeadbangAnimator" type="Node" parent="." node_paths=PackedStringArray("targets")]
+script = ExtResource("20_headbang")
+targets = [NodePath("../Placeholder")]

@@ -7,7 +7,7 @@ func enter() -> void:
 	npc.become_body()
 
 
-func on_murder_seen() -> void:
+func on_killer_seen() -> void:
 	pass
 
 

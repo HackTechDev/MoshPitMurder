@@ -8,6 +8,7 @@ arrival_delay = 10.0
 max_chasers = 3
 chase_speed = 85.0
 arrest_distance = 14.0
+recognition_distance = 48.0
 walk_speed = 60.0
 collect_distance = 16.0
 collect_duration = 2.0

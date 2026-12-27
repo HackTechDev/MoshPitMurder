@@ -13,32 +13,69 @@ extends CharacterBody2D
 @export_range(0.1, 5.0, 0.05, "suffix:s") var murder_visible_duration: float = 0.4
 @export var murder_color: Color = Color(1.0, 0.85, 0.2)
 
-## Dernière personne tuée.
-var last_victim: Npc
+@export_group("Porter un corps")
+@export_range(0.0, 400.0, 1.0, "suffix:px/s") var carry_speed: float = 45.0
+@export_range(1.0, 100.0, 1.0, "suffix:px") var pick_up_distance: float = 20.0
+## Position du corps porté par rapport aux pieds. Un y positif le dessine devant le joueur.
+@export var carry_offset: Vector2 = Vector2(0.0, 1.0)
 
+var _last_victim: Npc
+var _carried_body: Npc
 var _cooldown_left: float = 0.0
 var _murder_time_left: float = 0.0
 
 @onready var _kill_area: Area2D = $KillArea
 @onready var _placeholder: ColorRect = $Placeholder
+@onready var _headbang: HeadbangAnimator = $HeadbangAnimator
 @onready var _normal_color: Color = _placeholder.color
 
 
 func _physics_process(delta: float) -> void:
 	# get_vector limite la longueur à 1 : les diagonales ne sont pas plus rapides.
 	var direction: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	velocity = direction * move_speed
+	velocity = direction * (carry_speed if is_carrying() else move_speed)
 	move_and_slide()
 
 	_cooldown_left = maxf(_cooldown_left - delta, 0.0)
 	_murder_time_left = maxf(_murder_time_left - delta, 0.0)
-	if Input.is_action_just_pressed("kill") and _cooldown_left <= 0.0:
+	if Input.is_action_just_pressed("carry"):
+		if is_carrying():
+			_drop_body()
+		else:
+			_try_pick_up()
+	if Input.is_action_just_pressed("kill") and _cooldown_left <= 0.0 and not is_carrying():
 		_try_kill()
-	_placeholder.color = murder_color if is_murdering() else _normal_color
+	if is_carrying():
+		_carried_body.global_position = global_position + carry_offset
+
+	# Uniquement à l'arrêt, les mains libres, et pas pendant un meurtre.
+	_headbang.set_active(
+		Input.is_action_pressed("headbang") and direction == Vector2.ZERO and not is_incriminated()
+	)
+	_placeholder.color = murder_color if _is_murdering() else _normal_color
+
+
+## Vrai si voir le joueur en ce moment suffit à l'identifier comme le tueur.
+func is_incriminated() -> bool:
+	return _is_murdering() or is_carrying()
+
+
+## Corps qui accuse le joueur : celui qu'il porte, sinon sa dernière victime.
+func get_incriminating_body() -> Npc:
+	return _carried_body if is_carrying() else _last_victim
+
+
+func is_carrying() -> bool:
+	return _carried_body != null
+
+
+## Vrai si le joueur se fond dans le public.
+func is_headbanging() -> bool:
+	return _headbang.is_active()
 
 
 ## Vrai pendant le court instant où un témoin peut voir le meurtre.
-func is_murdering() -> bool:
+func _is_murdering() -> bool:
 	return _murder_time_left > 0.0
 
 
@@ -47,7 +84,7 @@ func _try_kill() -> void:
 	var victim: Npc = _find_nearest_victim()
 	if victim == null:
 		return
-	last_victim = victim
+	_last_victim = victim
 	_cooldown_left = kill_cooldown
 	_murder_time_left = murder_visible_duration
 	victim.die()
@@ -65,12 +102,31 @@ func _alert_nearby_npcs() -> void:
 
 
 func _find_nearest_victim() -> Npc:
+	return _find_nearest(
+		_kill_area.get_overlapping_bodies().filter(
+			func(body: Node2D) -> bool: return body is Npc and not body.is_dead()
+		)
+	)
+
+
+func _try_pick_up() -> void:
+	var body: Npc = _find_nearest(get_tree().get_nodes_in_group(&"bodies"))
+	if body == null or global_position.distance_to(body.global_position) > pick_up_distance:
+		return
+	_carried_body = body
+	_carried_body.is_carried = true
+
+
+func _drop_body() -> void:
+	_carried_body.global_position = global_position
+	_carried_body.is_carried = false
+	_carried_body = null
+
+
+func _find_nearest(candidates: Array) -> Npc:
 	var nearest: Npc = null
 	var nearest_distance: float = INF
-	for body: Node2D in _kill_area.get_overlapping_bodies():
-		var npc: Npc = body as Npc
-		if npc == null or npc.is_dead():
-			continue
+	for npc: Npc in candidates:
 		var distance: float = global_position.distance_squared_to(npc.global_position)
 		if distance < nearest_distance:
 			nearest_distance = distance

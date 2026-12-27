@@ -12,6 +12,9 @@ extends Resource
 @export_range(0.0, 400.0, 1.0, "suffix:px/s") var chase_speed: float = 85.0
 @export_range(1.0, 100.0, 1.0, "suffix:px") var arrest_distance: float = 14.0
 
+## Un joueur qui headbangue passe pour un spectateur au-delà de cette distance.
+@export_range(1.0, 640.0, 1.0, "suffix:px") var recognition_distance: float = 48.0
+
 @export_group("Ramassage")
 @export_range(0.0, 400.0, 1.0, "suffix:px/s") var walk_speed: float = 60.0
 @export_range(1.0, 100.0, 1.0, "suffix:px") var collect_distance: float = 16.0

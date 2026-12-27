@@ -19,6 +19,8 @@ var facing: Vector2 = Vector2.DOWN
 var threat_position: Vector2
 ## Vrai si le PNJ sait qui est le tueur et ne l'a pas encore dénoncé.
 var killer_identified: bool = false
+## Vrai si le joueur porte ce corps.
+var is_carried: bool = false
 ## Corps que le PNJ va regarder (null s'il a seulement entendu un bruit).
 var inspected_body: Npc
 ## Endroit que le PNJ va inspecter.
@@ -45,6 +47,7 @@ var _last_progress_position: Vector2
 @onready var _face: Node2D = $Face
 @onready var _blood: ColorRect = $Blood
 @onready var _target_marker: Node2D = $TargetMarker
+@onready var _headbang: HeadbangAnimator = $HeadbangAnimator
 @onready var _status_label: Label = $StatusLabel
 
 
@@ -53,7 +56,7 @@ func _ready() -> void:
 	facing = Vector2.from_angle(randf() * TAU)
 	_placeholder.color = stats.placeholder_colors[randi() % stats.placeholder_colors.size()]
 	_agent.velocity_computed.connect(_on_velocity_computed)
-	_vision.murder_seen.connect(_on_murder_seen)
+	_vision.killer_seen.connect(_on_killer_seen)
 	_vision.body_seen.connect(_on_body_seen)
 	_vision.setup(self)
 	_state_machine.state_changed.connect(_on_state_changed)
@@ -147,6 +150,10 @@ func resume_routine() -> void:
 		change_state(^"Wander")
 
 
+func set_headbanging(active: bool) -> void:
+	_headbang.set_active(active)
+
+
 func set_vision_enabled(enabled: bool) -> void:
 	_vision.set_physics_process(enabled)
 
@@ -221,12 +228,13 @@ func _on_concert_phase_changed() -> void:
 	_activity_delay = randf() * stats.max_activity_delay
 
 
-func _on_murder_seen(murderer: Player) -> void:
-	threat_position = murderer.global_position
+func _on_killer_seen(killer: Player) -> void:
+	threat_position = killer.global_position
 	# Le témoin sait déjà que la victime est morte : il ne la « découvrira » pas ensuite.
-	if murderer.last_victim not in known_bodies:
-		known_bodies.append(murderer.last_victim)
-	_state_machine.current_state.on_murder_seen()
+	var body: Npc = killer.get_incriminating_body()
+	if body not in known_bodies:
+		known_bodies.append(body)
+	_state_machine.current_state.on_killer_seen()
 
 
 func _on_body_seen(body: Npc) -> void:

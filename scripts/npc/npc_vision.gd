@@ -3,7 +3,8 @@ extends Node2D
 ## Vision d'un PNJ : distance, puis angle, puis raycast contre les murs.
 ## Les vérifications sont espacées et décalées d'un PNJ à l'autre.
 
-signal murder_seen(murderer: Player)
+## Le joueur est vu en train de tuer ou de porter un corps.
+signal killer_seen(killer: Player)
 signal body_seen(body: Npc)
 
 ## Couches physiques qui bloquent la vue.
@@ -41,8 +42,8 @@ func can_see(target: Vector2) -> bool:
 
 func _check() -> void:
 	var player: Player = get_tree().get_first_node_in_group(&"player")
-	if player != null and player.is_murdering() and can_see(player.global_position):
-		murder_seen.emit(player)
+	if player != null and player.is_incriminated() and can_see(player.global_position):
+		killer_seen.emit(player)
 		return
 	for body: Npc in get_tree().get_nodes_in_group(&"bodies"):
 		if body not in _npc.known_bodies and can_see(body.global_position):

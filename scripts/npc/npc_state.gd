@@ -27,8 +27,8 @@ func physics_update(_delta: float) -> void:
 	pass
 
 
-## Le PNJ voit le joueur tuer quelqu'un. Par défaut, il panique.
-func on_murder_seen() -> void:
+## Le PNJ voit le joueur tuer ou porter un corps. Par défaut, il panique.
+func on_killer_seen() -> void:
 	npc.change_state(^"Panic")
 
 
