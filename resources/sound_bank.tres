@@ -1,9 +1,10 @@
 [gd_resource type="Resource" script_class="SoundBank" format=3]
 
 [ext_resource type="Script" path="res://scripts/autoload/sound_bank.gd" id="1_bank"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/song_gallop.wav" id="song_gallop"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/song_thrash.wav" id="song_thrash"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/song_doom.wav" id="song_doom"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/mosh_pit_murder_1.ogg" id="mosh_pit_murder_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/mosh_pit_murder_2.ogg" id="mosh_pit_murder_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/mosh_pit_murder_3.ogg" id="mosh_pit_murder_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/mosh_pit_murder_4.ogg" id="mosh_pit_murder_4"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/crowd_loop.wav" id="crowd_loop"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/stab.wav" id="stab"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/death.wav" id="death"]
@@ -25,9 +26,9 @@
 
 [resource]
 script = ExtResource("1_bank")
-songs = Array[AudioStream]([ExtResource("song_gallop"), ExtResource("song_thrash"), ExtResource("song_doom")])
+songs = Array[AudioStream]([ExtResource("mosh_pit_murder_1"), ExtResource("mosh_pit_murder_2"), ExtResource("mosh_pit_murder_3"), ExtResource("mosh_pit_murder_4")])
 crowd = ExtResource("crowd_loop")
-song_volume = -9.0
+song_volume = -4.5
 crowd_volume = -14.0
 crowd_fade = 2.0
 effects = Dictionary[StringName, AudioStream]({

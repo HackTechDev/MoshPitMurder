@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synthétise la musique et les bruitages dans assets/audio/ (nécessite numpy).
+"""Synthétise les bruitages dans assets/audio/sfx/ (nécessite numpy).
 
 Attention : relancer ce script écrase les WAV portant les mêmes noms.
 Les boucles sont calculées dans un tampon circulaire : leur raccord est inaudible.
@@ -116,18 +116,6 @@ def kick():
     return np.sin(phase) * np.exp(-t * 16) + 0.5 * click
 
 
-def snare():
-    t = seconds(0.22)
-    noise = shape(np.random.default_rng(2).normal(0, 1, len(t)), band(900, 8000))
-    return normalize(noise) * np.exp(-t * 20) + 0.7 * np.sin(2 * np.pi * 190 * t) * np.exp(-t * 28)
-
-
-def hat(duration=0.05, seed=3):
-    t = seconds(duration * 3)
-    noise = shape(np.random.default_rng(seed).normal(0, 1, len(t)), band(6500, 12000, 4))
-    return normalize(noise) * np.exp(-t / duration * 1.6)
-
-
 def crash():
     t = seconds(1.6)
     noise = shape(np.random.default_rng(4).normal(0, 1, len(t)), band(3000, 11000, 2))
@@ -150,115 +138,6 @@ def voice(freqs, peaks, rough=0.0, seed=0, breath=0.05):
 AH = [(750, 160, 1.0), (1250, 200, 0.7), (2700, 350, 0.35), (3600, 400, 0.15)]
 OH = [(450, 120, 1.0), (850, 160, 0.6), (2500, 300, 0.12)]
 EH = [(520, 130, 1.0), (1750, 220, 0.5), (2500, 300, 0.25)]
-
-
-# --- Morceaux ------------------------------------------------------------------------------
-# Une mesure = 16 doubles croches. Chiffre : corde étouffée, à ce demi-ton. Lettre : accord
-# ouvert (A = 0, B = 1…), prolongé par « - ». Point : silence.
-
-GALLOP = ["0.000.000.00D-B-", "0.000.000.00G-F-", "0.000.000.00D-B-", "B---A---G---F---"]
-ANTHEM = ["A-------I-------", "D-------K-------", "A-------I-------", "F---G---H-------"]
-THRASH = ["0000000000003311", "0000000000006655", "0000000000003311", "B-B-D-D-G-G-F-D-"]
-CRUSH = ["A--A--A-....B-A-", "A--A--A-....G-F-", "A--A--A-....B-A-", "D--D--B-A-------"]
-DOOM = ["A-------------B-", "A---------G-F---", "A-------------B-", "D-------B-------"]
-MARCH = ["0.0.D-0.0.B-0.0.", "0.0.G-0.0.F-D-B-", "0.0.D-0.0.B-0.0.", "I-----H---G-F---"]
-
-BEATS = {
-    "gallop": ("x.xxx.xxx.xxx.xx", "....x.......x...", "x.x.x.x.x.x.x.x.", 4),
-    "anthem": ("x.....x.x.x.....", "....x.......x...", "x...x...x...x...", 1),
-    "thrash": ("x...x...x...x...", "..x...x...x...x.", "x.x.x.x.x.x.x.x.", 4),
-    "crush": ("x..x..x.....x.x.", "........x.......", "x...x...x...x...", 2),
-    "doom": ("x.......x.x.....", "........x.......", "x...x...x...x...", 1),
-    "march": ("xxxxxxxxxxxxxxxx", "....x.......x...", "x...x...x...x...", 2),
-}
-
-# Mélodie de guitare solo : (demi-ton au-dessus du mi, durée en doubles croches).
-LEADS = {
-    "anthem": [(12, 4), (15, 4), (19, 6), (18, 2), (15, 4), (14, 4), (10, 8),
-               (12, 4), (15, 4), (20, 6), (19, 2), (17, 4), (18, 4), (19, 8)],
-    "doom": [(12, 12), (13, 4), (12, 8), (7, 8), (12, 12), (13, 4), (15, 8), (13, 8)],
-}
-
-SONGS = {
-    "song_gallop": (160, [("gallop", GALLOP), ("gallop", GALLOP), ("anthem", ANTHEM),
-                          ("anthem", ANTHEM)], 11),
-    "song_thrash": (184, [("thrash", THRASH), ("thrash", THRASH), ("crush", CRUSH),
-                          ("crush", CRUSH), ("thrash", THRASH)], 22),
-    "song_doom": (112, [("doom", DOOM), ("march", MARCH), ("doom", DOOM)], 33),
-}
-
-
-def parse_bar(bar):
-    """Renvoie des notes (position, durée, demi-ton, étouffée)."""
-    notes = []
-    for i, key in enumerate(bar):
-        if key.isdigit():
-            notes.append((i, 1, int(key), True))
-        elif key.isalpha():
-            length = 1
-            while i + length < 16 and bar[i + length] == "-":
-                length += 1
-            notes.append((i, length, ord(key) - ord("A"), False))
-    return notes
-
-
-def build_song(name):
-    tempo, sections, seed = SONGS[name]
-    rng = np.random.default_rng(seed)
-    step = 60 / tempo / 4
-    bars = [(style, index, bar) for style, riff in sections for index, bar in enumerate(riff)]
-    total = int(round(len(bars) * 16 * step * RATE))
-    left, right, bass, lead, drums, growl = (np.zeros(total) for _ in range(6))
-    parts = {"k": kick(), "s": snare(), "h": hat(), "c": crash()}
-
-    for number, (style, index, bar) in enumerate(bars):
-        start = number * 16 * step
-        for position, length, semitone, muted in parse_bar(bar):
-            time, duration = start + position * step, length * step
-            # Deux prises légèrement différentes épaississent le son.
-            add(left, chord(semitone, duration, muted, rng), time)
-            add(right, chord(semitone, duration, muted, rng), time + 0.006)
-            tone = pluck(E1 * 2 ** (semitone / 12), max(duration, 0.12), 0.996, rng)
-            add(bass, fade(tone, 0.002, 0.02), time)
-        kicks, snares, hats, crash_every = BEATS[style]
-        for i in range(16):
-            time = start + i * step
-            if kicks[i] == "x":
-                add(drums, parts["k"], time, 1.0)
-            if snares[i] == "x":
-                add(drums, parts["s"], time, 0.8)
-            if hats[i] == "x":
-                add(drums, parts["h"], time, 0.25)
-        if index % crash_every == 0:
-            add(drums, parts["c"], start, 0.45)
-        if index == 3:
-            for i, gain in zip(range(12, 16), (0.5, 0.6, 0.75, 0.9)):
-                add(drums, parts["s"], start + i * step, gain)
-        # Chant guttural : quelques syllabes par mesure, sauf quand la guitare solo joue.
-        if style not in LEADS and index % 2 == 0:
-            for i, peaks in ((0, OH), (4, AH), (7, EH), (10, OH)):
-                t = seconds(step * 2.6)
-                freqs = 78 - 14 * t / t[-1]
-                add(growl, fade(voice(freqs, peaks, 1.0, int(rng.integers(1e6)), 0.4), 0.02, 0.09),
-                    start + i * step)
-        if style in LEADS and index == 0:
-            time = start
-            for semitone, length in LEADS[style]:
-                duration = length * step
-                t = seconds(duration)
-                freq = 4 * E1 * 2 ** (semitone / 12) * (1 + 0.006 * np.sin(2 * np.pi * 5.5 * t))
-                note = 2 * ((np.cumsum(freq) / RATE) % 1) - 1
-                add(lead, fade(note, 0.008, 0.03), time)
-                time += duration
-
-    guitars = distort(left, 14) + distort(right, 11)
-    mix = (0.62 * normalize(guitars)
-           + 0.45 * normalize(shape(np.tanh(3 * normalize(bass)), band(40, 900)))
-           + 0.75 * normalize(drums)
-           + 0.22 * normalize(shape(growl, band(150, 3500)))
-           + 0.2 * (normalize(shape(np.tanh(2 * lead), band(400, 3500))) if lead.any() else 0))
-    # Légère compression d'ensemble.
-    return np.tanh(1.3 * mix)
 
 
 # --- Bruitages -----------------------------------------------------------------------------
@@ -425,22 +304,19 @@ EFFECTS = {
 
 
 def render(job):
-    kind, name, target = job
-    if kind == "music":
-        save(target / "music" / f"{name}.wav", build_song(name), 0.9)
-    else:
-        function, peak = EFFECTS[name]
-        signal = function()
-        if not name.endswith("_loop"):
-            signal = fade(signal, 0.001, 0.01)
-        save(target / "sfx" / f"{name}.wav", signal, peak)
+    name, target = job
+    function, peak = EFFECTS[name]
+    signal = function()
+    if not name.endswith("_loop"):
+        signal = fade(signal, 0.001, 0.01)
+    save(target / f"{name}.wav", signal, peak)
     return name
 
 
 def main():
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else (
-        Path(__file__).resolve().parent.parent / "assets" / "audio")
-    jobs = [("music", name, target) for name in SONGS] + [("sfx", name, target) for name in EFFECTS]
+        Path(__file__).resolve().parent.parent / "assets" / "audio" / "sfx")
+    jobs = [(name, target) for name in EFFECTS]
     with ProcessPoolExecutor(max_workers=3) as pool:
         names = list(pool.map(render, jobs))
     print(f"{len(names)} sons créés dans {target}")
