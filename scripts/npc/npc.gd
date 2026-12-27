@@ -15,14 +15,20 @@ extends CharacterBody2D
 var facing: Vector2 = Vector2.DOWN
 ## Dernier endroit où le PNJ a vu le tueur.
 var threat_position: Vector2
-## Corps que le PNJ va regarder.
+## Corps que le PNJ va regarder (null s'il a seulement entendu un bruit).
 var inspected_body: Npc
+## Endroit que le PNJ va inspecter.
+var investigate_position: Vector2
+## Vrai si le PNJ flâne aux toilettes plutôt que dans tout le niveau.
+var wander_in_toilets: bool = false
 ## Corps auxquels le PNJ ne réagit plus.
 var known_bodies: Array[Npc] = []
 
 var _walk_speed: float = 0.0
 var _current_speed: float = 0.0
 var _moving: bool = false
+## Temps avant de changer d'activité, négatif si aucun changement n'est prévu.
+var _activity_delay: float = -1.0
 var _stuck_time: float = 0.0
 var _last_progress_position: Vector2
 
@@ -45,9 +51,13 @@ func _ready() -> void:
 	_vision.setup(self)
 	_state_machine.state_changed.connect(_on_state_changed)
 	_state_machine.start(self)
+	ConcertManager.song_started.connect(_on_concert_phase_changed)
+	ConcertManager.song_ended.connect(_on_concert_phase_changed)
+	_on_concert_phase_changed()
 
 
 func _physics_process(delta: float) -> void:
+	_update_activity(delta)
 	_state_machine.physics_update(delta)
 	if _moving and _agent.is_navigation_finished():
 		_moving = false
@@ -73,6 +83,15 @@ func move_to(target: Vector2, running: bool = false) -> void:
 	_last_progress_position = global_position
 
 
+func move_to_zone(kind: CrowdZone.Kind) -> void:
+	var zone: CrowdZone = get_tree().get_first_node_in_group(CrowdZone.group_name(kind))
+	move_to(
+		NavigationUtils.random_reachable_point_in(
+			get_navigation_map(), global_position, zone.get_global_rect()
+		)
+	)
+
+
 func stop() -> void:
 	_moving = false
 
@@ -95,6 +114,29 @@ func change_state(state_name: NodePath) -> void:
 	_state_machine.transition_to(state_name)
 
 
+## Reprend une activité normale, selon la phase du concert.
+func resume_routine() -> void:
+	_activity_delay = -1.0
+	wander_in_toilets = false
+	var roll: float = randf()
+	if ConcertManager.is_song_playing():
+		change_state(^"WatchShow" if roll < stats.pit_ratio else ^"Wander")
+	elif roll < stats.bar_ratio:
+		change_state(^"Drink")
+	else:
+		wander_in_toilets = roll < stats.bar_ratio + stats.toilets_ratio
+		change_state(^"Wander")
+
+
+func set_vision_enabled(enabled: bool) -> void:
+	_vision.set_physics_process(enabled)
+
+
+## Appelée quand un meurtre bruyant a lieu à portée d'oreille.
+func hear_murder(source: Vector2) -> void:
+	_state_machine.current_state.on_noise_heard(source)
+
+
 func is_dead() -> bool:
 	return is_in_group(&"bodies")
 
@@ -112,7 +154,7 @@ func become_body() -> void:
 	collision_mask = 0
 	_agent.avoidance_enabled = false
 	set_physics_process(false)
-	_vision.set_physics_process(false)
+	set_vision_enabled(false)
 	_placeholder.position = body_rect.position
 	_placeholder.size = body_rect.size
 	_placeholder.color = _placeholder.color.darkened(body_darkening)
@@ -122,6 +164,14 @@ func become_body() -> void:
 
 func get_navigation_map() -> RID:
 	return _agent.get_navigation_map()
+
+
+func _update_activity(delta: float) -> void:
+	if _activity_delay < 0.0:
+		return
+	_activity_delay -= delta
+	if _activity_delay < 0.0 and _state_machine.current_state.follows_concert:
+		resume_routine()
 
 
 func _update_stuck_time(delta: float) -> void:
@@ -138,6 +188,11 @@ func _on_velocity_computed(safe_velocity: Vector2) -> void:
 		return
 	velocity = safe_velocity
 	move_and_slide()
+
+
+func _on_concert_phase_changed() -> void:
+	# Délai aléatoire : la foule ne bouge pas d'un seul bloc.
+	_activity_delay = randf() * stats.max_activity_delay
 
 
 func _on_murder_seen(murderer: Player) -> void:

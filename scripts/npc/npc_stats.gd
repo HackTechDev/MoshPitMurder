@@ -14,6 +14,21 @@ extends Resource
 @export_range(0.0, 60.0, 0.1, "suffix:s") var min_pause: float = 0.5
 @export_range(0.0, 60.0, 0.1, "suffix:s") var max_pause: float = 4.0
 
+@export_group("Foule")
+## Part des PNJ qui rejoignent la fosse pendant un morceau.
+@export_range(0.0, 1.0, 0.05) var pit_ratio: float = 0.75
+## Part des PNJ qui vont au bar pendant un silence.
+@export_range(0.0, 1.0, 0.05) var bar_ratio: float = 0.5
+## Part des PNJ qui vont aux toilettes pendant un silence.
+@export_range(0.0, 1.0, 0.05) var toilets_ratio: float = 0.3
+## Délai maximal avant de réagir au début ou à la fin d'un morceau.
+@export_range(0.0, 30.0, 0.1, "suffix:s") var max_activity_delay: float = 3.0
+@export_range(0.0, 60.0, 0.1, "suffix:s") var min_drink_duration: float = 3.0
+@export_range(0.0, 60.0, 0.1, "suffix:s") var max_drink_duration: float = 6.0
+## Probabilité de s'endormir après avoir bu.
+@export_range(0.0, 1.0, 0.05) var sleep_chance: float = 0.15
+@export_range(0.0, 120.0, 0.5, "suffix:s") var sleep_duration: float = 12.0
+
 @export_group("Vision")
 @export_range(0.0, 640.0, 1.0, "suffix:px") var vision_distance: float = 110.0
 ## Ouverture totale du cône de vision.
@@ -31,6 +46,9 @@ extends Resource
 @export_group("Enquête")
 ## Distance à laquelle le PNJ s'arrête pour regarder un corps.
 @export_range(1.0, 100.0, 1.0, "suffix:px") var investigate_distance: float = 24.0
+## Temps avant de se retourner vers un bruit. Doit dépasser la durée visible d'un meurtre,
+## sinon entendre un meurtre suffirait à identifier le tueur.
+@export_range(0.0, 5.0, 0.05, "suffix:s") var noise_reaction_time: float = 0.6
 @export_range(0.0, 60.0, 0.1, "suffix:s") var investigate_duration: float = 2.0
 
 @export_group("Apparence provisoire")

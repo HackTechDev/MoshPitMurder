@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/npc/npc.gd" id="1_npc"]
 [ext_resource type="Resource" path="res://resources/npc_stats.tres" id="2_stats"]
@@ -8,11 +8,14 @@
 [ext_resource type="Script" path="res://scripts/npc/states/panic_state.gd" id="6_panic"]
 [ext_resource type="Script" path="res://scripts/npc/states/investigate_state.gd" id="7_investigate"]
 [ext_resource type="Script" path="res://scripts/npc/states/dead_state.gd" id="8_dead"]
+[ext_resource type="Script" path="res://scripts/npc/states/watch_show_state.gd" id="9_watch"]
+[ext_resource type="Script" path="res://scripts/npc/states/drink_state.gd" id="10_drink"]
+[ext_resource type="Script" path="res://scripts/npc/states/sleep_state.gd" id="11_sleep"]
 
 [sub_resource type="RectangleShape2D" id="Shape_feet"]
 size = Vector2(12, 6)
 
-[node name="Npc" type="CharacterBody2D"]
+[node name="Npc" type="CharacterBody2D" groups=["npcs"]]
 collision_layer = 4
 motion_mode = 1
 script = ExtResource("1_npc")
@@ -78,6 +81,20 @@ initial_state = NodePath("Wander")
 
 [node name="Wander" type="Node" parent="StateMachine"]
 script = ExtResource("4_wander")
+follows_concert = true
+
+[node name="WatchShow" type="Node" parent="StateMachine"]
+script = ExtResource("9_watch")
+follows_concert = true
+
+[node name="Drink" type="Node" parent="StateMachine"]
+script = ExtResource("10_drink")
+follows_concert = true
+
+[node name="Sleep" type="Node" parent="StateMachine"]
+script = ExtResource("11_sleep")
+status_text = "Zz"
+status_color = Color(0.6, 0.8, 1, 1)
 
 [node name="Panic" type="Node" parent="StateMachine"]
 script = ExtResource("6_panic")

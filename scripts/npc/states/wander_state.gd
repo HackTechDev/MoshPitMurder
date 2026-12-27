@@ -1,6 +1,7 @@
 class_name WanderState
 extends NpcState
 ## WANDER : le PNJ marche vers un point au hasard, fait une pause, puis recommence.
+## Il reste aux toilettes si c'est là qu'il est allé pendant le silence.
 
 var _pause_left: float = 0.0
 
@@ -31,4 +32,9 @@ func _start_pause() -> void:
 
 
 func _pick_destination() -> void:
-	npc.move_to(NavigationUtils.random_reachable_point(npc.get_navigation_map(), npc.global_position))
+	if npc.wander_in_toilets:
+		npc.move_to_zone(CrowdZone.Kind.TOILETS)
+	else:
+		npc.move_to(
+			NavigationUtils.random_reachable_point(npc.get_navigation_map(), npc.global_position)
+		)

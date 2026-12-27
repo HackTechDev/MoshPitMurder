@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://scripts/level/level.gd" id="3_level"]
 [ext_resource type="Script" path="res://scripts/level/npc_spawner.gd" id="4_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="5_npc"]
+[ext_resource type="Script" path="res://scripts/level/crowd_zone.gd" id="6_zone"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="7_hud"]
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_level"]
 outlines = Array[PackedVector2Array]([PackedVector2Array(0, 0, 640, 0, 640, 360, 0, 360)])
@@ -52,3 +54,34 @@ script = ExtResource("4_spawner")
 npc_scene = ExtResource("5_npc")
 entities = NodePath("../Entities")
 exit_point = NodePath("../ExitPoint")
+
+[node name="Zones" type="Node2D" parent="."]
+
+[node name="Pit" type="ReferenceRect" parent="Zones"]
+offset_left = 164.0
+offset_top = 90.0
+offset_right = 476.0
+offset_bottom = 188.0
+mouse_filter = 2
+script = ExtResource("6_zone")
+kind = 0
+
+[node name="Bar" type="ReferenceRect" parent="Zones"]
+offset_left = 72.0
+offset_top = 124.0
+offset_right = 120.0
+offset_bottom = 260.0
+mouse_filter = 2
+script = ExtResource("6_zone")
+kind = 1
+
+[node name="Toilets" type="ReferenceRect" parent="Zones"]
+offset_left = 536.0
+offset_top = 136.0
+offset_right = 600.0
+offset_bottom = 232.0
+mouse_filter = 2
+script = ExtResource("6_zone")
+kind = 2
+
+[node name="Hud" parent="." instance=ExtResource("7_hud")]

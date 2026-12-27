@@ -6,6 +6,9 @@ extends Node
 @export var status_text: String = ""
 @export var status_color: Color = Color.WHITE
 
+## Vrai si un changement de phase du concert peut interrompre cet état.
+@export var follows_concert: bool = false
+
 var npc: Npc
 
 
@@ -32,4 +35,12 @@ func on_murder_seen() -> void:
 ## Le PNJ voit un corps qu'il ne connaît pas encore. Par défaut, il va regarder.
 func on_body_seen(body: Npc) -> void:
 	npc.inspected_body = body
+	npc.investigate_position = body.global_position
+	npc.change_state(^"Investigate")
+
+
+## Le PNJ entend un meurtre. Par défaut, il va voir d'où vient le bruit.
+func on_noise_heard(source: Vector2) -> void:
+	npc.inspected_body = null
+	npc.investigate_position = source
 	npc.change_state(^"Investigate")

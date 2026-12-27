@@ -18,7 +18,7 @@ func physics_update(delta: float) -> void:
 	_time_left -= delta
 	if _time_left <= 0.0:
 		# Provisoire : passera à CALL_POLICE à l'étape 5.
-		npc.change_state(^"Wander")
+		npc.resume_routine()
 	elif not npc.is_moving() or npc.is_stuck():
 		_flee()
 
@@ -41,3 +41,7 @@ func _flee() -> void:
 			best_distance = distance
 			best_point = point
 	npc.move_to(best_point, true)
+
+
+func on_noise_heard(_source: Vector2) -> void:
+	pass

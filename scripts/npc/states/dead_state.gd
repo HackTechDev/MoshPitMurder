@@ -13,3 +13,7 @@ func on_murder_seen() -> void:
 
 func on_body_seen(_body: Npc) -> void:
 	pass
+
+
+func on_noise_heard(_source: Vector2) -> void:
+	pass

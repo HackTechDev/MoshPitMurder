@@ -6,5 +6,6 @@ extends Node2D
 
 
 func _ready() -> void:
+	ConcertManager.restart()
 	# Calcul au chargement : la navigation suit toujours les tuiles posées dans l'éditeur.
 	_navigation_region.bake_navigation_polygon(false)
