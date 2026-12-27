@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/police/police_dispatcher.gd" id="8_police"]
 [ext_resource type="Resource" path="res://resources/police_stats.tres" id="9_police_stats"]
 [ext_resource type="PackedScene" path="res://scenes/police/officer.tscn" id="10_officer"]
+[ext_resource type="Script" path="res://scripts/level/debug_overlay.gd" id="11_debug"]
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_level"]
 outlines = Array[PackedVector2Array]([PackedVector2Array(0, 0, 640, 0, 640, 360, 0, 360)])
@@ -110,6 +111,11 @@ stats = ExtResource("9_police_stats")
 officer_scene = ExtResource("10_officer")
 entities = NodePath("../Entities")
 exit_point = NodePath("../ExitPoint")
+
+[node name="DebugOverlay" type="Node2D" parent="."]
+editor_description = "Affichage de debug, activé par F1 en jeu."
+z_index = 100
+script = ExtResource("11_debug")
 
 [node name="Hud" parent="." node_paths=PackedStringArray("police_dispatcher") instance=ExtResource("7_hud")]
 police_dispatcher = NodePath("../PoliceDispatcher")

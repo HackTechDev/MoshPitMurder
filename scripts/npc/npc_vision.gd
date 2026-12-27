@@ -40,6 +40,21 @@ func can_see(target: Vector2) -> bool:
 	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
 
 
+## Bord du champ de vision, arrêté par les murs. Sert à l'affichage de debug.
+func get_edge(ray_count: int) -> PackedVector2Array:
+	var points: PackedVector2Array = PackedVector2Array()
+	var origin: Vector2 = _npc.global_position
+	var angle: float = deg_to_rad(_npc.stats.vision_angle)
+	for i: int in ray_count + 1:
+		var direction: Vector2 = _npc.facing.rotated(angle * (float(i) / ray_count - 0.5))
+		var target: Vector2 = origin + direction * _npc.stats.vision_distance
+		var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(
+			PhysicsRayQueryParameters2D.create(origin, target, blocking_mask)
+		)
+		points.append(hit.get("position", target))
+	return points
+
+
 func _check() -> void:
 	var player: Player = get_tree().get_first_node_in_group(&"player")
 	if player != null and player.is_incriminated() and can_see(player.global_position):

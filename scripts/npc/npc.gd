@@ -158,6 +158,19 @@ func set_vision_enabled(enabled: bool) -> void:
 	_vision.set_physics_process(enabled)
 
 
+func is_vision_enabled() -> bool:
+	return _vision.is_physics_processing()
+
+
+func get_vision_edge(ray_count: int) -> PackedVector2Array:
+	return _vision.get_edge(ray_count)
+
+
+## Nom de l'état en cours, par exemple « WATCH_SHOW ».
+func get_state_name() -> String:
+	return String(_state_machine.current_state.name).to_snake_case().to_upper()
+
+
 ## Appelée quand un meurtre bruyant a lieu à portée d'oreille.
 func hear_murder(source: Vector2) -> void:
 	_state_machine.current_state.on_noise_heard(source)
