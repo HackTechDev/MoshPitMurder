@@ -1,9 +1,13 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/npc/npc.gd" id="1_npc"]
 [ext_resource type="Resource" path="res://resources/npc_stats.tres" id="2_stats"]
 [ext_resource type="Script" path="res://scripts/npc/npc_state_machine.gd" id="3_machine"]
 [ext_resource type="Script" path="res://scripts/npc/states/wander_state.gd" id="4_wander"]
+[ext_resource type="Script" path="res://scripts/npc/npc_vision.gd" id="5_vision"]
+[ext_resource type="Script" path="res://scripts/npc/states/panic_state.gd" id="6_panic"]
+[ext_resource type="Script" path="res://scripts/npc/states/investigate_state.gd" id="7_investigate"]
+[ext_resource type="Script" path="res://scripts/npc/states/dead_state.gd" id="8_dead"]
 
 [sub_resource type="RectangleShape2D" id="Shape_feet"]
 size = Vector2(12, 6)
@@ -14,6 +18,15 @@ motion_mode = 1
 script = ExtResource("1_npc")
 stats = ExtResource("2_stats")
 
+[node name="Blood" type="ColorRect" parent="."]
+visible = false
+offset_left = -14.0
+offset_top = -5.0
+offset_right = 14.0
+offset_bottom = 3.0
+mouse_filter = 2
+color = Color(0.45, 0.03, 0.06, 1)
+
 [node name="Placeholder" type="ColorRect" parent="."]
 offset_left = -8.0
 offset_top = -24.0
@@ -21,6 +34,27 @@ offset_right = 8.0
 offset_bottom = 0.0
 mouse_filter = 2
 color = Color(0.55, 0.58, 0.65, 1)
+
+[node name="Face" type="Node2D" parent="."]
+
+[node name="Placeholder" type="ColorRect" parent="Face"]
+offset_left = -2.0
+offset_top = -21.0
+offset_right = 2.0
+offset_bottom = -17.0
+mouse_filter = 2
+color = Color(0.1, 0.08, 0.1, 1)
+
+[node name="StatusLabel" type="Label" parent="."]
+z_index = 10
+offset_left = -12.0
+offset_top = -46.0
+offset_right = 12.0
+offset_bottom = -23.0
+mouse_filter = 2
+theme_override_constants/outline_size = 4
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+horizontal_alignment = 1
 
 [node name="FeetCollision" type="CollisionShape2D" parent="."]
 position = Vector2(0, -3)
@@ -35,9 +69,25 @@ neighbor_distance = 48.0
 max_neighbors = 8
 time_horizon_agents = 0.6
 
+[node name="Vision" type="Node2D" parent="."]
+script = ExtResource("5_vision")
+
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
 script = ExtResource("3_machine")
 initial_state = NodePath("Wander")
 
 [node name="Wander" type="Node" parent="StateMachine"]
 script = ExtResource("4_wander")
+
+[node name="Panic" type="Node" parent="StateMachine"]
+script = ExtResource("6_panic")
+status_text = "!"
+status_color = Color(1, 0.3, 0.25, 1)
+
+[node name="Investigate" type="Node" parent="StateMachine"]
+script = ExtResource("7_investigate")
+status_text = "?"
+status_color = Color(1, 0.9, 0.3, 1)
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("8_dead")

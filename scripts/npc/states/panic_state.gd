@@ -1,0 +1,43 @@
+class_name PanicState
+extends NpcState
+## PANIC : le PNJ a vu un meurtre, il court loin du danger.
+
+var _time_left: float = 0.0
+
+
+func enter() -> void:
+	_time_left = npc.stats.panic_duration
+	_flee()
+
+
+func exit() -> void:
+	npc.stop()
+
+
+func physics_update(delta: float) -> void:
+	_time_left -= delta
+	if _time_left <= 0.0:
+		# Provisoire : passera à CALL_POLICE à l'étape 5.
+		npc.change_state(^"Wander")
+	elif not npc.is_moving() or npc.is_stuck():
+		_flee()
+
+
+## Un PNJ en fuite ne s'arrête pas pour regarder un corps.
+func on_body_seen(_body: Npc) -> void:
+	pass
+
+
+## Court vers le plus éloigné de quelques points accessibles tirés au hasard.
+func _flee() -> void:
+	var best_point: Vector2 = npc.global_position
+	var best_distance: float = -1.0
+	for i: int in npc.stats.flee_candidates:
+		var point: Vector2 = NavigationUtils.random_reachable_point(
+			npc.get_navigation_map(), npc.global_position
+		)
+		var distance: float = point.distance_to(npc.threat_position)
+		if distance > best_distance:
+			best_distance = distance
+			best_point = point
+	npc.move_to(best_point, true)
