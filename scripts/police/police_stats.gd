@@ -12,6 +12,16 @@ extends Resource
 ## Ouverture totale du cône de vision.
 @export_range(0.0, 360.0, 1.0, "suffix:°") var vision_angle: float = 120.0
 
+@export_group("Audition")
+## Temps avant de se retourner vers un bruit. Doit dépasser la durée visible d'un meurtre,
+## sinon entendre un meurtre suffirait à identifier le tueur.
+@export_range(0.0, 5.0, 0.05, "suffix:s") var noise_reaction_time: float = 0.6
+@export_range(0.0, 400.0, 1.0, "suffix:px/s") var investigate_speed: float = 75.0
+## Temps passé à observer l'endroit d'où venait le bruit.
+@export_range(0.0, 60.0, 0.1, "suffix:s") var investigate_duration: float = 2.0
+## Rayon dans lequel il trouve les corps autour de l'origine du bruit.
+@export_range(1.0, 200.0, 1.0, "suffix:px") var body_search_radius: float = 40.0
+
 @export_group("Poursuite")
 ## Légèrement inférieure à la vitesse du joueur : la fuite reste possible.
 @export_range(0.0, 400.0, 1.0, "suffix:px/s") var chase_speed: float = 85.0

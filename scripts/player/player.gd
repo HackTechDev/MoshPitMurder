@@ -88,17 +88,17 @@ func _try_kill() -> void:
 	_cooldown_left = kill_cooldown
 	_murder_time_left = murder_visible_duration
 	victim.die()
-	_alert_nearby_npcs()
+	_alert_listeners()
 
 
-## Prévient les PNJ qui entendent le meurtre : aucun pendant un morceau.
-func _alert_nearby_npcs() -> void:
+## Prévient les PNJ et les policiers qui entendent le meurtre : aucun pendant un morceau.
+func _alert_listeners() -> void:
 	var radius: float = ConcertManager.get_hearing_radius()
 	if radius <= 0.0:
 		return
-	for npc: Npc in get_tree().get_nodes_in_group(&"npcs"):
-		if npc.global_position.distance_to(global_position) <= radius:
-			npc.hear_murder(global_position)
+	for listener: Node2D in get_tree().get_nodes_in_group(&"murder_listeners"):
+		if listener.global_position.distance_to(global_position) <= radius:
+			listener.call(&"hear_murder", global_position)
 
 
 func _find_nearest_victim() -> Npc:

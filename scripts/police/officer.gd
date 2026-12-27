@@ -2,10 +2,11 @@ class_name Officer
 extends CharacterBody2D
 ## Policier. Il poursuit le tueur identifié, ou ramasse les corps signalés puis repart.
 ## S'il voit le joueur tuer ou porter un corps, il se lance à sa poursuite.
+## S'il entend un meurtre, il va voir et ramasse le corps qu'il trouve.
 
 signal player_reached
 
-enum Mode { CHASE, COLLECT, LEAVE }
+enum Mode { CHASE, COLLECT, LEAVE, INVESTIGATE }
 
 ## Écart à partir duquel le chemin est recalculé vers une cible mobile, en pixels.
 const REPATH_DISTANCE: float = 4.0
@@ -24,6 +25,9 @@ var exit_position: Vector2
 var facing: Vector2 = Vector2.UP
 
 var _collect_time: float = 0.0
+var _noise_position: Vector2
+var _reaction_time_left: float = 0.0
+var _look_time_left: float = 0.0
 var _searching: bool = false
 var _search_position: Vector2
 
@@ -45,7 +49,21 @@ func _physics_process(delta: float) -> void:
 			_collect(delta)
 		Mode.LEAVE:
 			_leave()
+		Mode.INVESTIGATE:
+			_investigate(delta)
 	_face.position = (facing * face_reach).round()
+
+
+## Appelée quand un meurtre bruyant a lieu à portée d'oreille.
+func hear_murder(source: Vector2) -> void:
+	# En poursuite, il sait déjà qui il cherche.
+	if mode == Mode.CHASE:
+		return
+	mode = Mode.INVESTIGATE
+	_noise_position = source
+	_collect_time = 0.0
+	_reaction_time_left = stats.noise_reaction_time
+	_look_time_left = stats.investigate_duration
 
 
 ## Bord du champ de vision, pour l'affichage de debug.
@@ -107,6 +125,28 @@ func _collect(delta: float) -> void:
 	if _collect_time >= stats.collect_duration:
 		_collect_time = 0.0
 		dispatcher.remove_body(body)
+
+
+func _investigate(delta: float) -> void:
+	if _reaction_time_left > 0.0:
+		_reaction_time_left -= delta
+		return
+	if global_position.distance_to(_noise_position) > stats.collect_distance:
+		_walk_towards(_noise_position, stats.investigate_speed)
+		return
+	_look_time_left -= delta
+	if _look_time_left > 0.0:
+		return
+	_report_bodies_nearby()
+	mode = Mode.COLLECT
+
+
+## Ajoute à la liste de ramassage les corps trouvés à l'origine du bruit.
+func _report_bodies_nearby() -> void:
+	for body: Npc in get_tree().get_nodes_in_group(&"bodies"):
+		var distance: float = _noise_position.distance_to(body.global_position)
+		if not body.is_carried and distance <= stats.body_search_radius:
+			dispatcher.report_body(body)
 
 
 func _leave() -> void:
