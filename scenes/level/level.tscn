@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://scenes/level/cabin.tscn" id="14_cabin"]
 [ext_resource type="PackedScene" path="res://scenes/level/dumpster.tscn" id="14_dumpster"]
 [ext_resource type="PackedScene" path="res://scenes/level/flight_case.tscn" id="14_flight_case"]
+[ext_resource type="PackedScene" path="res://scenes/ui/quit_dialog.tscn" id="15_quit"]
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_level"]
 outlines = Array[PackedVector2Array]([PackedVector2Array(0, 0, 640, 0, 640, 360, 0, 360)])
@@ -180,3 +181,5 @@ script = ExtResource("11_debug")
 
 [node name="Hud" parent="." node_paths=PackedStringArray("police_dispatcher") instance=ExtResource("7_hud")]
 police_dispatcher = NodePath("../PoliceDispatcher")
+
+[node name="QuitDialog" parent="." instance=ExtResource("15_quit")]

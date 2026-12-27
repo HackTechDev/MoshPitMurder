@@ -15,7 +15,6 @@ var _crowd_tween: Tween
 
 
 func _ready() -> void:
-	get_tree().auto_accept_quit = false
 	process_mode = PROCESS_MODE_ALWAYS
 	# Musique et foule s'arrêtent avec la partie, les bruitages de fin restent audibles.
 	_music = _create_player(&"Music", BANK.song_volume, PROCESS_MODE_PAUSABLE)
@@ -27,12 +26,10 @@ func _ready() -> void:
 	ConcertManager.song_ended.connect(_on_song_ended)
 
 
-## À la fermeture de la fenêtre, laisse au moteur audio le temps de libérer les sons.
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		stop_all()
-		await get_tree().create_timer(QUIT_DELAY, true, false, true).timeout
-		get_tree().quit()
+## À appeler avant de quitter : laisse au moteur audio le temps de libérer les sons.
+func shut_down() -> void:
+	stop_all()
+	await get_tree().create_timer(QUIT_DELAY, true, false, true).timeout
 
 
 ## Joue un bruitage de la banque.

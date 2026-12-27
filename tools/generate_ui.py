@@ -384,6 +384,21 @@ def tag(size=16):
     return pixels
 
 
+def button(focused, size=16):
+    """Bouton extensible (marge de 4)."""
+    pixels = blank(size, size, rgba("3a3444"))
+    for y in range(size):
+        for x in range(size):
+            edge = min(x, y, size - 1 - x, size - 1 - y)
+            if edge == 0:
+                pixels[y][x] = rgba(INK)
+            elif edge == 1:
+                lit = min(x, y) == 1
+                colors = ("f0b830", "a87420") if focused else ("6e6a78", "24202c")
+                pixels[y][x] = rgba(colors[0 if lit else 1])
+    return pixels
+
+
 def main():
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else (
         Path(__file__).resolve().parent.parent / "assets" / "ui")
@@ -396,6 +411,7 @@ def main():
         "icon_ear": framed(ICONS["ear"]), "icon_siren": strip([siren(0), siren(1)]),
         "key_r": key_cap("R"), "hide_hint": strip([hint_arrow(), key_cap("E")]), "gauge_frame": gauge_frame(), "gauge_song": gauge_fill("song"),
         "gauge_silence": gauge_fill("silence"), "panel": panel(), "tag": tag(),
+        "button": button(False), "button_focus": button(True),
     }
     for name, pixels in images.items():
         assert len({len(row) for row in pixels}) == 1, name
