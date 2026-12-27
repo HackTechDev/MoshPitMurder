@@ -28,6 +28,8 @@ var wander_in_toilets: bool = false
 ## Corps auxquels le PNJ ne réagit plus.
 var known_bodies: Array[Npc] = []
 
+## Zone où le PNJ s'est rendu en dernier.
+var _zone: CrowdZone
 var _walk_speed: float = 0.0
 var _current_speed: float = 0.0
 var _moving: bool = false
@@ -89,12 +91,24 @@ func move_to(target: Vector2, running: bool = false) -> void:
 
 
 func move_to_zone(kind: CrowdZone.Kind) -> void:
-	var zone: CrowdZone = get_tree().get_first_node_in_group(CrowdZone.group_name(kind))
+	var zones: Array[Node] = get_tree().get_nodes_in_group(CrowdZone.group_name(kind))
+	if zones.is_empty():
+		# Carte sans zone de ce type : le PNJ va n'importe où.
+		_zone = null
+		move_to(NavigationUtils.random_reachable_point(get_navigation_map(), global_position))
+		return
+	_zone = zones.pick_random()
 	move_to(
 		NavigationUtils.random_reachable_point_in(
-			get_navigation_map(), global_position, zone.get_global_rect()
+			get_navigation_map(), global_position, _zone.get_global_rect()
 		)
 	)
+
+
+## Regarde dans la direction prévue par la zone (scène, comptoir…).
+func face_zone_direction() -> void:
+	if _zone != null and _zone.facing != Vector2.ZERO:
+		facing = _zone.facing.normalized()
 
 
 func stop() -> void:

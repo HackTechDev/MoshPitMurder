@@ -19,8 +19,7 @@ func physics_update(delta: float) -> void:
 		if npc.is_stuck():
 			npc.stop()
 		return
-	# Le comptoir est à gauche de la zone du bar.
-	npc.facing = Vector2.LEFT
+	npc.face_zone_direction()
 	_time_left -= delta
 	if _time_left <= 0.0:
 		npc.change_state(^"Sleep" if randf() < npc.stats.sleep_chance else ^"Wander")

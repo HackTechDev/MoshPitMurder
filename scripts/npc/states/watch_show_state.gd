@@ -17,5 +17,4 @@ func physics_update(_delta: float) -> void:
 		if npc.is_stuck():
 			npc.stop()
 		return
-	# La scène est en haut de l'écran.
-	npc.facing = Vector2.UP
+	npc.face_zone_direction()

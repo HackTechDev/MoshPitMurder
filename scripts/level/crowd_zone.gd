@@ -1,11 +1,14 @@
 class_name CrowdZone
 extends ReferenceRect
 ## Zone du niveau où la foule se rend (fosse, bar, toilettes).
-## Le cadre n'est visible que dans l'éditeur.
+## À déplacer et redimensionner dans l'éditeur, où son cadre est visible.
+## Plusieurs zones du même type peuvent coexister.
 
 enum Kind { PIT, BAR, TOILETS }
 
 @export var kind: Kind = Kind.PIT
+## Direction du regard des PNJ une fois arrivés (vers la scène, le comptoir…).
+@export var facing: Vector2 = Vector2.UP
 
 
 func _ready() -> void:
