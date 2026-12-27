@@ -8,6 +8,7 @@ var _time_left: float = 0.0
 func enter() -> void:
 	_time_left = npc.stats.sleep_duration
 	npc.set_vision_enabled(false)
+	npc.idle_action = &"sleep"
 
 
 func exit() -> void:

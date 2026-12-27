@@ -6,12 +6,8 @@ extends CharacterBody2D
 signal died
 
 @export var stats: NpcStats
-
-@export_group("Apparence provisoire")
-## Décalage du visage selon la direction du regard, en pixels.
-@export var face_reach: Vector2 = Vector2(5.0, 3.0)
-@export var body_rect: Rect2 = Rect2(-12.0, -11.0, 24.0, 12.0)
-@export_range(0.0, 1.0, 0.05) var body_darkening: float = 0.45
+## Hauteur à laquelle le corps est porté, à bout de bras.
+@export var carried_sprite_offset: Vector2 = Vector2(0.0, -22.0)
 
 ## Direction du regard (normalisée).
 var facing: Vector2 = Vector2.DOWN
@@ -20,7 +16,13 @@ var threat_position: Vector2
 ## Vrai si le PNJ sait qui est le tueur et ne l'a pas encore dénoncé.
 var killer_identified: bool = false
 ## Vrai si le joueur porte ce corps.
-var is_carried: bool = false
+var is_carried: bool = false:
+	set(value):
+		is_carried = value
+		_sprite.position = carried_sprite_offset if is_carried else Vector2.ZERO
+		_blood.visible = not is_carried
+## Animation jouée à l'arrêt, choisie par l'état en cours.
+var idle_action: StringName = &"idle"
 ## Corps que le PNJ va regarder (null s'il a seulement entendu un bruit).
 var inspected_body: Npc
 ## Endroit que le PNJ va inspecter.
@@ -35,6 +37,7 @@ var _zone: CrowdZone
 var _walk_speed: float = 0.0
 var _current_speed: float = 0.0
 var _moving: bool = false
+var _running: bool = false
 ## Temps avant de changer d'activité, négatif si aucun changement n'est prévu.
 var _activity_delay: float = -1.0
 var _stuck_time: float = 0.0
@@ -43,18 +46,16 @@ var _last_progress_position: Vector2
 @onready var _agent: NavigationAgent2D = $NavigationAgent2D
 @onready var _state_machine: NpcStateMachine = $StateMachine
 @onready var _vision: NpcVision = $Vision
-@onready var _placeholder: ColorRect = $Placeholder
-@onready var _face: Node2D = $Face
-@onready var _blood: ColorRect = $Blood
+@onready var _sprite: CharacterSprite = $Sprite
+@onready var _blood: Sprite2D = $Blood
 @onready var _target_marker: Node2D = $TargetMarker
-@onready var _headbang: HeadbangAnimator = $HeadbangAnimator
 @onready var _status_label: Label = $StatusLabel
 
 
 func _ready() -> void:
 	_walk_speed = randf_range(stats.min_speed, stats.max_speed)
 	facing = Vector2.from_angle(randf() * TAU)
-	_placeholder.color = stats.placeholder_colors[randi() % stats.placeholder_colors.size()]
+	_sprite.sheet = stats.looks.pick_random()
 	_agent.velocity_computed.connect(_on_velocity_computed)
 	_vision.killer_seen.connect(_on_killer_seen)
 	_vision.body_seen.connect(_on_body_seen)
@@ -78,13 +79,16 @@ func _physics_process(delta: float) -> void:
 			facing = direction
 		desired_velocity = direction * _current_speed
 		_update_stuck_time(delta)
-	# Le visage provisoire indique la direction du regard.
-	_face.position = (facing * face_reach).round()
+	if _moving:
+		_sprite.play_action(&"panic" if _running else &"walk", facing, _current_speed)
+	else:
+		_sprite.play_action(idle_action, facing)
 	# L'évitement renvoie la vitesse corrigée par le signal velocity_computed.
 	_agent.velocity = desired_velocity
 
 
 func move_to(target: Vector2, running: bool = false) -> void:
+	_running = running
 	_current_speed = stats.panic_speed if running else _walk_speed
 	_agent.max_speed = _current_speed
 	_agent.target_position = target
@@ -133,6 +137,7 @@ func face_towards(target: Vector2) -> void:
 
 
 func change_state(state_name: NodePath) -> void:
+	idle_action = &"idle"
 	_state_machine.transition_to(state_name)
 
 
@@ -148,10 +153,6 @@ func resume_routine() -> void:
 	else:
 		wander_in_toilets = roll < stats.bar_ratio + stats.toilets_ratio
 		change_state(^"Wander")
-
-
-func set_headbanging(active: bool) -> void:
-	_headbang.set_active(active)
 
 
 func set_vision_enabled(enabled: bool) -> void:
@@ -200,10 +201,7 @@ func become_body() -> void:
 	_agent.avoidance_enabled = false
 	set_physics_process(false)
 	set_vision_enabled(false)
-	_placeholder.position = body_rect.position
-	_placeholder.size = body_rect.size
-	_placeholder.color = _placeholder.color.darkened(body_darkening)
-	_face.hide()
+	_sprite.play_dead()
 	_target_marker.hide()
 	_blood.show()
 

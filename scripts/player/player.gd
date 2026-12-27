@@ -11,23 +11,23 @@ extends CharacterBody2D
 ## Durée pendant laquelle un meurtre peut être vu.
 ## Doit dépasser l'intervalle de vision des PNJ, sinon des témoins le manqueraient.
 @export_range(0.1, 5.0, 0.05, "suffix:s") var murder_visible_duration: float = 0.4
-@export var murder_color: Color = Color(1.0, 0.85, 0.2)
 
 @export_group("Porter un corps")
 @export_range(0.0, 400.0, 1.0, "suffix:px/s") var carry_speed: float = 45.0
 @export_range(1.0, 100.0, 1.0, "suffix:px") var pick_up_distance: float = 20.0
-## Position du corps porté par rapport aux pieds. Un y positif le dessine devant le joueur.
+## Position du corps porté par rapport aux pieds. Un y positif le dessine par-dessus le joueur.
 @export var carry_offset: Vector2 = Vector2(0.0, 1.0)
 
+## Direction du regard (normalisée).
+var _facing: Vector2 = Vector2.DOWN
+var _headbanging: bool = false
 var _last_victim: Npc
 var _carried_body: Npc
 var _cooldown_left: float = 0.0
 var _murder_time_left: float = 0.0
 
 @onready var _kill_area: Area2D = $KillArea
-@onready var _placeholder: ColorRect = $Placeholder
-@onready var _headbang: HeadbangAnimator = $HeadbangAnimator
-@onready var _normal_color: Color = _placeholder.color
+@onready var _sprite: CharacterSprite = $Sprite
 
 
 func _physics_process(delta: float) -> void:
@@ -35,6 +35,8 @@ func _physics_process(delta: float) -> void:
 	var direction: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	velocity = direction * (carry_speed if is_carrying() else move_speed)
 	move_and_slide()
+	if direction != Vector2.ZERO:
+		_facing = direction.normalized()
 
 	_cooldown_left = maxf(_cooldown_left - delta, 0.0)
 	_murder_time_left = maxf(_murder_time_left - delta, 0.0)
@@ -49,10 +51,10 @@ func _physics_process(delta: float) -> void:
 		_carried_body.global_position = global_position + carry_offset
 
 	# Uniquement à l'arrêt, les mains libres, et pas pendant un meurtre.
-	_headbang.set_active(
+	_headbanging = (
 		Input.is_action_pressed("headbang") and direction == Vector2.ZERO and not is_incriminated()
 	)
-	_placeholder.color = murder_color if _is_murdering() else _normal_color
+	_sprite.play_action(_get_action(), _facing, velocity.length())
 
 
 ## Vrai si voir le joueur en ce moment suffit à l'identifier comme le tueur.
@@ -71,12 +73,23 @@ func is_carrying() -> bool:
 
 ## Vrai si le joueur se fond dans le public.
 func is_headbanging() -> bool:
-	return _headbang.is_active()
+	return _headbanging
 
 
 ## Vrai pendant le court instant où un témoin peut voir le meurtre.
 func _is_murdering() -> bool:
 	return _murder_time_left > 0.0
+
+
+func _get_action() -> StringName:
+	var moving: bool = velocity != Vector2.ZERO
+	if _is_murdering():
+		return &"kill"
+	if is_carrying():
+		return &"carry_walk" if moving else &"carry"
+	if _headbanging:
+		return &"headbang"
+	return &"walk" if moving else &"idle"
 
 
 ## Tue le PNJ vivant le plus proche, s'il y en a un au contact.
@@ -85,6 +98,8 @@ func _try_kill() -> void:
 	if victim == null:
 		return
 	_last_victim = victim
+	if not victim.global_position.is_equal_approx(global_position):
+		_facing = global_position.direction_to(victim.global_position)
 	_cooldown_left = kill_cooldown
 	_murder_time_left = murder_visible_duration
 	victim.die()

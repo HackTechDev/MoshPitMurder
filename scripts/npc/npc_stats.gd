@@ -54,7 +54,6 @@ extends Resource
 @export_group("Appel à la police")
 @export_range(0.0, 60.0, 0.1, "suffix:s") var call_duration: float = 4.0
 
-@export_group("Apparence provisoire")
-# Constructeur explicite obligatoire : avec un simple [Color.GRAY], les couleurs du .tres
-# sont perdues à l'export.
-@export var placeholder_colors: PackedColorArray = PackedColorArray([Color.GRAY])
+@export_group("Apparence")
+## Planches de personnages, tirées au hasard. Voir CharacterSprite pour leur disposition.
+@export var looks: Array[Texture2D] = []

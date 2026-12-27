@@ -9,7 +9,6 @@ func enter() -> void:
 
 func exit() -> void:
 	npc.stop()
-	npc.set_headbanging(false)
 
 
 func physics_update(_delta: float) -> void:
@@ -20,4 +19,4 @@ func physics_update(_delta: float) -> void:
 		return
 	npc.face_zone_direction()
 	# Sans musique, plus personne ne secoue la tête.
-	npc.set_headbanging(ConcertManager.is_song_playing())
+	npc.idle_action = &"headbang" if ConcertManager.is_song_playing() else &"idle"

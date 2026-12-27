@@ -20,6 +20,7 @@ func physics_update(delta: float) -> void:
 			npc.stop()
 		return
 	npc.face_zone_direction()
+	npc.idle_action = &"drink"
 	_time_left -= delta
 	if _time_left <= 0.0:
 		npc.change_state(^"Sleep" if randf() < npc.stats.sleep_chance else ^"Wander")

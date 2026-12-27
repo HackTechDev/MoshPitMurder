@@ -8,6 +8,7 @@ var _time_left: float = 0.0
 func enter() -> void:
 	_time_left = npc.stats.call_duration
 	npc.stop()
+	npc.idle_action = &"phone"
 
 
 func physics_update(delta: float) -> void:

@@ -14,8 +14,6 @@ const REPATH_DISTANCE: float = 4.0
 @export var stats: PoliceStats
 ## Couches physiques qui bloquent la vue.
 @export_flags_2d_physics var blocking_mask: int = 8
-## Décalage du visage selon la direction du regard, en pixels.
-@export var face_reach: Vector2 = Vector2(5.0, 1.0)
 
 var mode: Mode = Mode.COLLECT
 var dispatcher: PoliceDispatcher
@@ -32,7 +30,7 @@ var _searching: bool = false
 var _search_position: Vector2
 
 @onready var _agent: NavigationAgent2D = $NavigationAgent2D
-@onready var _face: Node2D = $Face
+@onready var _sprite: CharacterSprite = $Sprite
 
 
 func _ready() -> void:
@@ -40,6 +38,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	velocity = Vector2.ZERO
 	if mode != Mode.CHASE and _sees_killer():
 		mode = Mode.CHASE
 	match mode:
@@ -51,7 +50,7 @@ func _physics_process(delta: float) -> void:
 			_leave()
 		Mode.INVESTIGATE:
 			_investigate(delta)
-	_face.position = (facing * face_reach).round()
+	_sprite.play_action(_get_action(), facing, velocity.length())
 
 
 ## Appelée quand un meurtre bruyant a lieu à portée d'oreille.
@@ -71,6 +70,12 @@ func get_vision_edge(ray_count: int) -> PackedVector2Array:
 	return VisionUtils.get_edge(
 		self, facing, stats.vision_distance, stats.vision_angle, blocking_mask, ray_count
 	)
+
+
+func _get_action() -> StringName:
+	if velocity != Vector2.ZERO:
+		return &"walk"
+	return &"collect" if _collect_time > 0.0 else &"idle"
 
 
 ## Vrai si le joueur est pris sur le fait, dans le champ de vision du policier.
