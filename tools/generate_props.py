@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Dessine les cachettes dans assets/props/.
+
+Attention : relancer ce script écrase les PNG, y compris les retouches faites à la main.
+Chaque planche contient trois images côte à côte : vide, entamée, pleine.
+"""
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+from generate_sprites import write_png  # noqa: E402
+
+COLORS = {
+    "o": "1a1420", "g": "4f9c86", "G": "3d8270", "d": "2a5c50", "w": "dfe4e0", "v": "b0b8b4",
+    "r": "d04838", "l": "58c060", "b": "7a0c1a", "B": "b01c2c", "s": "f0c09c", "k": "24202c",
+    "m": "5f7a48", "M": "4c643a", "n": "3a4e2e", "h": "7a9660", "y": "e0b030", "c": "4a4652",
+    "C": "35323e", "e": "8a8694", "f": "2c2834", "t": "7a3a48", "T": "5c2834", "p": "4a6aa0",
+}
+
+CABIN = [
+    [
+        "..oooooooooooo..", ".owwwwwwwwwwwwo.", "owwwwwwwwwwwwwwo", "ovvvvvvvvvvvvvvo",
+        "oooooooooooooooo", "oGGddddddddddGGo", "oGGdggggggggdGGo", "oGGdgdgdgdggdGGo",
+        "oGGdgdgdgdggdGGo", "oGGdggggggggdGGo", "oGGdggggggggdGGo", "oGGdggwwwwggdGGo",
+        "oGGdggwoowggdGGo", "oGGdggwwwwggdGGo", "oGGdggwoowggdGGo", "oGGdggggggggdGGo",
+        "oGGdgggggglldGGo", "oGGdgggggglldGGo", "oGGdggggggggdGGo", "oGGdggggggggdGGo",
+        "oGGdggggggggdGGo", "oGGdggggggggdGGo", "oGGddddddddddGGo", "oGGGGGGGGGGGGGGo",
+        "oddddddddddddddo", "oooooooooooooooo",
+    ],
+]
+# Occupée : verrou rouge, et quelque chose coule sous la porte.
+CABIN.append([row.replace("ll", "rr") for row in CABIN[0]])
+CABIN[1][21:] = ["oGGdgbggbbggdGGo", "oGGddbddbbdddGGo", "oGGGGbbGbbbGGGGo", "oddddbbbbbbbdddo",
+                 "ooooobBbbBbooooo"]
+# Une cabine ne contient qu'un corps : l'image « entamée » ne sert que si on augmente sa capacité.
+CABIN.append(CABIN[1])
+
+BIN_FRONT = [
+    "oooooooooooooooooooooooooooooooo",
+    "ohhhhhhhhhhhhhhhhhhhhhhhhhhhhhho",
+    "ommmmmmmmmmmmmmmmmmmmmmmmmmmmmmo",
+    "omMmmmMmmmmMmmmmmmmMmmmmMmmmmMmo",
+    "omMmmmMmmmmMmyyyyymMmmmmMmmmmMmo",
+    "omMmmmMmmmmMmyoyoymMmmmmMmmmmMmo",
+    "omMmmmMmmmmMmyyoyymMmmmmMmmmmMmo",
+    "omMmmmMmmmmMmyoyoymMmmmmMmmmmMmo",
+    "omMmmmMmmmmMmyyyyymMmmmmMmmmmMmo",
+    "omMmmmMmmmmMmmmmmmmMmmmmMmmmmMmo",
+    "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+    "oooooooooooooooooooooooooooooooo",
+    "..okko....................okko..",
+    "..oooo....................oooo..",
+]
+BIN_OPEN = [
+    "..oooooooooooooooooooooooooooo..",
+    ".onnnnnnnnnnnnnnnnnnnnnnnnnnnno.",
+    ".onMMMMMMMMMMMMMMMMMMMMMMMMMMno.",
+    ".onMMMMMMMMMMMMMMMMMMMMMMMMMMno.",
+    ".onnnnnnnnnnnnnnnnnnnnnnnnnnnno.",
+    "oooooooooooooooooooooooooooooooo",
+    "okkkkkkkkkkkkkkkkkkkkkkkkkkkkkko",
+    "okkkkkkkkkkkkkkkkkkkkkkkkkkkkkko",
+]
+BIN_CLOSED = [
+    "................................",
+    "................................",
+    "................................",
+    "..oooooooooooooooooooooooooooo..",
+    ".onhhhhhhhhhhhhhhhhhhhhhhhhhhno.",
+    "onnMMMMMMMMMMMMMMMMMMMMMMMMMMnno",
+    "onnMMMMMMMMMMMMMMMMMMMMMMMMMMnno",
+    "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+]
+def stamp(rows, art, x0, y0):
+    grid = [list(row) for row in rows]
+    for y, row in enumerate(art):
+        for x, key in enumerate(row):
+            if key != ".":
+                grid[y0 + y][x0 + x] = key
+    return ["".join(row) for row in grid]
+
+
+def mirror(rows):
+    return [row + row[::-1] for row in rows]
+
+
+CASE_FRONT = stamp(mirror([
+    "oeeooooooooooooo",
+    "oecccccccccccccc",
+    "occcccccoooocccc",
+    "occcccccoeeocccc",
+    "oCCCCCCCoeeoCCCC",
+    "oCCCCCCCooooCCCC",
+    "oCCCCCCCCCCCCCCC",
+    "oeCCCCCCCCCCCCCC",
+    "oeeooooooooooooo",
+    ".okko...........",
+]), ["w.w.w", ".www."], 5, 6)
+CASE_OPEN = mirror([
+    ".ooooooooooooooo",
+    "oeeccccccccccccc",
+    "oeCCCCCCCCCCCCCC",
+    "oeCCCCCCCCCCCCCC",
+    "oooooooooooooooo",
+    "ottTttTttTttTttT",
+    "oTTTTTTTTTTTTTTT",
+])
+CASE_CLOSED = ["." * 32] * 3 + mirror([
+    ".ooooooooooooooo",
+    "oeeccccccccccccc",
+    "oecccccccccccccc",
+    "oecccccccccccccc",
+])
+
+BOOTS = ["oo..oo", "okooko", "okkokk", "oppopp"]
+ARM = ["osso", "osso", "ssss", "s.ss"]
+
+DUMPSTER = [
+    BIN_OPEN + BIN_FRONT,
+    stamp(stamp(BIN_OPEN + BIN_FRONT, BOOTS, 20, 4), ["bb", "bB", ".b"], 21, 8),
+    stamp(stamp(BIN_CLOSED + BIN_FRONT, ARM, 5, 8), ["bb.b", "bB.b", ".b.."], 22, 8),
+]
+FLIGHT_CASE = [
+    CASE_OPEN + CASE_FRONT,
+    stamp(CASE_OPEN + CASE_FRONT, BOOTS, 22, 3),
+    stamp(stamp(CASE_CLOSED + CASE_FRONT, ARM, 24, 7), ["bbb", ".bB", ".b."], 5, 7),
+]
+
+
+def sheet(frames):
+    def rgba(key):
+        if key == ".":
+            return (0, 0, 0, 0)
+        return tuple(int(COLORS[key][i:i + 2], 16) for i in (0, 2, 4)) + (255,)
+
+    width = len(frames[0][0])
+    for frame in frames:
+        for row in frame:
+            assert len(row) == width, (len(row), row)
+    return [[rgba(key) for frame in frames for key in frame[y]] for y in range(len(frames[0]))]
+
+
+def main():
+    target = Path(sys.argv[1]) if len(sys.argv) > 1 else (
+        Path(__file__).resolve().parent.parent / "assets" / "props")
+    props = {"cabin": CABIN, "dumpster": DUMPSTER, "flight_case": FLIGHT_CASE}
+    for name, frames in props.items():
+        write_png(target / f"{name}.png", sheet(frames))
+    print(f"{len(props)} cachettes dessinées dans {target}")
+
+
+if __name__ == "__main__":
+    main()

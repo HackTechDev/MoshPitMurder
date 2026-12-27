@@ -245,7 +245,8 @@ func _on_killer_seen(killer: Player) -> void:
 	threat_position = killer.global_position
 	# Le témoin sait déjà que la victime est morte : il ne la « découvrira » pas ensuite.
 	var body: Npc = killer.get_incriminating_body()
-	if body not in known_bodies:
+	# Aucun corps si le tueur vient tout juste de le cacher.
+	if body != null and body not in known_bodies:
 		known_bodies.append(body)
 	_state_machine.current_state.on_killer_seen()
 

@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/hiding_spot.gd" id="1_spot"]
+[ext_resource type="Texture2D" path="res://assets/ui/hide_hint.png" id="2_hint"]
+
+[node name="HidingSpot" type="StaticBody2D" groups=["hiding_spots", "navigation_source"]]
+collision_mask = 0
+script = ExtResource("1_spot")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+centered = false
+hframes = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -8)
+
+[node name="Hint" type="Sprite2D" parent="."]
+visible = false
+z_index = 11
+texture = ExtResource("2_hint")
+centered = false
+offset = Vector2(-7, -16)
+hframes = 2

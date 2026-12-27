@@ -267,6 +267,15 @@ def pick_up():
     return place(0.35, (grunt, 0, 0.8), (thud(110, 15), 0.02, 0.4))
 
 
+def hide():
+    """Couvercle qui grince, puis choc sourd."""
+    t = seconds(0.3)
+    creak = 2 * ((np.cumsum(170 + 240 * t + 30 * np.sin(2 * np.pi * 17 * t)) / RATE) % 1) - 1
+    creak = fade(shape(creak, band(500, 2600)), 0.03, 0.08)
+    slam = shape(np.random.default_rng(18).normal(0, 1, len(t)), band(300, 3000)) * np.exp(-t * 30)
+    return place(0.75, (normalize(creak), 0, 0.3), (thud(62, 19), 0.3, 1.0), (normalize(slam), 0.36, 0.5))
+
+
 def target_down():
     t = seconds(0.9)
     bell = sum(g * np.sin(2 * np.pi * f * t) * np.exp(-t * d)
@@ -298,7 +307,7 @@ EFFECTS = {
     "scream_2": (lambda: scream(560, 300, 0.8, 41), 0.6),
     "scream_3": (lambda: scream(1020, 620, 0.7, 42), 0.55),
     "phone": (phone, 0.4), "siren": (siren, 0.5), "whistle": (whistle, 0.5),
-    "pick_up": (pick_up, 0.6), "drop": (lambda: thud(70, 17), 0.8),
+    "pick_up": (pick_up, 0.6), "hide": (hide, 0.8), "drop": (lambda: thud(70, 17), 0.8),
     "target_down": (target_down, 0.6), "victory": (victory, 0.85), "defeat": (defeat, 0.85),
 }
 

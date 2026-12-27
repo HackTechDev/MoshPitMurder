@@ -290,15 +290,22 @@ def siren(phase):
     return framed(rows)
 
 
-def key_cap():
+def key_cap(letter):
     rows = ["wwwwwwwwwwwww", "w" * 13, "w" * 13, "w" * 13, "w" * 13, "w" * 13, "w" * 13, "w" * 13,
             "w" * 13, "w" * 13, "vvvvvvvvvvvvv", "ggggggggggggg"]
     pixels = framed(rows)
-    for y, row in enumerate(GLYPHS["R"].split(" ")):
+    for y, row in enumerate(GLYPHS[letter].split(" ")):
         for x, key in enumerate(row):
             if key == "#":
                 pixels[y + 3][x + 5] = rgba(INK)
     return pixels
+
+
+def hint_arrow():
+    """Flèche posée au-dessus d'une cachette disponible, à la taille d'une touche."""
+    rows = ["." * 13, "." * 13, "....yyyyy....", "....yyyyy....", "....yyyyY....", "..yyyyyyyyY..",
+            "...yyyyyyY...", "....yyyyY....", ".....yyY.....", "......Y......", "." * 13, "." * 13]
+    return framed(rows)
 
 
 GAUGE_W, GAUGE_H = 200, 16
@@ -387,7 +394,7 @@ def main():
         "target_marker": framed(TARGET),
         "icon_skull": framed(ICONS["skull"]), "icon_note": framed(ICONS["note"]),
         "icon_ear": framed(ICONS["ear"]), "icon_siren": strip([siren(0), siren(1)]),
-        "key_r": key_cap(), "gauge_frame": gauge_frame(), "gauge_song": gauge_fill("song"),
+        "key_r": key_cap("R"), "hide_hint": strip([hint_arrow(), key_cap("E")]), "gauge_frame": gauge_frame(), "gauge_song": gauge_fill("song"),
         "gauge_silence": gauge_fill("silence"), "panel": panel(), "tag": tag(),
     }
     for name, pixels in images.items():

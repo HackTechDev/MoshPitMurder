@@ -18,6 +18,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/whistle.wav" id="whistle"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/pick_up.wav" id="pick_up"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/drop.wav" id="drop"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hide.wav" id="hide"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/target_down.wav" id="target_down"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/song_end.wav" id="song_end"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/cheer.wav" id="cheer"]
@@ -44,6 +45,7 @@ effects = Dictionary[StringName, AudioStream]({
 &"whistle": ExtResource("whistle"),
 &"pick_up": ExtResource("pick_up"),
 &"drop": ExtResource("drop"),
+&"hide": ExtResource("hide"),
 &"target_down": ExtResource("target_down"),
 &"song_end": ExtResource("song_end"),
 &"cheer": ExtResource("cheer"),

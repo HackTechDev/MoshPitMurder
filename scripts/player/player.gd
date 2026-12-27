@@ -42,7 +42,7 @@ func _physics_process(delta: float) -> void:
 	_murder_time_left = maxf(_murder_time_left - delta, 0.0)
 	if Input.is_action_just_pressed("carry"):
 		if is_carrying():
-			_drop_body()
+			_release_body()
 		else:
 			_try_pick_up()
 	if Input.is_action_just_pressed("kill") and _cooldown_left <= 0.0 and not is_carrying():
@@ -69,6 +69,18 @@ func get_incriminating_body() -> Npc:
 
 func is_carrying() -> bool:
 	return _carried_body != null
+
+
+## Cachette la plus proche à portée où il reste de la place, ou null.
+func find_hiding_spot() -> HidingSpot:
+	var nearest: HidingSpot = null
+	var nearest_distance: float = INF
+	for spot: HidingSpot in get_tree().get_nodes_in_group(&"hiding_spots"):
+		var distance: float = spot.get_distance_to(global_position)
+		if spot.has_room() and distance <= spot.use_distance and distance < nearest_distance:
+			nearest_distance = distance
+			nearest = spot
+	return nearest
 
 
 ## Vrai si le joueur se fond dans le public.
@@ -135,6 +147,19 @@ func _try_pick_up() -> void:
 	_carried_body = body
 	_carried_body.is_carried = true
 	AudioManager.play(&"pick_up")
+
+
+## Cache le corps porté s'il y a une cachette à portée, sinon le pose par terre.
+func _release_body() -> void:
+	var spot: HidingSpot = find_hiding_spot()
+	if spot == null:
+		_drop_body()
+		return
+	var body: Npc = _carried_body
+	_carried_body = null
+	if _last_victim == body:
+		_last_victim = null
+	spot.store(body)
 
 
 func _drop_body() -> void:

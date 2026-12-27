@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/level/hiding_spot.tscn" id="1_base"]
+[ext_resource type="Texture2D" path="res://assets/props/dumpster.png" id="2_sheet"]
+
+[sub_resource type="RectangleShape2D" id="Shape_footprint"]
+size = Vector2(32, 16)
+
+[node name="Dumpster" instance=ExtResource("1_base")]
+editor_description = "Benne à ordures. Bloque aussi la vue."
+collision_layer = 9
+capacity = 3
+
+[node name="Sprite" parent="." index="0"]
+texture = ExtResource("2_sheet")
+offset = Vector2(-16, -22)
+
+[node name="CollisionShape2D" parent="." index="1"]
+shape = SubResource("Shape_footprint")
+
+[node name="Hint" parent="." index="2"]
+position = Vector2(0, -22)
