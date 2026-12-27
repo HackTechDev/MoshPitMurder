@@ -30,18 +30,21 @@ func _draw() -> void:
 	var npcs: Array[Node] = get_tree().get_nodes_in_group(&"npcs")
 	for npc: Npc in npcs:
 		if npc.is_vision_enabled():
-			_draw_cone(npc)
+			_draw_cone(npc.global_position, npc.get_vision_edge(rays_per_cone))
+	var officers: Array[Node] = get_tree().get_nodes_in_group(&"officers")
+	for officer: Officer in officers:
+		# En poursuite, le policier sait déjà qui il cherche.
+		if officer.mode != Officer.Mode.CHASE:
+			_draw_cone(officer.global_position, officer.get_vision_edge(rays_per_cone))
 	_draw_hearing_radius()
 	# Textes en dernier, pour rester lisibles par-dessus les cônes.
 	for npc: Npc in npcs:
 		_draw_text(npc.global_position, npc.get_state_name())
-	for officer: Officer in get_tree().get_nodes_in_group(&"officers"):
+	for officer: Officer in officers:
 		_draw_text(officer.global_position, Officer.Mode.keys()[officer.mode])
 
 
-func _draw_cone(npc: Npc) -> void:
-	var origin: Vector2 = npc.global_position
-	var edge: PackedVector2Array = npc.get_vision_edge(rays_per_cone)
+func _draw_cone(origin: Vector2, edge: PackedVector2Array) -> void:
 	for i: int in edge.size() - 1:
 		draw_primitive(
 			PackedVector2Array([origin, edge[i], edge[i + 1]]),

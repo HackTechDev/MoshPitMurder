@@ -1,6 +1,7 @@
 class_name Officer
 extends CharacterBody2D
 ## Policier. Il poursuit le tueur identifié, ou ramasse les corps signalés puis repart.
+## S'il voit le joueur tuer ou porter un corps, il se lance à sa poursuite.
 
 signal player_reached
 
@@ -10,17 +11,24 @@ enum Mode { CHASE, COLLECT, LEAVE }
 const REPATH_DISTANCE: float = 4.0
 
 @export var stats: PoliceStats
+## Couches physiques qui bloquent la vue.
+@export_flags_2d_physics var blocking_mask: int = 8
+## Décalage du visage selon la direction du regard, en pixels.
+@export var face_reach: Vector2 = Vector2(5.0, 1.0)
 
 var mode: Mode = Mode.COLLECT
 var dispatcher: PoliceDispatcher
 ## Endroit par lequel le policier repart.
 var exit_position: Vector2
+## Direction du regard (normalisée). Le policier arrive par le bas de l'écran.
+var facing: Vector2 = Vector2.UP
 
 var _collect_time: float = 0.0
 var _searching: bool = false
 var _search_position: Vector2
 
 @onready var _agent: NavigationAgent2D = $NavigationAgent2D
+@onready var _face: Node2D = $Face
 
 
 func _ready() -> void:
@@ -28,6 +36,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if mode != Mode.CHASE and _sees_killer():
+		mode = Mode.CHASE
 	match mode:
 		Mode.CHASE:
 			_chase()
@@ -35,6 +45,27 @@ func _physics_process(delta: float) -> void:
 			_collect(delta)
 		Mode.LEAVE:
 			_leave()
+	_face.position = (facing * face_reach).round()
+
+
+## Bord du champ de vision, pour l'affichage de debug.
+func get_vision_edge(ray_count: int) -> PackedVector2Array:
+	return VisionUtils.get_edge(
+		self, facing, stats.vision_distance, stats.vision_angle, blocking_mask, ray_count
+	)
+
+
+## Vrai si le joueur est pris sur le fait, dans le champ de vision du policier.
+func _sees_killer() -> bool:
+	var player: Player = get_tree().get_first_node_in_group(&"player")
+	return player.is_incriminated() and VisionUtils.can_see(
+		self,
+		facing,
+		player.global_position,
+		stats.vision_distance,
+		stats.vision_angle,
+		blocking_mask
+	)
 
 
 func _chase() -> void:
@@ -92,5 +123,8 @@ func _leave() -> void:
 func _walk_towards(target: Vector2, speed: float) -> void:
 	if _agent.target_position.distance_to(target) > REPATH_DISTANCE:
 		_agent.target_position = target
-	velocity = global_position.direction_to(_agent.get_next_path_position()) * speed
+	var direction: Vector2 = global_position.direction_to(_agent.get_next_path_position())
+	if direction != Vector2.ZERO:
+		facing = direction
+	velocity = direction * speed
 	move_and_slide()

@@ -6,6 +6,8 @@
 script = ExtResource("1_stats")
 arrival_delay = 10.0
 max_chasers = 3
+vision_distance = 130.0
+vision_angle = 120.0
 chase_speed = 85.0
 arrest_distance = 14.0
 recognition_distance = 48.0

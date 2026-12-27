@@ -29,30 +29,21 @@ func _physics_process(delta: float) -> void:
 
 
 func can_see(target: Vector2) -> bool:
-	var offset: Vector2 = target - _npc.global_position
-	if offset.length_squared() > _npc.stats.vision_distance ** 2:
-		return false
-	if absf(_npc.facing.angle_to(offset)) > deg_to_rad(_npc.stats.vision_angle) / 2.0:
-		return false
-	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(
-		_npc.global_position, target, blocking_mask
+	return VisionUtils.can_see(
+		_npc, _npc.facing, target, _npc.stats.vision_distance, _npc.stats.vision_angle, blocking_mask
 	)
-	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
 
 
-## Bord du champ de vision, arrêté par les murs. Sert à l'affichage de debug.
+## Bord du champ de vision, pour l'affichage de debug.
 func get_edge(ray_count: int) -> PackedVector2Array:
-	var points: PackedVector2Array = PackedVector2Array()
-	var origin: Vector2 = _npc.global_position
-	var angle: float = deg_to_rad(_npc.stats.vision_angle)
-	for i: int in ray_count + 1:
-		var direction: Vector2 = _npc.facing.rotated(angle * (float(i) / ray_count - 0.5))
-		var target: Vector2 = origin + direction * _npc.stats.vision_distance
-		var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(
-			PhysicsRayQueryParameters2D.create(origin, target, blocking_mask)
-		)
-		points.append(hit.get("position", target))
-	return points
+	return VisionUtils.get_edge(
+		_npc,
+		_npc.facing,
+		_npc.stats.vision_distance,
+		_npc.stats.vision_angle,
+		blocking_mask,
+		ray_count
+	)
 
 
 func _check() -> void:

@@ -7,6 +7,11 @@ extends Resource
 ## Nombre maximal de policiers lancés à la poursuite du tueur.
 @export_range(1, 20) var max_chasers: int = 3
 
+@export_group("Vision")
+@export_range(0.0, 640.0, 1.0, "suffix:px") var vision_distance: float = 130.0
+## Ouverture totale du cône de vision.
+@export_range(0.0, 360.0, 1.0, "suffix:°") var vision_angle: float = 120.0
+
 @export_group("Poursuite")
 ## Légèrement inférieure à la vitesse du joueur : la fuite reste possible.
 @export_range(0.0, 400.0, 1.0, "suffix:px/s") var chase_speed: float = 85.0

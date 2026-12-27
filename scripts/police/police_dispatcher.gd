@@ -37,9 +37,9 @@ func report_killer() -> void:
 
 ## Quelqu'un a trouvé un corps, sans savoir qui est le tueur.
 func report_body(body: Npc) -> void:
-	if body in _reported_bodies:
-		return
-	_reported_bodies.append(body)
+	if body not in _reported_bodies:
+		_reported_bodies.append(body)
+	# Même pour un corps déjà signalé : le policier précédent a pu partir en poursuite.
 	if _pending_collector < 0.0 and not _has_collector():
 		_pending_collector = stats.arrival_delay
 
