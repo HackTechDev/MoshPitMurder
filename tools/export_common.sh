@@ -35,6 +35,10 @@ run_export() {
 	# Empêche Godot d'importer les fichiers exportés comme des ressources du projet.
 	touch "$PROJECT_DIR/build/.gdignore"
 
+	# Godot garde en cache les ressources converties, même quand leur script a changé :
+	# on vide ce cache pour ne pas exporter de valeurs périmées.
+	rm -rf "$PROJECT_DIR/.godot/exported"
+
 	log="$(mktemp)"
 	echo "Export « $preset » ($EXPORT_MODE)…"
 	"$GODOT_BIN" --headless --path "$PROJECT_DIR" "--export-$EXPORT_MODE" "$preset" "$output" \
