@@ -21,7 +21,9 @@ func _ready() -> void:
 	_continue_button.pressed.connect(_close)
 	_quit_button.pressed.connect(_quit)
 	# Dans un navigateur, c'est l'onglet que l'on ferme.
-	_quit_button.visible = not OS.has_feature("web")
+	if OS.has_feature("web"):
+		_quit_button.hide()
+		_continue_button.position.x = (_panel.size.x - _continue_button.size.x) / 2.0
 	_music_button.pressed.connect(func() -> void:
 		UserSettings.set_music_volume(_next_volume(UserSettings.music_volume))
 	)

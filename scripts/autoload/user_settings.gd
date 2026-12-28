@@ -32,6 +32,11 @@ const KEY_NAMES: Dictionary[Key, String] = {
 	KEY_LEFT: "Gauche",
 	KEY_RIGHT: "Droite",
 }
+## Un navigateur ne dit pas quel est le clavier : on suppose un AZERTY pour ces langues.
+const AZERTY_LOCALES: Array[String] = ["fr", "fr_FR", "fr_BE"]
+const AZERTY_KEYS: Dictionary[Key, Key] = {
+	KEY_Q: KEY_A, KEY_A: KEY_Q, KEY_W: KEY_Z, KEY_Z: KEY_W, KEY_SEMICOLON: KEY_M,
+}
 ## Touches réservées : fenêtres et fin de partie.
 const RESERVED: Array[Key] = [KEY_ESCAPE, KEY_N, KEY_P, KEY_F1]
 
@@ -115,8 +120,11 @@ func get_key_name(action: StringName) -> String:
 
 func _find_key_name(physical: Key) -> String:
 	var key: Key = KEY_NONE
+	if OS.has_feature("web"):
+		if OS.get_locale() in AZERTY_LOCALES:
+			key = AZERTY_KEYS.get(physical, physical)
 	# Sans affichage (tests), le clavier est inconnu.
-	if DisplayServer.get_name() != "headless":
+	elif DisplayServer.get_name() != "headless":
 		key = DisplayServer.keyboard_get_keycode_from_physical(physical)
 	if key == KEY_NONE:
 		key = physical
