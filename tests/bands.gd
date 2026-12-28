@@ -1,0 +1,27 @@
+extends "sprites.gd"
+func put(folder: String, text: String) -> void:
+	var f := FileAccess.open(folder.path_join("bands.json"),FileAccess.WRITE); f.store_string(text); f.close()
+# MP3 muet : trames MPEG-1 Layer III, 128 kb/s, 44,1 kHz (417 octets, 26 ms).
+func mp3(path: String, seconds: float) -> void:
+	var frame := PackedByteArray([0xFF,0xFB,0x90,0x00]); frame.resize(417); var data := PackedByteArray()
+	for i in int(seconds*44100/1152): data.append_array(frame)
+	var f := FileAccess.open(path,FileAccess.WRITE); f.store_buffer(data); f.close()
+func _initialize() -> void:
+	var am = root.get_node("AudioManager"); var cm := root.get_node("ConcertManager")
+	var dir := output_path("bands_test"); DirAccess.make_dir_recursive_absolute(dir.path_join("live"))
+	mp3(dir.path_join("a.mp3"),100.0); mp3(dir.path_join("live/b.mp3"),20.0); mp3(output_path("dehors.mp3"),20.0)
+	put(dir,'{"groupes":[{"nom":"A","chansons":["a.mp3","absent.mp3"]},{"nom":"B","chansons":["live/b.mp3","../dehors.mp3"]},{"nom":"C"},7]}')
+	var l := BandLibrary.read(dir)
+	ok("deux chansons", l.songs.size()==2 and absf(l.songs[0].get_length()-100)<1 and l.songs[1].loop, l.songs.size())
+	ok("fichier absent, hors du dossier et groupes mal écrits signalés", l.problems.size()==4, l.problems)
+	for bad in ["{","[]","{}",'{"groupes":3}']: put(dir,bad); l=BandLibrary.read(dir); ok("JSON refusé : "+bad, l.songs.is_empty() and l.problems.size()==1, l.problems)
+	ok("sans dossier : rien à signaler", BandLibrary.read(dir.path_join("rien")).problems.is_empty())
+	am._load_songs(dir.path_join("rien")); ok("secours : morceaux intégrés", am._songs==am.BANK.songs)
+	put(dir,'{"groupes":[{"nom":"A","chansons":["a.mp3"]}]}'); am._load_songs(dir); am._music.stream=null
+	change_scene_to_file("res://scenes/level/level.tscn"); await load_level(); cm._time_left=1e9
+	ok("joue la chanson du dossier", am._music.playing and am._music.stream==am._songs[0] and am._music.stream is AudioStreamMP3)
+	am._music.stop(); am._song_position=40.0; cm._song_playing=false; cm._time_left=0.0; await wait(3)
+	ok("reprend où elle s'était arrêtée", am._music.playing and am._song_position==40.0 and am._music.get_playback_position()>=39.9, am._music.get_playback_position())
+	am._music.stop(); am._song_position=80.0; cm._song_playing=false; cm._time_left=0.0; await wait(3)
+	ok("fin trop proche : recommence", am._music.playing and am._song_position==0.0 and am._music.get_playback_position()<30.0)
+	quit()

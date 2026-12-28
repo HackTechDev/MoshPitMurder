@@ -9,7 +9,11 @@ const QUIT_DELAY: float = 0.15
 var _music: AudioStreamPlayer
 var _crowd: AudioStreamPlayer
 var _voices: Array[AudioStreamPlayer] = []
+## Chansons du dossier « bands », sinon celles de la banque.
+var _songs: Array[AudioStream] = []
 var _playlist: Array[AudioStream] = []
+## Endroit où la chanson en cours s'est arrêtée, en secondes.
+var _song_position: float = 0.0
 var _last_played: Dictionary[StringName, int] = {}
 var _crowd_tween: Tween
 
@@ -20,6 +24,7 @@ func _ready() -> void:
 	_music = _create_player(&"Music", BANK.song_volume, PROCESS_MODE_PAUSABLE)
 	_crowd = _create_player(&"Music", BANK.crowd_volume, PROCESS_MODE_PAUSABLE)
 	_crowd.stream = BANK.crowd
+	_load_songs(BandLibrary.get_default_folder())
 	for i: int in BANK.max_voices:
 		_voices.append(_create_player(&"SFX", BANK.effects_volume, PROCESS_MODE_ALWAYS))
 	ConcertManager.song_started.connect(_on_song_started)
@@ -54,7 +59,7 @@ func play_random(effects: Array[StringName]) -> void:
 
 ## Coupe tout, avant de relancer une partie.
 func stop_all() -> void:
-	_music.stop()
+	_stop_music()
 	_crowd.stop()
 	for voice: AudioStreamPlayer in _voices:
 		voice.stop()
@@ -81,9 +86,23 @@ func _get_free_voice() -> AudioStreamPlayer:
 	return oldest
 
 
+func _load_songs(folder: String) -> void:
+	var library: BandLibrary = BandLibrary.read(folder)
+	for problem: String in library.problems:
+		push_warning("Dossier « %s » : %s" % [BandLibrary.FOLDER_NAME, problem])
+	_songs = BANK.songs if library.songs.is_empty() else library.songs
+	_playlist.clear()
+
+
+func _stop_music() -> void:
+	if _music.playing:
+		_song_position = _music.get_playback_position()
+	_music.stop()
+
+
 func _next_song() -> AudioStream:
 	if _playlist.is_empty():
-		_playlist = BANK.songs.duplicate()
+		_playlist = _songs.duplicate()
 		_playlist.shuffle()
 		# Pas deux fois le même morceau de suite.
 		if _playlist.size() > 1 and _playlist[0] == _music.stream:
@@ -93,15 +112,19 @@ func _next_song() -> AudioStream:
 
 func _on_song_started() -> void:
 	_stop_crowd()
-	if BANK.songs.is_empty():
+	if _songs.is_empty():
 		return
-	_music.stream = _next_song()
-	_music.play()
+	# Une longue chanson continue d'un morceau à l'autre, tant qu'il en reste assez.
+	var stream: AudioStream = _music.stream
+	if stream == null or stream.get_length() - _song_position < ConcertManager.get_phase_duration():
+		_music.stream = _next_song()
+		_song_position = 0.0
+	_music.play(_song_position)
 	play(&"cheer")
 
 
 func _on_song_ended() -> void:
-	_music.stop()
+	_stop_music()
 	play(&"song_end")
 	_crowd.volume_db = SILENT_DB
 	_crowd.play()

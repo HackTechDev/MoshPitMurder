@@ -28,6 +28,18 @@ parse_export_args() {
 	[[ -x "$GODOT_BIN" ]] || fail "Godot introuvable : $GODOT_BIN (définir GODOT_BIN)"
 }
 
+# Joint les chansons du projet au jeu exporté, à côté de l'exécutable. $1 : dossier du jeu.
+# Tout ce qui est dans bands/ sera distribué avec le jeu.
+add_bands() {
+	rm -rf -- "${1:?}/bands"
+	[[ -s "$PROJECT_DIR/bands/bands.json" ]] || return 0
+	mkdir -p "$1/bands"
+	(cd "$PROJECT_DIR/bands" && find . -type f ! -path '*/.*' -print0 \
+		| xargs -0 cp --parents -t "$1/bands")
+	echo "Chansons jointes au jeu :"
+	(cd "$1/bands" && find . -type f -printf '  %P\n' | sort)
+}
+
 # run_export <préréglage> <fichier de sortie>
 run_export() {
 	local preset="$1" output="$2" log status=0

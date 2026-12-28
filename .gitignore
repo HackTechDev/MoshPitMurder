@@ -9,3 +9,7 @@ export_credentials.cfg
 
 # Notes personnelles
 /claude_task.md
+
+# Chansons personnelles : jamais dans le dépôt
+/bands/*
+!/bands/.gdignore

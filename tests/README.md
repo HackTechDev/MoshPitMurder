@@ -21,6 +21,7 @@ Le fichier `.gdignore` masque ce dossier dans l'éditeur Godot et l'exclut des e
 | `intro` | Fenêtre de départ : contexte, but et touches |
 | `carry`, `hide` | Porter un corps, headbang, cachettes |
 | `sprites`, `band` | Animations des personnages et du groupe |
+| `bands` | Chansons du dossier `bands/` : lecture, reprise, fichiers refusés |
 | `audio` | Musique, foule et bruitages (déclenchement, pas qualité sonore) |
 | `ui`, `quit_dialog`, `debug_overlay` | Interface, confirmation de sortie, affichage F1 |
 | `close` | Fermeture du jeu sans erreur, en temps réel |

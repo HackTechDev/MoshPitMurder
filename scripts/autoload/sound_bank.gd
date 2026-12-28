@@ -3,7 +3,7 @@ extends Resource
 ## Sons du jeu. Pour remplacer un son, glisser un autre fichier dans l'inspecteur.
 
 @export_group("Musique et ambiance")
-## Morceaux joués à tour de rôle, dans un ordre aléatoire.
+## Morceaux joués à tour de rôle, dans un ordre aléatoire, si le dossier « bands » est vide.
 @export var songs: Array[AudioStream] = []
 @export var crowd: AudioStream
 @export_range(-60.0, 12.0, 0.5, "suffix:dB") var song_volume: float = -9.0

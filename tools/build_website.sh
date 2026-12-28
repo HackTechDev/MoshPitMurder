@@ -70,7 +70,13 @@ work="$(mktemp -d "$site/.maj.XXXXXX")"
 trap 'rm -rf -- "$work"' EXIT
 mkdir "$work/jeu"
 cp -- "$web"/index.* "$work/jeu/"
-tar -czf "$work/$archive" --owner=0 --group=0 -C "$(dirname "$linux")" "$(basename "$linux")"
+# L'archive s'ouvre dans son propre dossier : l'exécutable et les chansons côte à côte.
+mkdir "$work/MoshPitMurder"
+cp -- "$linux" "$work/MoshPitMurder/"
+if [[ -d "$PROJECT_DIR/build/linux/bands" ]]; then
+	cp -r -- "$PROJECT_DIR/build/linux/bands" "$work/MoshPitMurder/"
+fi
+tar -czf "$work/$archive" --owner=0 --group=0 -C "$work" MoshPitMurder
 (cd "$work" && sha256sum "$archive" >SHA256SUMS)
 web_size="$(megabytes "$(cat -- "$web"/index.{wasm,pck,js} | wc -c)")"
 linux_size="$(megabytes "$(stat -c %s -- "$work/$archive")")"

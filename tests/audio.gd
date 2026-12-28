@@ -5,6 +5,7 @@ func on(e: String) -> bool:
 var am
 func _initialize() -> void:
 	am = root.get_node("AudioManager"); var cm := root.get_node("ConcertManager")
+	am._songs=am.BANK.songs; am._playlist.clear() # indépendant du dossier bands/
 	change_scene_to_file("res://scenes/level/level.tscn"); await load_level()
 	ok("banque complète", am.BANK.effects.size()==18 and am.BANK.effects.values().all(func(s): return s!=null and s.get_length()>0.1) and am.BANK.songs.size()==4)
 	ok("boucles", am.BANK.songs.all(func(s): return s.loop and s.get_length()>=39.9) and am.BANK.crowd.loop_mode==1 and am.BANK.effects[&"stab"].loop_mode==0)
@@ -15,6 +16,7 @@ func _initialize() -> void:
 		titres[am._music.stream]=1; cm._time_left=0.0; await wait(3)
 		if i==0:
 			ok("silence : musique coupée, foule", not am._music.playing and am._crowd.playing); ok("accord final", on("song_end")); await wait(150); ok("fondu de la foule", absf(am._crowd.volume_db+14)<0.1, am._crowd.volume_db)
+		am._song_position=40.0 # en accéléré, la chanson n'avance presque pas
 		cm._time_left=0.0; await wait(3)
 	ok("quatre extraits différents", titres.size()==4); ok("reprise", am._music.playing and not am._crowd.playing)
 	var o := Vector2(320,240)
