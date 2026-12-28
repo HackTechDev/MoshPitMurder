@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/blood_drop.gd" id="1_drop"]
+[ext_resource type="Texture2D" path="res://assets/sprites/blood_drop.png" id="2_drop"]
+
+[node name="BloodDrop" type="Sprite2D" groups=["blood_drops"]]
+texture = ExtResource("2_drop")
+centered = false
+offset = Vector2(-4, -4)
+script = ExtResource("1_drop")

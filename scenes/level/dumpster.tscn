@@ -10,6 +10,7 @@ size = Vector2(32, 16)
 editor_description = "Benne à ordures. Bloque aussi la vue."
 collision_layer = 9
 capacity = 3
+front_offset = Vector2(0, -26)
 
 [node name="Sprite" parent="." index="0"]
 texture = ExtResource("2_sheet")

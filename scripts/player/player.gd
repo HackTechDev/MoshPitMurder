@@ -23,6 +23,17 @@ extends CharacterBody2D
 ## Position du corps porté par rapport aux pieds. Un y positif le dessine par-dessus le joueur.
 @export var carry_offset: Vector2 = Vector2(0.0, 1.0)
 
+## Distance parcourue entre deux gouttes de sang.
+@export_range(1.0, 200.0, 1.0, "suffix:px") var blood_spacing: float = 26.0
+@export var blood_drop_scene: PackedScene
+
+@export_group("Slam")
+## Nombre de festivaliers dans la fosse pour porter un corps.
+@export_range(1, 100) var slam_min_crowd: int = 5
+@export_range(1.0, 400.0, 1.0, "suffix:px/s") var slam_speed: float = 45.0
+## Distance minimale parcourue au-dessus de la foule.
+@export_range(0.0, 400.0, 1.0, "suffix:px") var slam_min_distance: float = 90.0
+
 ## Direction du regard (normalisée).
 var _facing: Vector2 = Vector2.DOWN
 var _headbanging: bool = false
@@ -30,11 +41,13 @@ var _last_victim: Npc
 var _carried_body: Npc
 var _cooldown_left: float = 0.0
 var _murder_time_left: float = 0.0
+var _trail: BloodTrail
 var _shove: Vector2 = Vector2.ZERO
 var _shove_time_left: float = 0.0
 
 @onready var _kill_area: Area2D = $KillArea
 @onready var _sprite: CharacterSprite = $Sprite
+@onready var _key_hint: Sprite2D = $KeyHint
 
 
 func _physics_process(delta: float) -> void:
@@ -57,6 +70,8 @@ func _physics_process(delta: float) -> void:
 		_try_kill()
 	if is_carrying():
 		_carried_body.global_position = global_position + carry_offset
+		_bleed()
+	_key_hint.visible = not is_carrying() and _find_body_in_reach() != null
 
 	# Uniquement à l'arrêt, les mains libres, et pas pendant un meurtre.
 	_headbanging = (
@@ -78,9 +93,7 @@ func get_incriminating_body() -> Npc:
 
 ## Vrai si le joueur est pris dans un pogo.
 func is_moshing() -> bool:
-	return ConcertManager.is_pogo() and CrowdZone.contains(
-		get_tree(), CrowdZone.Kind.PIT, global_position
-	)
+	return ConcertManager.is_pogo() and _is_in_zone(CrowdZone.Kind.PIT)
 
 
 func is_carrying() -> bool:
@@ -167,7 +180,11 @@ func _find_nearest_victim() -> Npc:
 
 
 func _find_body_in_reach() -> Npc:
-	var body: Npc = _find_nearest(get_tree().get_nodes_in_group(&"bodies"))
+	var body: Npc = _find_nearest(
+		get_tree().get_nodes_in_group(&"bodies").filter(
+			func(candidate: Npc) -> bool: return not candidate.is_carried
+		)
+	)
 	if body == null or global_position.distance_to(body.global_position) > pick_up_distance:
 		return null
 	return body
@@ -188,6 +205,8 @@ func _try_pick_up() -> void:
 		return
 	_carried_body = body
 	_carried_body.is_carried = true
+	_trail = BloodTrail.new()
+	_trail.points.append(global_position)
 	AudioManager.play(&"pick_up")
 
 
@@ -195,18 +214,74 @@ func _try_pick_up() -> void:
 func _release_body() -> void:
 	var spot: HidingSpot = find_hiding_spot()
 	if spot == null:
-		_drop_body()
+		if _can_slam():
+			_slam_body()
+		else:
+			_drop_body()
 		return
 	var body: Npc = _carried_body
+	# La trace mène jusqu'à la cachette.
+	_trail.points.append(global_position)
 	_carried_body = null
 	if _last_victim == body:
 		_last_victim = null
 	spot.store(body)
 
 
+func _can_slam() -> bool:
+	if not ConcertManager.is_song_playing() or not _is_in_zone(CrowdZone.Kind.PIT):
+		return false
+	var crowd: Array[Node] = get_tree().get_nodes_in_group(&"npcs").filter(
+		func(npc: Npc) -> bool:
+			return not npc.is_dead() and CrowdZone.contains(
+				get_tree(), CrowdZone.Kind.PIT, npc.global_position
+			)
+	)
+	return crowd.size() >= slam_min_crowd
+
+
+## Jette le corps dans la fosse : la foule l'emporte vers un endroit que l'on ne choisit pas.
+func _slam_body() -> void:
+	var zone: CrowdZone = get_tree().get_first_node_in_group(
+		CrowdZone.group_name(CrowdZone.Kind.PIT)
+	)
+	var target: Vector2 = global_position
+	for i: int in NavigationUtils.MAX_ATTEMPTS:
+		var point: Vector2 = NavigationUtils.random_reachable_point_in(
+			get_world_2d().navigation_map, global_position, zone.get_global_rect()
+		)
+		if point.distance_to(global_position) > target.distance_to(global_position):
+			target = point
+		if target.distance_to(global_position) >= slam_min_distance:
+			break
+	_carried_body.global_position = global_position
+	_carried_body.crowd_surf(target, slam_speed)
+	_carried_body = null
+	AudioManager.play(&"cheer")
+
+
+## Laisse des gouttes de sang derrière le corps porté.
+func _bleed() -> void:
+	if global_position.distance_to(_trail.points[-1]) < blood_spacing:
+		return
+	var drop: BloodDrop = blood_drop_scene.instantiate()
+	drop.trail = _trail
+	drop.index = _trail.points.size()
+	drop.position = position
+	_trail.points.append(global_position)
+	get_parent().add_child(drop)
+
+
+func _is_in_zone(kind: CrowdZone.Kind) -> bool:
+	return CrowdZone.contains(get_tree(), kind, global_position)
+
+
 func _drop_body() -> void:
 	_carried_body.global_position = global_position
 	_carried_body.is_carried = false
+	# Au bar, un corps assis passe de loin pour un ivrogne.
+	if _is_in_zone(CrowdZone.Kind.BAR):
+		_carried_body.pose_as_drunk()
 	_carried_body = null
 	AudioManager.play(&"drop")
 

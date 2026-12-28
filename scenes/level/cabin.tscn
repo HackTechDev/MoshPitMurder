@@ -10,6 +10,8 @@ size = Vector2(16, 16)
 editor_description = "Cabine de toilettes. Bloque aussi la vue."
 collision_layer = 9
 capacity = 1
+is_toilet = true
+front_offset = Vector2(-18, -4)
 
 [node name="Sprite" parent="." index="0"]
 texture = ExtResource("2_sheet")

@@ -47,7 +47,10 @@ Aucun recoin de 16 px ou moins où le joueur peut entrer : la police ne peut pas
 - Tuer : au contact, avec un délai de récupération
 - Porter / poser un corps : vitesse réduite, très suspect si vu
 - Headbang : paraît innocent, à l'arrêt uniquement
-- Cacher un corps dans une cachette (cabine, benne, caisse) : il disparaît pour de bon
+- Cacher un corps dans une cachette (cabine, benne, caisse) : il peut y être découvert
+- Slam : lâcher un corps dans la fosse bondée pendant un morceau, la foule l'emporte
+- Posé au bar, un corps passe de loin pour un ivrogne
+- Porter un corps laisse des gouttes de sang, que certains témoins suivent (`FOLLOW_TRAIL`)
 
 ### PNJ (`CharacterBody2D` + `NavigationAgent2D`), 30 au départ
 Machine à états, un script par état :
@@ -57,6 +60,7 @@ Machine à états, un script par état :
 - Vérifications de vision étalées sur plusieurs frames (environ 5 par seconde et par PNJ)
 - Voit un meurtre : `PANIC`, puis `CALL_POLICE`, le tueur est **identifié**
 - Voit un corps : `INVESTIGATE`, puis `CALL_POLICE`, le tueur **n'est pas identifié**
+- Pendant un silence, certains entrent dans une cabine (`USE_TOILET`) et y découvrent les corps
 - Un témoin éliminé avant la fin de son appel annule cet appel
 
 ### Concert (autoload `ConcertManager`)
@@ -78,7 +82,8 @@ Machine à états, un script par état :
 - Arrive par la sortie 10 s après la fin d'un appel
 - Ne sait que ce qu'elle voit et ce qu'on lui a signalé (dernier endroit connu)
 - Tueur identifié : poursuite, arrestation au contact ; trace perdue : recherche, puis abandon
-- Tueur non identifié : va là où le corps a été vu, le ramasse, puis repart
+- Tueur non identifié : va là où le corps a été vu, le ramasse, puis repart ; corps disparu : fouille
+  la cachette la plus proche
 
 ### Début de partie
 - Fenêtre avec le contexte, le but et les touches, une seule fois par lancement du jeu

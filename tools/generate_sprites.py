@@ -875,6 +875,12 @@ def build_blood():
     return [[colors[k] for k in row] for row in rows]
 
 
+def build_blood_drop():
+    rows = ["..RR....", ".RRRR...", ".RRrR.R.", "..RR....", "......R."]
+    colors = {".": (0, 0, 0, 0), "R": (122, 12, 26, 255), "r": (176, 28, 44, 255)}
+    return [[colors[k] for k in row] for row in rows]
+
+
 def main():
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else (
         Path(__file__).resolve().parent.parent / "assets" / "sprites")
@@ -883,6 +889,7 @@ def main():
     for name, person in BAND.items():
         write_png(target / f"{name}.png", build_band_sheet(name, person))
     write_png(target / "blood.png", build_blood())
+    write_png(target / "blood_drop.png", build_blood_drop())
     print(f"{len(LOOKS) + len(BAND)} personnages dessinés dans {target}")
 
 

@@ -48,3 +48,10 @@ extends Resource
 @export_range(0.0, 400.0, 1.0, "suffix:px/s") var walk_speed: float = 60.0
 @export_range(1.0, 100.0, 1.0, "suffix:px") var collect_distance: float = 16.0
 @export_range(0.0, 60.0, 0.1, "suffix:s") var collect_duration: float = 2.0
+
+@export_group("Fouille")
+## Si le corps signalé a disparu, le policier fouille la cachette la plus proche dans ce rayon.
+@export_range(0.0, 640.0, 1.0, "suffix:px") var spot_search_radius: float = 170.0
+## Distance à laquelle il peut ouvrir une cachette.
+@export_range(1.0, 100.0, 1.0, "suffix:px") var spot_reach: float = 18.0
+@export_range(0.0, 60.0, 0.1, "suffix:s") var spot_search_duration: float = 2.0

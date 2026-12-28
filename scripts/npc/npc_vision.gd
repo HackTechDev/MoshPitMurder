@@ -6,6 +6,7 @@ extends Node2D
 ## Le joueur est vu en train de tuer ou de porter un corps.
 signal killer_seen(killer: Player)
 signal body_seen(body: Npc)
+signal blood_seen(drop: BloodDrop)
 
 ## Couches physiques qui bloquent la vue.
 @export_flags_2d_physics var blocking_mask: int = 8
@@ -54,6 +55,17 @@ func _check() -> void:
 		killer_seen.emit(player)
 		return
 	for body: Npc in get_tree().get_nodes_in_group(&"bodies"):
-		if body not in _npc.known_bodies and can_see(body.global_position):
-			body_seen.emit(body)
+		# Un corps porté se voit avec son porteur ; au-dessus de la fosse, personne n'y croit.
+		if body.is_carried or body in _npc.known_bodies or not can_see(body.global_position):
+			continue
+		if body.is_disguised and (
+			_npc.global_position.distance_to(body.global_position)
+			> _npc.stats.disguised_body_distance
+		):
+			continue
+		body_seen.emit(body)
+		return
+	for drop: BloodDrop in get_tree().get_nodes_in_group(&"blood_drops"):
+		if drop.trail not in _npc.known_trails and can_see(drop.global_position):
+			blood_seen.emit(drop)
 			return

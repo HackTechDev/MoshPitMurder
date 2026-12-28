@@ -7,7 +7,7 @@ func _initialize() -> void:
 	await fresh(); var d = current_scene.get_node("PoliceDispatcher"); p.position=o
 	var v := mk(o,Vector2.DOWN); await wait(2); v.die(); d.report_body(v,v.position); d._pending_collector=0.01
 	p._try_pick_up(); p.position=far; var near := INF
-	while t<900 and (t<5 or not officers().is_empty()): 
+	while t<1500 and (t<5 or not officers().is_empty()): 
 		await physics_frame; t+=1
 		for k in officers(): near=minf(near,k.position.distance_to(far))
 	ok("corps emporté : le policier ne le suit pas", p.is_carrying() and not get_tree().paused and near>150, near)

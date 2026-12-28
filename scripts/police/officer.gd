@@ -7,7 +7,7 @@ extends CharacterBody2D
 
 signal player_reached
 
-enum Mode { CHASE, COLLECT, LEAVE, INVESTIGATE }
+enum Mode { CHASE, COLLECT, LEAVE, INVESTIGATE, SEARCH_SPOT }
 
 ## Écart à partir duquel le chemin est recalculé vers une cible mobile, en pixels.
 const REPATH_DISTANCE: float = 4.0
@@ -33,6 +33,8 @@ var _look_time_left: float = 0.0
 var _searching: bool = false
 var _search_position: Vector2
 var _search_time_left: float = 0.0
+## Cachette que le policier va fouiller.
+var _spot: HidingSpot
 var _stuck_time: float = 0.0
 var _time_to_next_look: float = 0.0
 var _last_progress_position: Vector2
@@ -64,6 +66,8 @@ func _physics_process(delta: float) -> void:
 			_leave()
 		Mode.INVESTIGATE:
 			_investigate(delta)
+		Mode.SEARCH_SPOT:
+			_search_spot(delta)
 	_sprite.play_action(_get_action(), facing, velocity.length())
 
 
@@ -228,8 +232,42 @@ func _collect(delta: float) -> void:
 func _look_around(delta: float, report: PoliceDispatcher.BodyReport) -> void:
 	_collect_time = 0.0
 	_look_time_left -= delta
-	if _look_time_left <= 0.0:
-		dispatcher.drop_report(report)
+	if _look_time_left > 0.0:
+		return
+	dispatcher.drop_report(report)
+	_spot = _find_spot_near(report.position)
+	if _spot != null:
+		_look_time_left = stats.spot_search_duration
+		mode = Mode.SEARCH_SPOT
+
+
+## Ouvre la cachette choisie, et emporte le corps qui s'y trouve.
+func _search_spot(delta: float) -> void:
+	if _spot.get_distance_to(global_position) > stats.spot_reach:
+		if not _walk_towards(_spot.get_front_position(), stats.walk_speed):
+			mode = Mode.COLLECT
+		return
+	facing = global_position.direction_to(_spot.global_position)
+	_collect_time += delta
+	_look_time_left -= delta
+	if _look_time_left > 0.0:
+		return
+	_collect_time = 0.0
+	mode = Mode.COLLECT
+	if _spot.has_body():
+		_spot.take_body()
+		AudioManager.play(&"whistle")
+
+
+func _find_spot_near(point: Vector2) -> HidingSpot:
+	var nearest: HidingSpot = null
+	var nearest_distance: float = stats.spot_search_radius
+	for spot: HidingSpot in get_tree().get_nodes_in_group(&"hiding_spots"):
+		var distance: float = spot.get_distance_to(point)
+		if distance <= nearest_distance:
+			nearest_distance = distance
+			nearest = spot
+	return nearest
 
 
 func _investigate(delta: float) -> void:

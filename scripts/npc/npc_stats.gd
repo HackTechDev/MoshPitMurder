@@ -46,6 +46,22 @@ extends Resource
 ## Temps entre deux vérifications. Doit rester inférieur à la durée visible d'un meurtre.
 @export_range(0.05, 2.0, 0.05, "suffix:s") var vision_interval: float = 0.2
 
+## Distance à laquelle un corps assis au bar cesse de passer pour un ivrogne.
+@export_range(0.0, 200.0, 1.0, "suffix:px") var disguised_body_distance: float = 26.0
+
+@export_group("Toilettes")
+## Probabilité d'entrer dans une cabine plutôt que de flâner devant.
+@export_range(0.0, 1.0, 0.05) var toilet_chance: float = 0.5
+@export_range(0.0, 60.0, 0.5, "suffix:s") var toilet_duration: float = 4.0
+## Distance à laquelle le PNJ peut ouvrir une cabine.
+@export_range(1.0, 100.0, 1.0, "suffix:px") var toilet_reach: float = 16.0
+
+@export_group("Traces de sang")
+## Probabilité qu'un PNJ qui voit une trace décide de la suivre.
+@export_range(0.0, 1.0, 0.05) var trail_chance: float = 0.35
+## Distance entre la dernière goutte et une cachette que le PNJ ira ouvrir.
+@export_range(1.0, 200.0, 1.0, "suffix:px") var trail_end_distance: float = 40.0
+
 @export_group("Panique")
 ## Inférieure à la vitesse du joueur, pour qu'un témoin puisse être rattrapé.
 @export_range(0.0, 400.0, 1.0, "suffix:px/s") var panic_speed: float = 75.0

@@ -20,6 +20,8 @@
 
 [ext_resource type="Script" path="res://scripts/npc/states/repair_state.gd" id="13_repair"]
 [ext_resource type="Script" path="res://scripts/npc/states/leave_state.gd" id="14_leave"]
+[ext_resource type="Script" path="res://scripts/npc/states/follow_trail_state.gd" id="15_trail"]
+[ext_resource type="Script" path="res://scripts/npc/states/use_toilet_state.gd" id="16_toilet"]
 
 [sub_resource type="RectangleShape2D" id="Shape_feet"]
 size = Vector2(12, 6)
@@ -113,3 +115,11 @@ script = ExtResource("13_repair")
 
 [node name="Leave" type="Node" parent="StateMachine"]
 script = ExtResource("14_leave")
+
+[node name="FollowTrail" type="Node" parent="StateMachine"]
+script = ExtResource("15_trail")
+status_icon = 1
+
+[node name="UseToilet" type="Node" parent="StateMachine"]
+script = ExtResource("16_toilet")
+follows_concert = false

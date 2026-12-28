@@ -15,17 +15,6 @@ Rien de ce qui suit n'est développé : c'est une réserve d'idées à trier.
 4. **Score de fin de partie** : peu d'effort, et une raison de recommencer.
 5. **Pogo ou slam** : l'idée la plus propre à ce jeu, une fois les règles solides.
 
-## 2. Rendre les corps plus intéressants
-
-| Idée | Intérêt | Effort |
-|---|---|---|
-| ★ **Cachettes fouillées** : un policier appelé pour un corps disparu inspecte la cachette la plus proche. | Il faut choisir où cacher, pas seulement cacher | M |
-| ★ **Cabine occupée** : un PNJ qui va aux toilettes peut ouvrir une cabine et découvrir le corps. | Les cabines, très pratiques, deviennent risquées | M |
-| **Traces de sang** : porter un corps laisse des gouttes qui mènent les témoins à la cachette. | Le trajet compte autant que la destination | M |
-| **Faire passer un corps pour un ivrogne** : l'asseoir au bar trompe les PNJ de loin, pas de près. | Très dans le ton, et une solution sans cachette | M |
-| **Aide au portage** : afficher la touche E près d'un corps à soulever, comme pour les cachettes. | L'action se découvre sans explication | S |
-| ★ **Slam** : pendant un morceau, jeter un corps dans la fosse ; la foule le porte à bout de bras et le dépose plus loin. | Absurde, très visuel, et le corps finit où l'on ne veut pas | L |
-
 ## 3. Donner de la vie à la foule
 
 | Idée | Intérêt | Effort |

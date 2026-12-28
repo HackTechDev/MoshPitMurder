@@ -30,7 +30,7 @@ func _initialize() -> void:
 	# policier trompé par le headbang
 	p.position=Vector2(60,320); var trompe := 0
 	d.report_killer(p.position); await wait(603)
-	var off = officers()[0]; await wait(200); ok("policier cherche au hasard", off._searching)
+	var off = officers()[0]; await wait(120); ok("policier cherche au hasard", off._searching)
 	off.position=p.position+Vector2(100,0); off.facing=Vector2.LEFT; Input.action_release("headbang"); await wait(5); ok("reprend la poursuite", not off._searching)
 	Input.action_press("headbang"); off.position=p.position+Vector2(40,0); off._agent.target_position=off.position; await wait(60); ok("reconnu de près -> arrêté", get_tree().paused); Input.action_release("headbang")
 	# policier qui trouve le corps porté

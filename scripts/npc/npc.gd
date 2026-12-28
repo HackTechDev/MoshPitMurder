@@ -21,6 +21,8 @@ var killer_identified: bool = false
 var is_carried: bool = false:
 	set(value):
 		is_carried = value
+		if is_carried and is_disguised:
+			_set_disguised(false)
 		_sprite.position = carried_sprite_offset if is_carried else Vector2.ZERO
 		_blood.visible = not is_carried
 ## Animation jouée à l'arrêt, choisie par l'état en cours.
@@ -31,6 +33,15 @@ var inspected_body: Npc
 var investigate_position: Vector2
 ## Vrai si le PNJ flâne aux toilettes plutôt que dans tout le niveau.
 var wander_in_toilets: bool = false
+## Vrai si ce corps, assis au bar, passe de loin pour un ivrogne.
+var is_disguised: bool = false
+## Cabine vers laquelle le PNJ se dirige.
+var toilet: HidingSpot
+## Trace de sang suivie, et rang de la première goutte vue.
+var trail: BloodTrail
+var trail_index: int = 0
+## Traces auxquelles le PNJ ne réagit plus.
+var known_trails: Array[BloodTrail] = []
 ## Corps auxquels le PNJ ne réagit plus.
 var known_bodies: Array[Npc] = []
 
@@ -61,6 +72,7 @@ func _ready() -> void:
 	_agent.velocity_computed.connect(_on_velocity_computed)
 	_vision.killer_seen.connect(_on_killer_seen)
 	_vision.body_seen.connect(_on_body_seen)
+	_vision.blood_seen.connect(_on_blood_seen)
 	_vision.setup(self)
 	_state_machine.state_changed.connect(_on_state_changed)
 	_state_machine.start(self)
@@ -217,6 +229,35 @@ func die() -> void:
 	died.emit()
 
 
+## Assoit ce corps au bar, comme s'il cuvait.
+func pose_as_drunk() -> void:
+	_set_disguised(true)
+
+
+## La foule porte ce corps à bout de bras, puis le repose plus loin.
+func crowd_surf(target: Vector2, speed: float) -> void:
+	is_carried = true
+	var duration: float = global_position.distance_to(target) / maxf(speed, 1.0)
+	var tween: Tween = create_tween()
+	tween.tween_property(self, "global_position", target, duration)
+	tween.tween_callback(func() -> void: is_carried = false)
+
+
+## Trouve un corps dans une cachette : il appelle la police.
+func discover_hidden_body(spot: HidingSpot) -> void:
+	inspected_body = null
+	investigate_position = spot.get_front_position()
+	AudioManager.play_random([&"scream_1", &"scream_2", &"scream_3"])
+	change_state(^"CallPolice")
+
+
+## Entre dans une cabine ou en sort : à l'intérieur, il ne voit rien et on ne peut pas l'atteindre.
+func set_inside(inside: bool) -> void:
+	visible = not inside
+	set_vision_enabled(not inside)
+	set_collision_layer_value(3, not inside)
+
+
 ## Transforme le PNJ en corps : plus de déplacement, de vision ni de collision.
 func become_body() -> void:
 	stop()
@@ -290,3 +331,23 @@ func _on_state_changed(state: NpcState) -> void:
 	_status_icon.visible = state.status_icon != NpcState.StatusIcon.NONE
 	if _status_icon.visible:
 		_status_icon.frame = state.status_icon
+
+
+func _on_blood_seen(drop: BloodDrop) -> void:
+	known_trails.append(drop.trail)
+	if is_available() and randf() < stats.trail_chance:
+		trail = drop.trail
+		trail_index = drop.index
+		change_state(^"FollowTrail")
+
+
+func _set_disguised(disguised: bool) -> void:
+	is_disguised = disguised
+	_blood.visible = not disguised
+	_status_icon.visible = disguised
+	if disguised:
+		_status_icon.frame = NpcState.StatusIcon.SLEEP
+		_sprite.offset = _sprite.standing_offset
+		_sprite.play_action(&"sleep", Vector2.LEFT)
+	else:
+		_sprite.play_dead()

@@ -19,6 +19,7 @@ Le fichier `.gdignore` masque ce dossier dans l'éditeur Godot et l'exclut des e
 | `nooks` | Aucun recoin où la police ne peut pas atteindre le joueur |
 | `settings` | Réglages qui dépendent les uns des autres |
 | `intro` | Fenêtre de départ : contexte, but et touches |
+| `bodies` | Fouille, cabines, traces de sang, faux ivrogne, slam |
 | `carry`, `hide` | Porter un corps, headbang, cachettes |
 | `sprites`, `band` | Animations des personnages et du groupe |
 | `bands` | Chansons du dossier `bands/` : lecture, reprise, fichiers refusés |
