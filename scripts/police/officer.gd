@@ -62,6 +62,7 @@ func _physics_process(delta: float) -> void:
 	_radio_time_left = maxf(_radio_time_left - delta, 0.0)
 	# Devant la scène, il ne voit plus rien d'autre.
 	if mode not in [Mode.CHASE, Mode.ENJOY] and _sees_killer():
+		GameSession.run.seen_by_police = true
 		last_seen_position = get_tree().get_first_node_in_group(&"player").global_position
 		_start_chase()
 	if mode not in [Mode.CHASE, Mode.ENJOY]:

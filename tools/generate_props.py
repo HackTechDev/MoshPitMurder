@@ -14,7 +14,7 @@ COLORS = {
     "o": "1a1420", "g": "4f9c86", "G": "3d8270", "d": "2a5c50", "w": "dfe4e0", "v": "b0b8b4",
     "r": "d04838", "l": "58c060", "b": "7a0c1a", "B": "b01c2c", "s": "f0c09c", "k": "24202c",
     "m": "5f7a48", "M": "4c643a", "n": "3a4e2e", "h": "7a9660", "y": "e0b030", "c": "4a4652",
-    "4": "f8a0c8", "5": "c87098", "1": "2c4a5c", "2": "3a6478", "3": "8ac0d0",
+    "E": "d07838", "F": "a85828", "H": "884420", "4": "f8a0c8", "5": "c87098", "1": "2c4a5c", "2": "3a6478", "3": "8ac0d0",
     "C": "35323e", "e": "8a8694", "f": "2c2834", "t": "7a3a48", "T": "5c2834", "p": "4a6aa0",
 }
 
@@ -222,13 +222,101 @@ def sheet(frames):
     return [[rgba(key) for frame in frames for key in frame[y]] for y in range(len(frames[0]))]
 
 
+def canvas(width, height):
+    return [["."] * width for _ in range(height)]
+
+
+def tent(fill):
+    """Tente canadienne vue de face ; « fill » : 0 fermée, 1 entrouverte, 2 pleine."""
+    c = canvas(36, 28)
+    for y in range(28):
+        half = 2 + y * 15 // 27
+        for x in range(18 - half, 18 + half):
+            edge = x in (18 - half, 18 + half - 1) or y in (0, 27)
+            c[y][x] = "o" if edge else "E" if x < 18 else "F"
+            if not edge and y % 9 == 8:
+                c[y][x] = "F" if x < 18 else "H"
+    opening = [0, 3, 5][fill]
+    for y in range(9, 27):
+        width = max(1, opening * (y - 8) // 18)
+        for x in range(18 - width, 18 + width):
+            c[y][x] = "k"
+    for y in range(9, 27):
+        c[y][18 - max(1, opening * (y - 8) // 18) - 1] = "o"
+    if fill:
+        for x, key in zip(range(14, 22), "pppbBkoo"):
+            c[25][x] = key
+        c[26][15:22] = list("bBBbbBb")
+    if fill == 2:
+        c[24][15:21] = list("ssbppp")
+    return ["".join(row) for row in c]
+
+
+def bus(fill):
+    """Bus de tournée vu de côté ; la soute s'ouvre quand on y met quelqu'un."""
+    c = canvas(80, 40)
+    for y in range(2, 36):
+        for x in range(80):
+            if (x in (0, 79) and y in (2, 35)):
+                continue
+            edge = x in (0, 79) or y in (2, 35)
+            c[y][x] = "o" if edge else "b" if y > 21 else "k"
+    for x in range(2, 78):
+        c[3][x] = c[4][x] = "c"
+        c[22][x] = "y"
+    for x0 in range(4, 72, 11):
+        for y in range(8, 18):
+            for x in range(x0, x0 + 9):
+                c[y][x] = "2" if (x + y) % 9 else "3"
+    # Tête de mort peinte sur le flanc.
+    skull = ["..www..", ".wwwww.", ".wkwkw.", ".wwwww.", "..wkw.."]
+    for dy, row in enumerate(skull):
+        for dx, key in enumerate(row):
+            if key != ".":
+                c[24 + dy][8 + dx] = key
+    for x0 in (14, 58):
+        for y in range(30, 40):
+            for x in range(x0, x0 + 11):
+                r = (x - x0 - 5) ** 2 + (y - 34.5) ** 2
+                if r <= 28:
+                    c[y][x] = "e" if r < 5 else "o"
+    for x in range(30, 54):
+        for y in range(24, 34):
+            edge = x in (30, 53) or y in (24, 33)
+            c[y][x] = "o" if edge else ("B" if fill == 0 else "k")
+    if fill:
+        for i in range(fill):
+            y = 31 - i * 3
+            c[y][33:51] = list("ssspppppppppkktttt")
+            c[y + 1][33:51] = list("bbkbBbkkbbbkkkbkbb")
+    for y in range(25, 28):
+        c[y][1] = "y"
+        c[y][78] = "r"
+    return ["".join(row) for row in c]
+
+
+def campfire(phase):
+    rows = [
+        "........................", "...........y............", "..........yy.....y......",
+        "....y.....yry...........", ".........yrry...........", ".........yrrry..........",
+        "........yrrrry..........", "........yrwwry..........", ".......yrwwwrry.........",
+        "...o...yrwwwwry...o.....", "..oeo.oyrrwwrryo.oeo....", ".oeeoooTtrrrrtTTooeeo...",
+        "..ooeeoTTtttTTTToeeoo...", "....ooeeoooooooeeoo.....", "......oooeeeeeooo.......",
+        ".........ooooo..........",
+    ]
+    return rows if phase == 0 else [
+        row[::-1] if i < 9 else row for i, row in enumerate(rows)]
+
+
 def main():
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else (
         Path(__file__).resolve().parent.parent / "assets" / "props")
     props = {"cabin": CABIN, "dumpster": DUMPSTER, "flight_case": FLIGHT_CASE,
              "sound_desk": [DESK_ON, DESK_OFF], "amp": [AMP_STANDING, AMP_FALLEN],
              "fuse_box": [FUSE_BOX, FUSE_BOX_ON], "pint": [PINT, PINT_POISONED],
-             "costume": [COSTUME], "puddle": [puddle(0), puddle(1), puddle(2)]}
+             "costume": [COSTUME], "puddle": [puddle(0), puddle(1), puddle(2)],
+             "tent": [tent(i) for i in range(3)], "bus": [bus(i) for i in range(3)],
+             "campfire": [campfire(0), campfire(1)]}
     for name, frames in props.items():
         write_png(target / f"{name}.png", sheet(frames))
     print(f"{len(props)} objets dessinés dans {target}")

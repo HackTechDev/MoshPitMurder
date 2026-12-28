@@ -103,9 +103,17 @@ Machine à états, un script par état :
 - Fenêtre avec le contexte, le but et les touches, une seule fois par lancement du jeu
 
 ### Fin de partie
-- Victoire : 10 cibles marquées éliminées
+- Victoire : 10 cibles éliminées, marquées ou décrites par un indice
 - Défaite : arrestation
 - Relance immédiate avec une touche
+- Affiche de fin : score, rang, défis, record, victimes ; P l'enregistre en image
+
+### Choix de la partie (autoload `GameSession`)
+- Fenêtre de départ, et N en fin de partie : lieu, difficulté, cibles, partie du jour (tirée de la date)
+- Difficultés : `resources/difficulty_*.tres` ; barème : `resources/score_settings.tres`
+- `RunStats` : bilan de la partie ; records dans `user://records.cfg`
+- Niveaux `camping`, `backstage`, `parking` écrits par `tools/generate_levels.py` à partir de
+  `level.tscn` : le relancer après une modification des éléments communs
 
 ## Étapes
 Une étape = un commit. Lancer le projet et vérifier l'absence d'erreur avant de passer à la suivante.
@@ -120,4 +128,4 @@ S'arrêter après chaque étape pour que je teste.
 7. Touche de debug (F1) : cônes de vision, états et rayons d'audition
 
 ## Hors prototype (ne pas développer sans demande)
-Pogo, pièges, sécurité, secouristes, autres niveaux, scénario, menus, sauvegarde.
+Secouristes, scénario, sauvegarde de partie.

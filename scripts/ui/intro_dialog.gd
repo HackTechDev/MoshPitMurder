@@ -42,3 +42,5 @@ func _close() -> void:
 	already_shown = true
 	hide()
 	get_tree().paused = false
+	if GameSession.needs_reload():
+		get_tree().change_scene_to_file(GameSession.get_level_path())

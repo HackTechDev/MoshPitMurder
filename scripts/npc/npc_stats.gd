@@ -125,6 +125,10 @@ extends Resource
 
 @export_group("Apparence")
 @export var lines: NpcLines
+## Description de chaque apparence, dans le même ordre que « looks », pour les indices.
+@export var look_names: PackedStringArray = []
+## Description de chaque habitude (énumération Npc.Habit), pour les indices.
+@export var habit_names: PackedStringArray = []
 @export var bouncer_look: Texture2D
 @export var influencer_look: Texture2D
 @export var drunk_look: Texture2D

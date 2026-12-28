@@ -407,7 +407,17 @@ def cabin():
     return t
 
 
+def asphalt(line=False):
+    t = Tile("3a3844")
+    t.speckle(31, ["42404c", "34323c", "4a4854"], 26)
+    if line:
+        t.rect(7, 0, 2, 16, "b8b4a0")
+        t.speckle(32, ["3a3844"], 6)
+    return t
+
+
 ATLAS = {
+    (9, 0): asphalt(), (9, 3): asphalt(True),
     # Ligne 0 : tuiles de base.
     (0, 0): grass(1), (1, 0): wall_top(), (2, 0): stage(), (3, 0): mud(1), (4, 0): bar_floor(1),
     (5, 0): counter_front(), (6, 0): toilet_floor(), (7, 0): cabin(), (8, 0): exit_floor(),

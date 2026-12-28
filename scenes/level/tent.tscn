@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/level/hiding_spot.tscn" id="1_base"]
+[ext_resource type="Texture2D" path="res://assets/props/tent.png" id="2_sheet"]
+
+[sub_resource type="RectangleShape2D" id="Shape_footprint"]
+size = Vector2(32, 16)
+
+[node name="Tent" instance=ExtResource("1_base")]
+editor_description = "Tente. Bloque aussi la vue."
+collision_layer = 9
+capacity = 2
+front_offset = Vector2(0, 10)
+
+[node name="Sprite" parent="." index="0"]
+texture = ExtResource("2_sheet")
+offset = Vector2(-18, -28)
+
+[node name="CollisionShape2D" parent="." index="1"]
+shape = SubResource("Shape_footprint")
+
+[node name="Hint" parent="." index="2"]
+position = Vector2(0, -28)

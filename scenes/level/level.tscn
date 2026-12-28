@@ -144,7 +144,8 @@ shape = SubResource("WorldBoundaryShape2D_vpf64")
 editor_description = "Point d'arrivée et de départ de la police. À garder sur une case libre."
 position = Vector2(320, 340)
 
-[node name="NpcSpawner" type="Node" parent="." node_paths=PackedStringArray("entities", "exit_point")]
+[node name="NpcSpawner" type="Node" parent="." node_paths=PackedStringArray("entities", "exit_point", "navigation_region")]
+navigation_region = NodePath("../NavigationRegion2D")
 script = ExtResource("4_spawner")
 npc_scene = ExtResource("5_npc")
 entities = NodePath("../Entities")

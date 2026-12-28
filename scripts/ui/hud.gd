@@ -24,10 +24,6 @@ signal restart_requested
 ## Nombre de changements par seconde du gyrophare.
 @export_range(0.5, 20.0, 0.5) var siren_speed: float = 4.0
 
-@export_group("Fin de partie")
-@export var victory_color: Color = Color(0.5, 1.0, 0.5)
-@export var defeat_color: Color = Color(1.0, 0.35, 0.3)
-
 var _siren_time: float = 0.0
 
 @onready var _concert_gauge: TextureProgressBar = $ConcertGauge
@@ -40,7 +36,14 @@ var _siren_time: float = 0.0
 @onready var _police_label: Label = $Police/Label
 @onready var _siren: Sprite2D = $Police/Siren
 @onready var _result: Control = $Result
+@onready var _poster: EndPoster = $Result/Panel
 @onready var _result_label: Label = $Result/Panel/Title
+@onready var _clue: Control = $Clue
+@onready var _clue_label: Label = $Clue/Label
+
+
+func _ready() -> void:
+	_poster.saved.connect(func(message: String) -> void: _announcement.text = message)
 
 
 func _process(delta: float) -> void:
@@ -51,7 +54,11 @@ func _process(delta: float) -> void:
 	_concert_gauge.texture_progress = song_fill if playing else silence_fill
 	_concert_icon.texture = song_icon if playing else silence_icon
 	_concert_label.text = _get_concert_text(ceili(time_left))
-	_update_announcement(playing)
+	# L'écran de fin affiche ses propres messages.
+	if not _result.visible:
+		_update_announcement(playing)
+	_clue_label.text = level.get_clue()
+	_clue.visible = not _clue_label.text.is_empty()
 	_update_police(delta)
 	_update_tools()
 
@@ -60,16 +67,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("restart"):
 		get_viewport().set_input_as_handled()
 		restart_requested.emit()
+	elif _result.visible and event.is_action_pressed("new_game"):
+		# La fenêtre de départ permet de choisir une autre partie.
+		get_viewport().set_input_as_handled()
+		IntroDialog.already_shown = false
+		restart_requested.emit()
+	elif _result.visible and event.is_action_pressed("save_poster"):
+		get_viewport().set_input_as_handled()
+		_poster.save_image()
 
 
 func show_targets(killed: int, total: int) -> void:
 	_targets_label.text = "%d / %d" % [killed, total]
 
 
-## « title » remplace le titre habituel, par exemple si une cible s'est échappée.
 func show_result(victory: bool, title: String = "") -> void:
-	_result_label.text = title if title else ("Victoire" if victory else "Arrêté !")
-	_result_label.modulate = victory_color if victory else defeat_color
+	_announcement.text = ""
+	_poster.fill(victory, title)
 	_result.show()
 
 

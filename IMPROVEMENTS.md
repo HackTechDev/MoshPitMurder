@@ -15,18 +15,6 @@ Rien de ce qui suit n'est développé : c'est une réserve d'idées à trier.
 4. **Score de fin de partie** : peu d'effort, et une raison de recommencer.
 5. **Pogo ou slam** : l'idée la plus propre à ce jeu, une fois les règles solides.
 
-## 6. Donner envie de rejouer
-
-| Idée | Intérêt | Effort |
-|---|---|---|
-| ★ **Score de fin** : durée, témoins, corps cachés, avec un rang (« Roadie », « Tête d'affiche », « Légende »). | Une victoire peut toujours être améliorée | S |
-| **Défis** : gagner sans être vu, sans cachette, uniquement pendant les silences. | Du contenu sans nouveau niveau | S |
-| **Cibles à identifier** : un indice (« crête verte, aime la bière ») à la place du marqueur. | Transforme la recherche en enquête | M |
-| **Autres niveaux (HP)** : camping la nuit, coulisses, parking des bus. | De la variété, une fois les règles solides | L |
-| **Niveaux de difficulté** : nombre de PNJ, portée de vision, délai de la police. | Presque tout est déjà réglable | S |
-| **Affiche de fin** : une image de la soirée, façon affiche de festival, avec le rang et les chiffres. | Donne envie de la montrer | M |
-| **Partie du jour** : mêmes places et mêmes cibles pour tous, à partir de la date. | On compare enfin ses scores | M |
-
 ## 7. Sensations et confort
 
 | Idée | Intérêt | Effort |

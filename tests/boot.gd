@@ -4,6 +4,9 @@ func _initialize() -> void:
 	await process_frame
 	# Les tests commencent directement la partie ; « intro » réactive la fenêtre de départ.
 	load("res://scripts/ui/intro_dialog.gd").already_shown = true
+	# Les records du joueur ne sont ni lus ni modifiés.
+	root.get_node("GameSession").save_path = ""
+	root.get_node("GameSession")._records.clear()
 	var s = load(get_script().resource_path.get_base_dir().path_join(OS.get_cmdline_user_args()[0] + ".gd"))
 	if s == null or not s.can_instantiate(): print("KO chargement du test"); quit(1); return
 	var n: Node = s.new()

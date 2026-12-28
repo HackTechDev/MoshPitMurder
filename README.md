@@ -18,6 +18,12 @@ Tout repose sur l'alternance entre morceaux et silences :
 | ![Trois policiers courent derrière le tueur](docs/images/poursuite.webp) | ![La foule se presse au bar pendant un silence](docs/images/silence.webp) |
 | **Semez la police.** Elle court là où elle vous a vu, cherche, puis abandonne. | **Ayez l'air normal.** De loin, un policier ne reconnaît pas un spectateur qui secoue la tête. |
 
+## Choisir sa partie
+
+La fenêtre de départ propose quatre lieux (la fosse, le camping la nuit, les coulisses, le parking des
+bus), trois difficultés, des cibles marquées ou décrites par un indice, et une partie du jour identique
+pour tous. L'affiche de fin donne le rang, du simple spectateur à la légende.
+
 ## Les touches
 
 | Touche | Action |
@@ -31,6 +37,7 @@ Tout repose sur l'alternance entre morceaux et silences :
 | V (à l'arrêt) | Faux témoignage, une fois par partie : envoyer la police à l'autre bout du festival |
 | F (maintenue, à l'arrêt) | Headbang : se fondre dans le public |
 | R | Recommencer |
+| N / P (en fin de partie) | Choisir une autre partie / Enregistrer l'affiche |
 | Échap | Quitter |
 | F1 | Debug : cônes de vision, états et rayon d'audition |
 

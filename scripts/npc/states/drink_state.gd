@@ -26,4 +26,9 @@ func physics_update(delta: float) -> void:
 		for trap: Node in get_tree().get_nodes_in_group(&"interactables"):
 			if trap is PoisonTrap and trap.serve(npc):
 				return
-		npc.change_state(^"Sleep" if randf() < npc.stats.sleep_chance else ^"Wander")
+		if randf() < npc.stats.sleep_chance:
+			npc.change_state(^"Sleep")
+		elif npc.habit == Npc.Habit.BEER:
+			npc.resume_routine()
+		else:
+			npc.change_state(^"Wander")

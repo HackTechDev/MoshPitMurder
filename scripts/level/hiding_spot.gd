@@ -67,6 +67,7 @@ func get_distance_to(point: Vector2) -> float:
 
 ## Fait disparaître le corps. Un signalement déjà fait reste valable : la police viendra voir.
 func store(body: Npc) -> void:
+	GameSession.run.bodies_hidden += 1
 	_body_count += 1
 	_update_fill()
 	# Retiré tout de suite : le corps n'est libéré qu'à la fin de la frame.

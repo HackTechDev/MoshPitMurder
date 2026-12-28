@@ -10,6 +10,9 @@ signal left
 ## Personnalités : l'ivrogne n'est pas cru, le videur poursuit, l'influenceur est en direct.
 enum Role { NORMAL, DRUNK, BOUNCER, INFLUENCER }
 
+## Habitudes, utiles quand les cibles ne sont décrites que par un indice.
+enum Habit { NONE, BEER, PIT, LONER }
+
 @export var stats: NpcStats
 ## Hauteur à laquelle le corps est porté, à bout de bras.
 @export var carried_sprite_offset: Vector2 = Vector2(0.0, -22.0)
@@ -17,6 +20,10 @@ enum Role { NORMAL, DRUNK, BOUNCER, INFLUENCER }
 ## Direction du regard (normalisée).
 var facing: Vector2 = Vector2.DOWN
 var role: Role = Role.NORMAL
+var habit: Habit = Habit.NONE
+var is_target: bool = false
+## Rang de l'apparence dans « stats.looks ».
+var look_index: int = 0
 ## Ami du PNJ, ou null. Il s'inquiète de sa disparition.
 var friend: Npc
 ## De 0 à 100 : à 100, le PNJ est sûr d'avoir trouvé le tueur.
@@ -68,6 +75,7 @@ var _stuck_time: float = 0.0
 var _worry_delay: float = -1.0
 var _worry_position: Vector2
 var _line_time_left: float = 0.0
+var _counted_as_witness: bool = false
 var _last_progress_position: Vector2
 
 @onready var _agent: NavigationAgent2D = $NavigationAgent2D
@@ -83,7 +91,7 @@ var _last_progress_position: Vector2
 func _ready() -> void:
 	_walk_speed = randf_range(stats.min_speed, stats.max_speed)
 	facing = Vector2.from_angle(randf() * TAU)
-	_sprite.sheet = stats.looks.pick_random()
+	set_look(randi() % stats.looks.size())
 	_agent.velocity_computed.connect(_on_velocity_computed)
 	_vision.killer_seen.connect(_on_killer_seen)
 	_vision.body_seen.connect(_on_body_seen)
@@ -222,6 +230,8 @@ func resume_routine() -> void:
 	var roll: float = randf()
 	if ConcertManager.is_over():
 		change_state(^"Leave")
+	elif habit != Habit.NONE:
+		_follow_habit()
 	elif ConcertManager.is_song_playing():
 		change_state(^"WatchShow" if roll < _get_pit_ratio() else ^"Wander")
 	elif roll < stats.bar_ratio:
@@ -229,6 +239,30 @@ func resume_routine() -> void:
 	else:
 		wander_in_toilets = roll < stats.bar_ratio + stats.toilets_ratio
 		change_state(^"Wander")
+
+
+func _follow_habit() -> void:
+	match habit:
+		Habit.BEER:
+			change_state(^"Drink")
+		Habit.PIT:
+			change_state(^"WatchShow")
+		_:
+			change_state(^"Wander")
+
+
+func set_look(index: int) -> void:
+	look_index = index
+	_sprite.sheet = stats.looks[index]
+
+
+func get_sheet() -> Texture2D:
+	return _sprite.sheet
+
+
+## Indice qui décrit ce PNJ : « Crête verte, toujours au bar ».
+func get_clue() -> String:
+	return "%s, %s" % [stats.look_names[look_index], stats.habit_names[habit]]
 
 
 func set_vision_enabled(enabled: bool) -> void:
@@ -258,10 +292,12 @@ func is_dead() -> bool:
 
 
 ## Désigne ce PNJ comme une cible à éliminer.
-func mark_as_target() -> void:
-	_target_marker.show()
-	# La bulle se place au-dessus du marqueur.
-	_status_icon.position.y -= _target_marker.texture.get_height()
+func mark_as_target(show_marker: bool = true) -> void:
+	is_target = true
+	_target_marker.visible = show_marker
+	if show_marker:
+		# La bulle se place au-dessus du marqueur.
+		_status_icon.position.y -= _target_marker.texture.get_height()
 
 
 ## Vrai si le PNJ mène une activité normale, que l'on peut interrompre.
@@ -454,6 +490,10 @@ func _update_status_icon() -> void:
 
 
 func _on_killer_seen(killer: Player) -> void:
+	# Un même témoin ne compte qu'une fois, et personne ne croit l'ivrogne.
+	if not _counted_as_witness and role != Role.DRUNK:
+		_counted_as_witness = true
+		GameSession.run.witnesses += 1
 	is_following_panic = false
 	threat_position = killer.global_position
 	# Le témoin sait déjà que la victime est morte : il ne la « découvrira » pas ensuite.

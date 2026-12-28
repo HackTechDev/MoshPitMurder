@@ -5,6 +5,11 @@ extends Node2D
 ## Nombre de cibles à éliminer pour gagner.
 @export_range(1, 100) var target_count: int = 10
 
+## Portée de vue dans ce niveau : la nuit, on voit moins loin.
+@export_range(0.1, 2.0, 0.05) var vision_factor: float = 1.0
+
+## Cibles encore en vie, dans l'ordre des indices.
+var _targets: Array[Npc] = []
 var _targets_killed: int = 0
 ## Temps de headbang accumulé pour obtenir un rappel.
 var _encore_time: float = 0.0
@@ -17,6 +22,10 @@ var _game_over: bool = false
 
 
 func _ready() -> void:
+	GameSession.begin_run(scene_file_path)
+	_police_dispatcher.stats = GameSession.get_difficulty().scale_police_stats(
+		_police_dispatcher.stats, vision_factor
+	)
 	ConcertManager.restart()
 	_npc_spawner.crowd_spawned.connect(_on_crowd_spawned)
 	_police_dispatcher.player_arrested.connect(_end_game.bind(false))
@@ -30,6 +39,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	GameSession.run.duration += delta
 	_update_encore(delta)
 
 
@@ -60,11 +70,51 @@ func _on_crowd_spawned(npcs: Array[Npc]) -> void:
 	# Impossible de marquer plus de cibles qu'il n'y a de PNJ.
 	target_count = mini(target_count, npcs.size())
 	_hud.show_targets(_targets_killed, target_count)
+	_targets = npcs.slice(0, target_count)
+	for npc: Npc in npcs:
+		npc.died.connect(_on_npc_died.bind(npc))
+	if GameSession.uses_clues():
+		_give_clues(npcs)
 	# Les PNJ sont placés au hasard : les premiers suffisent.
 	for npc: Npc in npcs.slice(0, target_count):
-		npc.mark_as_target()
-		npc.died.connect(_on_target_died)
+		npc.mark_as_target(not GameSession.uses_clues())
 		npc.left.connect(_on_target_left)
+
+
+## Donne une habitude à chacun, sans qu'un innocent corresponde à l'indice d'une cible.
+func _give_clues(npcs: Array[Npc]) -> void:
+	var habits: Array[Npc.Habit] = [Npc.Habit.BEER, Npc.Habit.PIT, Npc.Habit.LONER]
+	var clues: Array[String] = []
+	for npc: Npc in npcs:
+		npc.habit = habits.pick_random()
+		if npc in _targets:
+			clues.append(npc.get_clue())
+			continue
+		if npc.role != Npc.Role.NORMAL:
+			# Une tenue à part suffit à les distinguer.
+			npc.habit = Npc.Habit.NONE
+			continue
+		habits.shuffle()
+		for habit: Npc.Habit in habits:
+			npc.habit = habit
+			if npc.get_clue() not in clues:
+				break
+		while npc.get_clue() in clues:
+			npc.set_look(randi() % npc.stats.looks.size())
+
+
+## Indice de la prochaine cible, vide si les cibles sont marquées.
+func get_clue() -> String:
+	if not GameSession.uses_clues() or _targets.is_empty():
+		return ""
+	return _targets[0].get_clue()
+
+
+func _on_npc_died(npc: Npc) -> void:
+	GameSession.run.add_kill(npc)
+	if npc.is_target:
+		_targets.erase(npc)
+		_on_target_died()
 
 
 func _on_target_died() -> void:

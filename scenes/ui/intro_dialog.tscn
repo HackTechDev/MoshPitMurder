@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ui/intro_dialog.gd" id="1_dialog"]
 [ext_resource type="Texture2D" path="res://assets/ui/panel.png" id="2_panel"]
 [ext_resource type="FontFile" path="res://assets/ui/font_title.fnt" id="3_title"]
+[ext_resource type="Script" path="res://scripts/ui/game_options.gd" id="4_options"]
 
 [node name="IntroDialog" type="CanvasLayer"]
 process_mode = 3
@@ -17,9 +18,9 @@ color = Color(0.05, 0.03, 0.07, 0.55)
 
 [node name="Panel" type="NinePatchRect" parent="."]
 offset_left = 100.0
-offset_top = 16.0
+offset_top = 4.0
 offset_right = 540.0
-offset_bottom = 352.0
+offset_bottom = 356.0
 texture = ExtResource("2_panel")
 patch_margin_left = 8
 patch_margin_top = 8
@@ -27,9 +28,9 @@ patch_margin_right = 8
 patch_margin_bottom = 8
 
 [node name="Title" type="Label" parent="Panel"]
-offset_top = 10.0
+offset_top = 4.0
 offset_right = 440.0
-offset_bottom = 60.0
+offset_bottom = 54.0
 theme_override_colors/font_color = Color(1, 0.35, 0.3, 1)
 theme_override_fonts/font = ExtResource("3_title")
 theme_override_font_sizes/font_size = 50
@@ -38,68 +39,98 @@ horizontal_alignment = 1
 
 [node name="ContextTitle" type="Label" parent="Panel"]
 offset_left = 24.0
-offset_top = 68.0
+offset_top = 58.0
 offset_right = 416.0
-offset_bottom = 79.0
+offset_bottom = 69.0
 theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
 theme_override_constants/line_spacing = 3
 text = "Le contexte"
 
 [node name="Context" type="Label" parent="Panel"]
 offset_left = 24.0
-offset_top = 82.0
+offset_top = 72.0
 offset_right = 416.0
-offset_bottom = 121.0
+offset_bottom = 97.0
 theme_override_constants/line_spacing = 3
 text = "Un festival de metal, de la bière tiède et un public survolté. Parmi les festivaliers se cache un tueur : vous."
 autowrap_mode = 2
 
 [node name="GoalTitle" type="Label" parent="Panel"]
 offset_left = 24.0
-offset_top = 116.0
+offset_top = 102.0
 offset_right = 416.0
-offset_bottom = 127.0
+offset_bottom = 113.0
 theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
 theme_override_constants/line_spacing = 3
 text = "Le but"
 
 [node name="Goal" type="Label" parent="Panel"]
 offset_left = 24.0
-offset_top = 130.0
+offset_top = 116.0
 offset_right = 416.0
-offset_bottom = 197.0
+offset_bottom = 169.0
 theme_override_constants/line_spacing = 3
 text = "Éliminez les cibles marquées d'un masque orange, sans être arrêté.\nPendant un morceau, personne n'entend les meurtres. Pendant un silence, tout s'entend !\nÉvitez les témoins et cachez les corps."
 autowrap_mode = 2
 
 [node name="KeysTitle" type="Label" parent="Panel"]
 offset_left = 24.0
-offset_top = 206.0
+offset_top = 176.0
 offset_right = 416.0
-offset_bottom = 217.0
+offset_bottom = 187.0
 theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
 theme_override_constants/line_spacing = 3
 text = "Les touches"
 
 [node name="Keys" type="Label" parent="Panel"]
 offset_left = 24.0
-offset_top = 220.0
+offset_top = 190.0
 offset_right = 140.0
-offset_bottom = 301.0
+offset_bottom = 271.0
 theme_override_constants/line_spacing = 3
 text = "Flèches ou ZQSD\nEspace / A\nE\nC / T / V\nF, à l'arrêt\nR / Échap"
 
 [node name="Actions" type="Label" parent="Panel"]
 offset_left = 146.0
-offset_top = 220.0
+offset_top = 190.0
 offset_right = 416.0
-offset_bottom = 301.0
+offset_bottom = 271.0
 theme_override_constants/line_spacing = 3
 text = "Se déplacer\nTuer au contact / Étrangler dans le dos\nPorter ou cacher un corps, utiliser un objet\nLancer une canette / Changer de tenue / Faux appel\nHeadbang : se fondre dans le public\nRecommencer / Quitter"
 
+[node name="Options" type="GridContainer" parent="Panel"]
+offset_left = 24.0
+offset_top = 280.0
+offset_right = 416.0
+offset_bottom = 322.0
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 4
+columns = 2
+script = ExtResource("4_options")
+
+[node name="Level" type="Button" parent="Panel/Options"]
+custom_minimum_size = Vector2(192, 19)
+layout_mode = 2
+text = "Level"
+
+[node name="Difficulty" type="Button" parent="Panel/Options"]
+custom_minimum_size = Vector2(192, 19)
+layout_mode = 2
+text = "Difficulty"
+
+[node name="Targets" type="Button" parent="Panel/Options"]
+custom_minimum_size = Vector2(192, 19)
+layout_mode = 2
+text = "Targets"
+
+[node name="Daily" type="Button" parent="Panel/Options"]
+custom_minimum_size = Vector2(192, 19)
+layout_mode = 2
+text = "Daily"
+
 [node name="Start" type="Button" parent="Panel"]
 offset_left = 170.0
-offset_top = 308.0
+offset_top = 326.0
 offset_right = 270.0
-offset_bottom = 327.0
+offset_bottom = 345.0
 text = "Commencer"
