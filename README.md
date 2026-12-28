@@ -11,24 +11,27 @@ Tout repose sur l'alternance entre morceaux et silences :
 - **Morceau (40 s)** : le public est dans la fosse et personne n'entend les meurtres. Il suffit de ne pas être vu.
 - **Silence (15 s)** : la foule part au bar et aux toilettes, et chaque meurtre s'entend.
 
+Après huit morceaux, le public rentre chez lui : une cible qui s'en va, c'est perdu.
+
 | | |
 |---|---|
-| ![Quatre témoins lèvent les bras autour du tueur et de sa victime](docs/images/meurtre.webp) | ![Le tueur porte un corps devant une benne](docs/images/cachette.webp) |
-| **Évitez les témoins.** Qui vous voit s'enfuit, puis appelle la police. Rattrapez-le avant la fin de son appel. | **Cachez les corps.** Dans une benne, une cabine de toilettes ou une caisse de matériel. |
+| ![Quatre témoins paniquent autour du tueur et de sa victime](docs/images/meurtre.webp) | ![Le tueur porte un corps devant une benne](docs/images/cachette.webp) |
+| **Évitez les témoins.** Qui vous voit s'enfuit, puis appelle la police. Rattrapez-le avant la fin de son appel. | **Cachez les corps.** Dans une benne ou une cabine de toilettes, par exemple. Attention aux traces de sang. |
 | ![Trois policiers courent derrière le tueur](docs/images/poursuite.webp) | ![La foule se presse au bar pendant un silence](docs/images/silence.webp) |
 | **Semez la police.** Elle court là où elle vous a vu, cherche, puis abandonne. | **Ayez l'air normal.** De loin, un policier ne reconnaît pas un spectateur qui secoue la tête. |
-
-## À la manette
-
-Stick ou croix : se déplacer. A : tuer, B : headbang, X : porter ou utiliser, Y : étrangler. LB : tenue,
-RB : canette, Back : faux appel. Start : pause. En fin de partie, stick droit enfoncé : recommencer,
-stick gauche enfoncé : autre partie.
 
 ## Choisir sa partie
 
 La fenêtre de départ propose quatre lieux (la fosse, le camping la nuit, les coulisses, le parking des
 bus), trois difficultés, des cibles marquées ou décrites par un indice, et une partie du jour identique
 pour tous. L'affiche de fin donne le rang, du simple spectateur à la légende.
+
+| | |
+|---|---|
+| ![Le camping la nuit, avec ses tentes et son feu de camp](docs/images/camping.webp) | ![Les coulisses, divisées par des cloisons](docs/images/coulisses.webp) |
+| **Le camping.** La nuit, on voit moins loin. | **Les coulisses.** Des cloisons coupent la vue. |
+| ![Le parking et ses bus de tournée](docs/images/parking.webp) | ![L'affiche de fin : rang Roadie, score, chiffres de la soirée et victimes](docs/images/affiche.webp) |
+| **Le parking.** Les soutes des bus servent de cachettes. | **L'affiche.** Une touche l'enregistre en image. |
 
 ## Les touches
 
@@ -48,6 +51,12 @@ pour tous. L'affiche de fin donne le rang, du simple spectateur à la légende.
 | F1 | Debug : cônes de vision, états et rayon d'audition |
 
 ![La fenêtre de départ rappelle le contexte, le but et les touches](docs/images/depart.webp)
+
+## À la manette
+
+Stick ou croix : se déplacer. A : tuer, B : headbang, X : porter ou utiliser, Y : étrangler. LB : tenue,
+RB : canette, Back : faux appel. Start : pause. En fin de partie, stick droit enfoncé : recommencer,
+stick gauche enfoncé : autre partie.
 
 ## Lancer le jeu
 
