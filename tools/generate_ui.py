@@ -410,7 +410,9 @@ def main():
         "icon_skull": framed(ICONS["skull"]), "icon_note": framed(ICONS["note"]),
         "icon_ear": framed(ICONS["ear"]), "icon_siren": strip([siren(0), siren(1)]),
         "key_r": key_cap("R"), "key_t": key_cap("T"), "key_n": key_cap("N"),
-        "key_p": key_cap("P"), "hide_hint": strip([hint_arrow(), key_cap("E")]), "gauge_frame": gauge_frame(), "gauge_song": gauge_fill("song"),
+        "key_p": key_cap("P"),
+        "key_caps": strip([key_cap(c) for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789?"]),
+        "hide_hint": strip([hint_arrow(), key_cap("E")]), "gauge_frame": gauge_frame(), "gauge_song": gauge_fill("song"),
         "gauge_silence": gauge_fill("silence"), "panel": panel(), "tag": tag(),
         "button": button(False), "button_focus": button(True),
     }

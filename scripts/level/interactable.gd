@@ -12,13 +12,14 @@ enum Hint { ARROW, KEY }
 @onready var _sprite: Sprite2D = $Sprite
 @onready var _shape: CollisionShape2D = $CollisionShape2D
 @onready var _hint: Sprite2D = $Hint
+@onready var _hint_sheet: Texture2D = _hint.texture
 
 
 func _process(_delta: float) -> void:
 	var player: Player = get_tree().get_first_node_in_group(&"player")
 	_hint.visible = player.find_interactable() == self
 	if _hint.visible:
-		_hint.frame = Hint.KEY
+		KeyCaps.show_hint(_hint, _hint_sheet, Hint.KEY, Hint.KEY)
 		_hint.global_position = player.global_position + key_hint_offset
 
 

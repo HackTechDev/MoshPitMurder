@@ -18,6 +18,12 @@ Tout repose sur l'alternance entre morceaux et silences :
 | ![Trois policiers courent derrière le tueur](docs/images/poursuite.webp) | ![La foule se presse au bar pendant un silence](docs/images/silence.webp) |
 | **Semez la police.** Elle court là où elle vous a vu, cherche, puis abandonne. | **Ayez l'air normal.** De loin, un policier ne reconnaît pas un spectateur qui secoue la tête. |
 
+## À la manette
+
+Stick ou croix : se déplacer. A : tuer, B : headbang, X : porter ou utiliser, Y : étrangler. LB : tenue,
+RB : canette, Back : faux appel. Start : pause. En fin de partie, stick droit enfoncé : recommencer,
+stick gauche enfoncé : autre partie.
+
 ## Choisir sa partie
 
 La fenêtre de départ propose quatre lieux (la fosse, le camping la nuit, les coulisses, le parking des
@@ -38,7 +44,7 @@ pour tous. L'affiche de fin donne le rang, du simple spectateur à la légende.
 | F (maintenue, à l'arrêt) | Headbang : se fondre dans le public |
 | R | Recommencer |
 | N / P (en fin de partie) | Choisir une autre partie / Enregistrer l'affiche |
-| Échap | Quitter |
+| Échap | Pause : volumes, confort, choix des touches, autre partie, quitter |
 | F1 | Debug : cônes de vision, états et rayon d'audition |
 
 ![La fenêtre de départ rappelle le contexte, le but et les touches](docs/images/depart.webp)

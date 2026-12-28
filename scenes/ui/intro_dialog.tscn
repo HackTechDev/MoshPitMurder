@@ -96,7 +96,7 @@ offset_top = 190.0
 offset_right = 416.0
 offset_bottom = 271.0
 theme_override_constants/line_spacing = 3
-text = "Se déplacer\nTuer au contact / Étrangler dans le dos\nPorter ou cacher un corps, utiliser un objet\nLancer une canette / Changer de tenue / Faux appel\nHeadbang : se fondre dans le public\nRecommencer / Quitter"
+text = "Se déplacer\nTuer au contact / Étrangler dans le dos\nPorter ou cacher un corps, utiliser un objet\nLancer une canette / Changer de tenue / Faux appel\nHeadbang : se fondre dans le public\nRecommencer / Pause et réglages"
 
 [node name="Options" type="GridContainer" parent="Panel"]
 offset_left = 24.0

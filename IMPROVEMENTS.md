@@ -15,16 +15,6 @@ Rien de ce qui suit n'est développé : c'est une réserve d'idées à trier.
 4. **Score de fin de partie** : peu d'effort, et une raison de recommencer.
 5. **Pogo ou slam** : l'idée la plus propre à ce jeu, une fois les règles solides.
 
-## 7. Sensations et confort
-
-| Idée | Intérêt | Effort |
-|---|---|---|
-| ★ **Impact des meurtres** : arrêt sur image très bref, légère secousse, éclaboussure. | Rend l'action principale plus satisfaisante | S |
-| **Ambiance lumineuse** : projecteurs pendant les morceaux, éclairage terne pendant les silences. | La phase se lit sans regarder la jauge | M |
-| **Réglage du volume** : musique et bruitages, dans la fenêtre ouverte par Échap. | Attendu par tous les joueurs | S |
-| **Manette** : le jeu s'y prête bien. | Confort | S |
-| **Accessibilité** : touches modifiables, secousses désactivables, repères qui ne reposent pas que sur la couleur. | Plus de joueurs à l'aise | M |
-
 ## 8. Équilibrage à vérifier en jouant
 
 Ces points se règlent sans programmer, dans `resources/` ou dans l'inspecteur.

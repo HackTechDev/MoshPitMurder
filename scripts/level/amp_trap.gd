@@ -2,6 +2,8 @@ class_name AmpTrap
 extends Interactable
 ## Ampli mal calé : une poussée, et il s'écrase sur la fosse. Ne sert qu'une fois.
 
+signal fell(point: Vector2)
+
 enum Step { STANDING, SHAKING, FALLEN }
 
 ## Temps entre la poussée et la chute : de quoi s'éloigner.
@@ -39,6 +41,7 @@ func _fall() -> void:
 	_sprite.frame = 1
 	AudioManager.play(&"amp_crash")
 	var impact: Vector2 = global_position + impact_offset
+	fell.emit(impact)
 	for npc: Npc in get_tree().get_nodes_in_group(&"npcs"):
 		if not npc.is_dead() and npc.global_position.distance_to(impact) <= impact_radius:
 			npc.die()

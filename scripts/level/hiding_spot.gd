@@ -29,6 +29,7 @@ var _body_count: int = 0
 @onready var _sprite: Sprite2D = $Sprite
 @onready var _shape: CollisionShape2D = $CollisionShape2D
 @onready var _hint: Sprite2D = $Hint
+@onready var _hint_sheet: Texture2D = _hint.texture
 ## Position de la flèche, au-dessus de la cachette.
 @onready var _arrow_position: Vector2 = _hint.position
 
@@ -90,8 +91,8 @@ func _update_hint() -> void:
 	if not _hint.visible:
 		return
 	if player.find_hiding_spot() == self:
-		_hint.frame = Hint.KEY
+		KeyCaps.show_hint(_hint, _hint_sheet, Hint.KEY, Hint.KEY)
 		_hint.global_position = player.global_position + key_hint_offset
 	else:
-		_hint.frame = Hint.ARROW
+		KeyCaps.show_hint(_hint, _hint_sheet, Hint.ARROW, Hint.KEY)
 		_hint.position = _arrow_position

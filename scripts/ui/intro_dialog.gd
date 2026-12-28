@@ -8,9 +8,12 @@ static var already_shown: bool = false
 var _closing: bool = false
 
 @onready var _start_button: Button = $Panel/Start
+@onready var _keys_label: Label = $Panel/Keys
 
 
 func _ready() -> void:
+	UserSettings.changed.connect(_update_keys)
+	_update_keys()
 	_start_button.pressed.connect(_close)
 	if already_shown:
 		hide()
@@ -44,3 +47,22 @@ func _close() -> void:
 	get_tree().paused = false
 	if GameSession.needs_reload():
 		get_tree().change_scene_to_file(GameSession.get_level_path())
+
+
+## Touches du joueur, nommées selon son clavier.
+func _update_keys() -> void:
+	var key: Callable = UserSettings.get_key_name
+	var moves: String = "%s%s%s%s" % [
+		key.call(&"move_up"), key.call(&"move_left"), key.call(&"move_down"),
+		key.call(&"move_right"),
+	]
+	_keys_label.text = "\n".join([
+		"Flèches ou %s" % moves if moves.length() == 4 else "Flèches",
+		"%s / %s" % [key.call(&"kill"), key.call(&"silent_kill")],
+		key.call(&"carry"),
+		"%s / %s / %s" % [
+			key.call(&"throw"), key.call(&"change_outfit"), key.call(&"false_call")
+		],
+		"%s, à l'arrêt" % key.call(&"headbang"),
+		"%s / Échap" % key.call(&"restart"),
+	])

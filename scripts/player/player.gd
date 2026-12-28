@@ -2,6 +2,9 @@ class_name Player
 extends CharacterBody2D
 ## Le tueur contrôlé par le joueur. L'origine du nœud est placée aux pieds.
 
+## Coup porté à une victime, pour les effets.
+signal struck(point: Vector2)
+
 ## Vitesse de déplacement, en pixels par seconde.
 @export_range(0.0, 400.0, 1.0, "suffix:px/s") var move_speed: float = 90.0
 
@@ -88,6 +91,7 @@ var _shove_time_left: float = 0.0
 @onready var _kill_area: Area2D = $KillArea
 @onready var _sprite: CharacterSprite = $Sprite
 @onready var _key_hint: Sprite2D = $KeyHint
+@onready var _key_hint_sheet: Texture2D = _key_hint.texture
 @onready var _outfit_hint: Sprite2D = $OutfitHint
 @onready var _default_sheet: Texture2D = _sprite.sheet
 
@@ -95,6 +99,8 @@ var _shove_time_left: float = 0.0
 func _ready() -> void:
 	_cans_left = can_count
 	_calls_left = false_call_count
+	UserSettings.changed.connect(_update_hints)
+	_update_hints()
 
 
 func _physics_process(delta: float) -> void:
@@ -265,6 +271,7 @@ func _try_kill() -> void:
 	_cooldown_left = kill_cooldown
 	_murder_time_left = murder_visible_duration
 	victim.die()
+	struck.emit(victim.global_position)
 	AudioManager.play(&"stab")
 	# Pendant un morceau, le cri est couvert par la musique.
 	if not ConcertManager.is_song_playing():
@@ -555,3 +562,9 @@ func _get_decoy_position() -> Vector2:
 		if center.distance_to(global_position) > decoy.distance_to(global_position):
 			decoy = center
 	return decoy
+
+
+## Les touches dessinées suivent les choix du joueur.
+func _update_hints() -> void:
+	KeyCaps.show_hint(_key_hint, _key_hint_sheet, 1, 1)
+	_outfit_hint.texture = KeyCaps.get_texture(&"change_outfit")

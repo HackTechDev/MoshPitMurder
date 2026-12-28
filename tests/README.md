@@ -25,6 +25,7 @@ Le fichier `.gdignore` masque ce dossier dans l'éditeur Godot et l'exclut des e
 | `patrol` | Silhouette, radio, patrouilles, faux témoignage, policier fan |
 | `levels` | Chaque niveau : foule, zones, cachettes et objets accessibles, arrestation |
 | `session` | Choix de la partie, score, défis, records, indices, partie du jour, affiche |
+| `comfort` | Impact, lumières, volumes, touches modifiables, manette |
 | `carry`, `hide` | Porter un corps, headbang, cachettes |
 | `sprites`, `band` | Animations des personnages et du groupe |
 | `bands` | Chansons du dossier `bands/` : lecture, reprise, fichiers refusés |

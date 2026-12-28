@@ -102,6 +102,12 @@ Machine à états, un script par état :
 ### Début de partie
 - Fenêtre avec le contexte, le but et les touches, une seule fois par lancement du jeu
 
+### Sensations et confort
+- `Impact` : arrêt sur image, secousse, éclaboussure ; `Lighting` et `StageLights` : lumière du concert
+- Échap : pause, avec volumes, secousses, décor sombre et choix des touches (autoload `UserSettings`,
+  enregistré dans `user://settings.cfg`) ; les touches dessinées suivent (`KeyCaps`)
+- Manette : boutons définis dans les actions du projet
+
 ### Fin de partie
 - Victoire : 10 cibles éliminées, marquées ou décrites par un indice
 - Défaite : arrestation

@@ -43,6 +43,10 @@ var _siren_time: float = 0.0
 
 
 func _ready() -> void:
+	$Result/Panel/Key.texture = KeyCaps.get_texture(&"restart")
+	UserSettings.changed.connect(func() -> void:
+		$Result/Panel/Key.texture = KeyCaps.get_texture(&"restart")
+	)
 	_poster.saved.connect(func(message: String) -> void: _announcement.text = message)
 
 
@@ -122,8 +126,10 @@ func _update_announcement(playing: bool) -> void:
 ## Ce qu'il reste au joueur, avec la touche correspondante.
 func _update_tools() -> void:
 	var player: Player = get_tree().get_first_node_in_group(&"player")
-	_tools_label.text = "C canettes %d  T tenue %d  V appel %d" % [
-		player.get_cans_left(), int(player.has_spare_outfit()), player.get_calls_left()
+	_tools_label.text = "%s canettes %d  %s tenue %d  %s appel %d" % [
+		UserSettings.get_key_name(&"throw"), player.get_cans_left(),
+		UserSettings.get_key_name(&"change_outfit"), int(player.has_spare_outfit()),
+		UserSettings.get_key_name(&"false_call"), player.get_calls_left(),
 	]
 
 

@@ -97,7 +97,8 @@ def replace(text, pattern, value):
     return result
 
 
-def build(name, level_map, spots, positions, zones, center, root="", nodes="", resources=""):
+def build(name, level_map, spots, positions, zones, center, root="", nodes="", resources="",
+          night=""):
     text = (LEVELS / "level.tscn").read_text()
     # Pas de deuxième scène avec les mêmes identifiants.
     text = re.sub(r" unique_id=\d+", "", text)
@@ -125,6 +126,11 @@ def build(name, level_map, spots, positions, zones, center, root="", nodes="", r
                            % (zone, key), f"{value}.0")
         text = replace(text, r'(\[node name="%s" type="ReferenceRect".*?facing = )Vector2\([^)]*\)'
                        % zone, f"Vector2({fx}, {fy})")
+    text = replace(text, r'(\[node name="StageLights".*?position = )Vector2\([^)]*\)',
+                   f"Vector2({center}, 18)")
+    if night:
+        text = text.replace('script = ExtResource("21_lighting")\n',
+                            f'script = ExtResource("21_lighting")\nbase_color = {night}\n', 1)
     text = text.replace('script = ExtResource("3_level")\n',
                         'script = ExtResource("3_level")\n' + root, 1)
     text = text.replace("\n[sub_resource", resources + "\n[sub_resource", 1)
@@ -160,9 +166,8 @@ def camping():
            "Toilets": (536, 184, 600, 280, 1, 0)}, 144,
           root="vision_factor = 0.75\n",
           resources=scene("tent") + scene("campfire"),
-          nodes='[node name="Night" type="CanvasModulate" parent="."]\n'
-                'color = Color(0.5, 0.52, 0.78, 1)\n\n'
-                '[node name="Campfire" parent="Entities" instance=ExtResource("20_campfire")]\n'
+          night="Color(0.5, 0.52, 0.78, 1)",
+          nodes='[node name="Campfire" parent="Entities" instance=ExtResource("20_campfire")]\n'
                 "position = Vector2(320, 224)\n\n")
 
 

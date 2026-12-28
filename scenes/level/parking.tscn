@@ -24,6 +24,9 @@
 [ext_resource type="PackedScene" path="res://scenes/level/sound_desk.tscn" id="17_desk"]
 [ext_resource type="PackedScene" path="res://scenes/level/amp_trap.tscn" id="18_amp_trap"]
 [ext_resource type="PackedScene" path="res://scenes/police/killer_ghost.tscn" id="19_ghost"]
+[ext_resource type="Script" path="res://scripts/level/lighting.gd" id="21_lighting"]
+[ext_resource type="Script" path="res://scripts/level/stage_lights.gd" id="22_lights"]
+[ext_resource type="Script" path="res://scripts/level/impact.gd" id="23_impact"]
 [ext_resource type="PackedScene" path="res://scenes/level/cable_trap.tscn" id="18_cable_trap"]
 [ext_resource type="PackedScene" path="res://scenes/level/poison_trap.tscn" id="18_poison_trap"]
 [ext_resource type="PackedScene" path="res://scenes/level/mascot_costume.tscn" id="18_mascot_costume"]
@@ -36,6 +39,9 @@ source_geometry_group_name = &"navigation_source"
 parsed_geometry_type = 1
 parsed_collision_mask = 1
 agent_radius = 8.0
+
+[sub_resource type="CanvasItemMaterial" id="Material_light"]
+blend_mode = 1
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_vpf64"]
 
@@ -205,6 +211,23 @@ stats = ExtResource("9_police_stats")
 officer_scene = ExtResource("10_officer")
 entities = NodePath("../Entities")
 exit_point = NodePath("../ExitPoint")
+
+[node name="Lighting" type="CanvasModulate" parent="." node_paths=PackedStringArray("scenery")]
+editor_description = "Teinte du niveau : vive pendant un morceau, terne pendant un silence."
+script = ExtResource("21_lighting")
+scenery = [NodePath("../Ground"), NodePath("../Entities/Obstacles")]
+
+[node name="StageLights" type="Node2D" parent="."]
+editor_description = "Projecteurs. À placer en haut, au milieu de la scène."
+z_index = 7
+material = SubResource("Material_light")
+position = Vector2(320, 18)
+script = ExtResource("22_lights")
+
+[node name="Impact" type="Node2D" parent="."]
+editor_description = "Éclaboussure, secousse et arrêt sur image lors d'un meurtre."
+z_index = 8
+script = ExtResource("23_impact")
 
 [node name="KillerGhost" parent="." node_paths=PackedStringArray("dispatcher") instance=ExtResource("19_ghost")]
 dispatcher = NodePath("../PoliceDispatcher")
