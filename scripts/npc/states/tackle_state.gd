@@ -19,11 +19,12 @@ func exit() -> void:
 
 func physics_update(delta: float) -> void:
 	var player: Player = get_tree().get_first_node_in_group(&"player")
-	if npc.global_position.distance_to(player.global_position) <= npc.stats.tackle_distance:
+	var distance: float = npc.global_position.distance_to(player.global_position)
+	if player.is_recognizable() and distance <= npc.stats.tackle_distance:
 		var dispatcher: PoliceDispatcher = get_tree().get_first_node_in_group(&"police_dispatcher")
 		dispatcher.player_arrested.emit()
 		return
-	if npc.can_see(player.global_position):
+	if player.is_recognizable() and npc.can_see(player.global_position):
 		_lost_time = 0.0
 		npc.threat_position = player.global_position
 	else:

@@ -14,6 +14,7 @@ COLORS = {
     "o": "1a1420", "g": "4f9c86", "G": "3d8270", "d": "2a5c50", "w": "dfe4e0", "v": "b0b8b4",
     "r": "d04838", "l": "58c060", "b": "7a0c1a", "B": "b01c2c", "s": "f0c09c", "k": "24202c",
     "m": "5f7a48", "M": "4c643a", "n": "3a4e2e", "h": "7a9660", "y": "e0b030", "c": "4a4652",
+    "4": "f8a0c8", "5": "c87098", "1": "2c4a5c", "2": "3a6478", "3": "8ac0d0",
     "C": "35323e", "e": "8a8694", "f": "2c2834", "t": "7a3a48", "T": "5c2834", "p": "4a6aa0",
 }
 
@@ -154,6 +155,60 @@ DESK_OFF = [row if y != 3 else row.translate(str.maketrans("lyr", "kkk"))
             for y, row in enumerate(DESK_ON)]
 
 
+AMP = mirror([
+    "oooooooo", "oeeeeeee", "ocCCCCCC", "ocCyCrCC", "oooooooo", "okkkkkkk", "okkCCCCk", "okCkkkkC",
+    "okCkccck", "okCkckkk", "okCkccck", "okCkkkkC", "okkCCCCk", "okkkkkkk", "okkCCCCk", "okCkkkkC",
+    "okCkccck", "okCkccck", "okCkkkkC", "okkCCCCk", "okkkkkkk", "oooooooo",
+])
+AMP_STANDING = ["." * 40 + row for row in AMP]
+# Tombé vers la gauche, éventré.
+AMP_FALLEN = ["." * 56] * 8 + [
+    "....y......r............................................",
+    "..y.oooooooooooooooooooooooooooooo......................",
+    "....okkkCCCCkkkkCCCCkkkooeeccccceo..w...................",
+    ".y..okCCkkkkCCCCkkkkCCkooeCCCyCCeo.w....................",
+    "....okCkkccckCCkccckkCkooeCCCCCCeow.w...................",
+    "..r.okCkccwcckkccwcckCkooeCCCrCCeoo.....................",
+    "....okCkkccckCCkccckkCkooeCCCCCCeo.....y................",
+    "....okCCkkkkCCCCkkkkCCkooeCCCCCCeo......................",
+    "..y.okkkCCCCkkkkCCCCkkkooeccccceeo..r...................",
+    "....oooooooooooooooooooooooooooooo......................",
+    "......y.......r..........y..............................",
+] + ["." * 56] * 3
+FUSE_BOX = [
+    "oooooooooooooo", "oeeeeeeeeeeeeo", "oecccccccccceo", "oeccccyyccccDo".replace("D", "e"),
+    "oecccyyccccceo", "oeccyyyyccccDo".replace("D", "e"), "oeccccyyccccDo".replace("D", "e"),
+    "oecccyyccccceo", "oecccccccccceo", "oeccoooocccceo", "oeccokrocccceo", "oeccoooocccceo",
+    "oeeeeeeeeeeeeo", "oooooooooooooo", ".oo........oo.",
+]
+FUSE_BOX_ON = [row.replace("okro", "olko") for row in FUSE_BOX]
+PINT = ["ooooo..", "owwwoo.", "oyyyo.o", "oyyyo.o", "oyyyoo.", "oyyyo..", "ooooo.."]
+PINT_POISONED = [row.replace("y", "l") for row in PINT]
+COSTUME = mirror([
+    ".oo.....", "owwo....", "owwwo...", ".owwoooo", "..o44444", ".o444444", ".o44ww44", ".o44wo44",
+    "..o4444w", "..o54www", "...ooooo", "..o44444", ".o444444", ".o455444", ".o455www", ".o455www",
+    ".o444444", "..o55555", "...ooooo",
+])
+PUDDLE_W, PUDDLE_H = 48, 20
+
+
+def puddle(phase):
+    """Flaque ovale ; phases 1 et 2 : parcourue d'étincelles."""
+    rows = []
+    for y in range(PUDDLE_H):
+        row = ""
+        for x in range(PUDDLE_W):
+            r = ((x - 23.5) / 24) ** 2 + ((y - 9.5) / 10) ** 2 + 0.12 * ((x * 7 + y * 13) % 5) / 5
+            key = "." if r > 1 else "1" if r > 0.72 else "2"
+            if key == "2" and (x + 2 * y) % 17 == 0:
+                key = "3"
+            if phase and key != "." and (x * 3 + y * (5 if phase == 1 else 11)) % 19 < 2:
+                key = "y" if (x + y) % 2 else "w"
+            row += key
+        rows.append(row)
+    return rows
+
+
 def sheet(frames):
     def rgba(key):
         if key == ".":
@@ -171,7 +226,9 @@ def main():
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else (
         Path(__file__).resolve().parent.parent / "assets" / "props")
     props = {"cabin": CABIN, "dumpster": DUMPSTER, "flight_case": FLIGHT_CASE,
-             "sound_desk": [DESK_ON, DESK_OFF]}
+             "sound_desk": [DESK_ON, DESK_OFF], "amp": [AMP_STANDING, AMP_FALLEN],
+             "fuse_box": [FUSE_BOX, FUSE_BOX_ON], "pint": [PINT, PINT_POISONED],
+             "costume": [COSTUME], "puddle": [puddle(0), puddle(1), puddle(2)]}
     for name, frames in props.items():
         write_png(target / f"{name}.png", sheet(frames))
     print(f"{len(props)} objets dessinés dans {target}")

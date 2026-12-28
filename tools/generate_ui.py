@@ -409,7 +409,7 @@ def main():
         "target_marker": framed(TARGET),
         "icon_skull": framed(ICONS["skull"]), "icon_note": framed(ICONS["note"]),
         "icon_ear": framed(ICONS["ear"]), "icon_siren": strip([siren(0), siren(1)]),
-        "key_r": key_cap("R"), "hide_hint": strip([hint_arrow(), key_cap("E")]), "gauge_frame": gauge_frame(), "gauge_song": gauge_fill("song"),
+        "key_r": key_cap("R"), "key_t": key_cap("T"), "hide_hint": strip([hint_arrow(), key_cap("E")]), "gauge_frame": gauge_frame(), "gauge_song": gauge_fill("song"),
         "gauge_silence": gauge_fill("silence"), "panel": panel(), "tag": tag(),
         "button": button(False), "button_focus": button(True),
     }

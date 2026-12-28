@@ -24,7 +24,10 @@ Tout repose sur l'alternance entre morceaux et silences :
 |---|---|
 | Flèches ou ZQSD | Se déplacer |
 | Espace | Tuer une personne au contact |
-| E | Porter, poser ou cacher un corps |
+| A (maintenue, dans le dos) | Étrangler : silencieux, mais très visible |
+| E | Porter, poser ou cacher un corps ; se servir d'un objet du décor |
+| C | Lancer une canette pour attirer les curieux |
+| T (près d'un corps) | Changer de tenue, une fois par partie |
 | F (maintenue, à l'arrêt) | Headbang : se fondre dans le public |
 | R | Recommencer |
 | Échap | Quitter |

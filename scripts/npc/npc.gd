@@ -499,3 +499,10 @@ func _set_disguised(disguised: bool) -> void:
 		_sprite.play_action(&"sleep", Vector2.LEFT)
 	else:
 		_sprite.play_dead()
+
+
+## Immobilise le PNJ que le joueur étrangle, ou le relâche.
+func set_grabbed(grabbed: bool) -> void:
+	stop()
+	set_physics_process(not grabbed)
+	set_vision_enabled(not grabbed)

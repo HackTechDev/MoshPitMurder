@@ -115,6 +115,10 @@ extends Resource
 ## Durée de poursuite après avoir perdu le tueur de vue.
 @export_range(0.0, 60.0, 0.5, "suffix:s") var tackle_memory: float = 4.0
 
+@export_group("Photo avec la mascotte")
+@export_range(0.0, 60.0, 0.5, "suffix:s") var photo_duration: float = 6.0
+@export_range(1.0, 100.0, 1.0, "suffix:px") var photo_distance: float = 20.0
+
 @export_group("Influenceur")
 ## Durée de l'appel par rapport aux autres : il est déjà en direct.
 @export_range(0.05, 2.0, 0.05) var influencer_call_factor: float = 0.5

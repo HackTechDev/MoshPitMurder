@@ -22,6 +22,25 @@ extends CharacterBody2D
 @export_range(0.0, 400.0, 1.0, "suffix:px/s") var shove_speed: float = 50.0
 @export_range(0.05, 5.0, 0.05, "suffix:s") var shove_interval: float = 0.4
 
+@export_group("Étrangler")
+## Durée d'un meurtre silencieux, pendant laquelle le joueur est très visible.
+@export_range(0.1, 20.0, 0.1, "suffix:s") var strangle_duration: float = 1.6
+## Ouverture de l'angle, dans le dos de la victime.
+@export_range(0.0, 360.0, 1.0, "suffix:°") var back_angle: float = 150.0
+
+@export_group("Canettes")
+@export var can_scene: PackedScene
+@export_range(0, 100) var can_count: int = 5
+@export_range(1.0, 400.0, 1.0, "suffix:px") var throw_distance: float = 90.0
+@export_range(0.0, 60.0, 0.1, "suffix:s") var throw_cooldown: float = 1.5
+## Couches physiques qui arrêtent une canette.
+@export_flags_2d_physics var throw_blocking_mask: int = 1
+
+@export_group("Déguisements")
+@export var outfit_sheet: Texture2D
+@export var mascot_sheet: Texture2D
+@export_range(0.1, 2.0, 0.05) var costume_speed_factor: float = 0.8
+
 @export_group("Porter un corps")
 @export_range(0.0, 400.0, 1.0, "suffix:px/s") var carry_speed: float = 45.0
 @export_range(1.0, 100.0, 1.0, "suffix:px") var pick_up_distance: float = 20.0
@@ -47,6 +66,12 @@ var _carried_body: Npc
 var _cooldown_left: float = 0.0
 var _murder_time_left: float = 0.0
 var _trail: BloodTrail
+var _strangled: Npc
+var _strangle_time_left: float = 0.0
+var _cans_left: int = 0
+var _throw_cooldown_left: float = 0.0
+var _outfit_changed: bool = false
+var _costumed: bool = false
 var _followed: Npc
 var _follow_time: float = 0.0
 var _shove: Vector2 = Vector2.ZERO
@@ -55,12 +80,20 @@ var _shove_time_left: float = 0.0
 @onready var _kill_area: Area2D = $KillArea
 @onready var _sprite: CharacterSprite = $Sprite
 @onready var _key_hint: Sprite2D = $KeyHint
+@onready var _outfit_hint: Sprite2D = $OutfitHint
+@onready var _default_sheet: Texture2D = _sprite.sheet
+
+
+func _ready() -> void:
+	_cans_left = can_count
 
 
 func _physics_process(delta: float) -> void:
 	# get_vector limite la longueur à 1 : les diagonales ne sont pas plus rapides.
 	var direction: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	velocity = direction * (carry_speed if is_carrying() else move_speed)
+	if _strangled != null:
+		direction = Vector2.ZERO
+	velocity = direction * _get_speed()
 	velocity += _get_shove(delta)
 	move_and_slide()
 	if direction != Vector2.ZERO:
@@ -69,16 +102,25 @@ func _physics_process(delta: float) -> void:
 	_update_follow(delta)
 	_cooldown_left = maxf(_cooldown_left - delta, 0.0)
 	_murder_time_left = maxf(_murder_time_left - delta, 0.0)
-	if Input.is_action_just_pressed("carry"):
+	_throw_cooldown_left = maxf(_throw_cooldown_left - delta, 0.0)
+	_update_strangling(delta)
+	if Input.is_action_just_pressed("carry") and _strangled == null:
 		if is_carrying():
 			_release_body()
 		else:
 			_interact()
-	if Input.is_action_just_pressed("kill") and _cooldown_left <= 0.0 and not is_carrying():
+	if Input.is_action_just_pressed("kill") and _cooldown_left <= 0.0 and _has_free_hands():
 		_try_kill()
+	if Input.is_action_just_pressed("silent_kill") and _has_free_hands():
+		_try_strangle()
+	if Input.is_action_just_pressed("throw") and _has_free_hands():
+		_throw_can()
+	if Input.is_action_just_pressed("change_outfit") and can_change_outfit():
+		_change_outfit()
 	if is_carrying():
 		_carried_body.global_position = global_position + carry_offset
 		_bleed()
+	_outfit_hint.visible = can_change_outfit()
 	_key_hint.visible = not is_carrying() and _find_body_in_reach() != null
 
 	# Uniquement à l'arrêt, les mains libres, et pas pendant un meurtre.
@@ -91,12 +133,12 @@ func _physics_process(delta: float) -> void:
 ## Vrai si voir le joueur en ce moment suffit à l'identifier comme le tueur.
 func is_incriminated() -> bool:
 	# Dans la mêlée d'un pogo, un coup de couteau passe inaperçu.
-	return is_carrying() or (_is_murdering() and not is_moshing())
+	return is_carrying() or _strangled != null or (_is_murdering() and not is_moshing())
 
 
 ## Soupçon par seconde que le joueur inspire à ce témoin, sans preuve. Nul s'il headbangue.
 func get_suspicion_rate(witness: Npc) -> float:
-	if _headbanging:
+	if _headbanging or _costumed:
 		return 0.0
 	var body: Npc = _find_body_in_reach()
 	if body != null and not body.is_disguised:
@@ -108,6 +150,8 @@ func get_suspicion_rate(witness: Npc) -> float:
 
 ## Corps qui accuse le joueur : celui qu'il porte, sinon sa dernière victime.
 func get_incriminating_body() -> Npc:
+	if _strangled != null:
+		return null
 	return _carried_body if is_carrying() else _last_victim
 
 
@@ -132,14 +176,45 @@ func find_hiding_spot() -> HidingSpot:
 	return nearest
 
 
-## Console à portée, si le joueur a les mains libres et n'est pas près d'un corps. Sinon null.
-func find_sound_desk() -> SoundDesk:
-	if is_carrying() or _find_body_in_reach() != null:
+## Objet du décor utilisable à portée, si le joueur a les mains libres et n'est pas près d'un
+## corps. Sinon null.
+func find_interactable() -> Interactable:
+	if is_carrying() or _costumed or _strangled != null or _find_body_in_reach() != null:
 		return null
-	for desk: SoundDesk in get_tree().get_nodes_in_group(&"sound_desks"):
-		if desk.can_use(global_position):
-			return desk
+	for interactable: Interactable in get_tree().get_nodes_in_group(&"interactables"):
+		if interactable.can_use(global_position):
+			return interactable
 	return null
+
+
+## Faux si le costume de mascotte cache le joueur, sauf s'il se trahit.
+func is_recognizable() -> bool:
+	return not _costumed or is_incriminated()
+
+
+func is_costumed() -> bool:
+	return _costumed
+
+
+func set_costumed(costumed: bool) -> void:
+	_costumed = costumed
+	_update_sheet()
+
+
+func get_cans_left() -> int:
+	return _cans_left
+
+
+func has_spare_outfit() -> bool:
+	return not _outfit_changed
+
+
+## Vrai si le joueur peut prendre les vêtements du corps à ses pieds, sans être vu de la police.
+func can_change_outfit() -> bool:
+	if _outfit_changed or _costumed or is_carrying() or _find_body_in_reach() == null:
+		return false
+	var dispatcher: PoliceDispatcher = get_tree().get_first_node_in_group(&"police_dispatcher")
+	return not dispatcher.is_player_watched()
 
 
 ## Vrai si le joueur se fond dans le public.
@@ -154,7 +229,7 @@ func _is_murdering() -> bool:
 
 func _get_action() -> StringName:
 	var moving: bool = velocity != Vector2.ZERO
-	if _is_murdering():
+	if _is_murdering() or _strangled != null:
 		return &"kill"
 	if is_carrying():
 		return &"carry_walk" if moving else &"carry"
@@ -210,11 +285,11 @@ func _find_body_in_reach() -> Npc:
 	return body
 
 
-## Touche d'action, les mains libres : soulève un corps, sinon se sert de la console.
+## Touche d'action, les mains libres : soulève un corps, sinon se sert de l'objet à portée.
 func _interact() -> void:
-	var desk: SoundDesk = find_sound_desk()
-	if desk != null:
-		desk.use()
+	var interactable: Interactable = find_interactable()
+	if interactable != null:
+		interactable.use(self)
 	else:
 		_try_pick_up()
 
@@ -352,3 +427,85 @@ func _update_follow(delta: float) -> void:
 		):
 			_followed = npc
 			return
+
+
+func _get_speed() -> float:
+	if is_carrying():
+		return carry_speed
+	return move_speed * (costume_speed_factor if _costumed else 1.0)
+
+
+func _has_free_hands() -> bool:
+	return not is_carrying() and _strangled == null
+
+
+## Meurtre silencieux : dans le dos seulement, et il faut garder la touche appuyée.
+func _try_strangle() -> void:
+	var victim: Npc = _find_nearest_victim()
+	if victim == null or _cooldown_left > 0.0:
+		return
+	var direction: Vector2 = global_position.direction_to(victim.global_position)
+	if absf(victim.facing.angle_to(direction)) > deg_to_rad(back_angle) / 2.0:
+		return
+	_strangled = victim
+	_strangle_time_left = strangle_duration
+	_facing = direction
+	victim.set_grabbed(true)
+	AudioManager.play(&"choke")
+
+
+func _update_strangling(delta: float) -> void:
+	if _strangled == null:
+		return
+	# La victime a pu mourir autrement, dans un piège.
+	if not is_instance_valid(_strangled) or _strangled.is_dead():
+		_strangled = null
+		return
+	if not Input.is_action_pressed("silent_kill"):
+		# Lâchée trop tôt : elle a tout compris.
+		var survivor: Npc = _strangled
+		_strangled = null
+		survivor.set_grabbed(false)
+		survivor.threat_position = global_position
+		survivor.is_following_panic = false
+		survivor.change_state(^"Panic")
+		return
+	_strangle_time_left -= delta
+	if _strangle_time_left <= 0.0:
+		_last_victim = _strangled
+		_strangled = null
+		_cooldown_left = kill_cooldown
+		_last_victim.die()
+
+
+## Lance une canette devant soi : le bruit attire les curieux.
+func _throw_can() -> void:
+	if _cans_left <= 0 or _throw_cooldown_left > 0.0:
+		return
+	_cans_left -= 1
+	_throw_cooldown_left = throw_cooldown
+	var target: Vector2 = global_position + _facing * throw_distance
+	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(
+		PhysicsRayQueryParameters2D.create(global_position, target, throw_blocking_mask)
+	)
+	target = hit.get("position", target)
+	var can: ThrownCan = can_scene.instantiate()
+	can.position = position
+	get_parent().add_child(can)
+	can.throw_to(target)
+
+
+## Prend le t-shirt de la victime : la police cherche quelqu'un d'autre. Une fois par partie.
+func _change_outfit() -> void:
+	_outfit_changed = true
+	_update_sheet()
+	AudioManager.play(&"pick_up")
+	var dispatcher: PoliceDispatcher = get_tree().get_first_node_in_group(&"police_dispatcher")
+	dispatcher.forget_killer()
+
+
+func _update_sheet() -> void:
+	if _costumed:
+		_sprite.sheet = mascot_sheet
+	else:
+		_sprite.sheet = outfit_sheet if _outfit_changed else _default_sheet

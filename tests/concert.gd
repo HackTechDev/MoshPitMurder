@@ -19,12 +19,12 @@ func _initialize() -> void:
 	cm._time_left=0.0; await wait(2); cm._solo_planned=true; cm._time_left=S.silence_duration*(1.0-S.solo_start)-1.0; await wait(3); ok("solo : bruit couvert", cm.is_solo() and cm.get_hearing_radius()==0.0)
 	cm._time_left=1.0; await wait(3); ok("solo fini", not cm.is_solo() and cm.get_hearing_radius()==S.silence_hearing_radius)
 	# console : coupe, réparation, relance
-	await fresh(); var desk = ents.get_node("SoundDesk"); p.position=desk.position+Vector2(0,6); var t := mk(desk.position+Vector2(60,30),Vector2.DOWN); await wait(3); ok("console à portée", p.find_sound_desk()==desk)
-	Input.action_press("carry"); await wait(2); Input.action_release("carry"); ok("musique coupée, technicien appelé", not cm.is_song_playing() and st(t)=="Repair", st(t)); ok("pas deux fois de suite", p.find_sound_desk()==null)
+	await fresh(); var desk = ents.get_node("SoundDesk"); p.position=desk.position+Vector2(0,6); var t := mk(desk.position+Vector2(60,30),Vector2.DOWN); await wait(3); ok("console à portée", p.find_interactable()==desk)
+	Input.action_press("carry"); await wait(2); Input.action_release("carry"); ok("musique coupée, technicien appelé", not cm.is_song_playing() and st(t)=="Repair", st(t)); ok("pas deux fois de suite", p.find_interactable()==null)
 	cm._time_left=1e9; var k := 0
 	while not cm.is_song_playing() and k<900: await wait(1); k+=1
 	ok("réparée, la musique reprend", cm.is_song_playing(), k/60.0)
-	cm._end_song(); cm._time_left=1e9; desk._cooldown_left=0.0; await wait(2); Input.action_press("carry"); await wait(2); Input.action_release("carry"); ok("relance pendant un silence", cm.is_song_playing(), [p.position, desk._cooldown_left, p.find_sound_desk(), cm._song_number, p._find_body_in_reach()])
+	cm._end_song(); cm._time_left=1e9; desk._cooldown_left=0.0; await wait(2); Input.action_press("carry"); await wait(2); Input.action_release("carry"); ok("relance pendant un silence", cm.is_song_playing(), [p.position, desk._cooldown_left, p.find_interactable(), cm._song_number, p._find_body_in_reach()])
 	# dernier morceau, rappel, puis départ
 	get_tree().reload_current_scene(); await load_level(); var l = current_scene
 	cm._song_number=S.song_count; cm._end_song(); await wait(2); ok("dernier silence", cm.is_last_silence()); ok("trop de cibles : pas de rappel", not l.can_ask_encore())

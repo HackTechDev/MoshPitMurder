@@ -84,6 +84,18 @@ func remove_body(body: Npc) -> void:
 	body.queue_free()
 
 
+## Le joueur a changé d'apparence : sa description ne vaut plus rien.
+func forget_killer() -> void:
+	_pending_chasers.clear()
+	for officer: Officer in _get_officers():
+		officer.give_up()
+
+
+## Vrai si un poursuivant voit le joueur en ce moment.
+func is_player_watched() -> bool:
+	return _get_officers().any(func(officer: Officer) -> bool: return officer.is_watching_player())
+
+
 func count_chasers() -> int:
 	return _get_officers().filter(
 		func(officer: Officer) -> bool: return officer.mode == Officer.Mode.CHASE

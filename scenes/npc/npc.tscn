@@ -23,6 +23,7 @@
 [ext_resource type="Script" path="res://scripts/npc/states/follow_trail_state.gd" id="15_trail"]
 [ext_resource type="Script" path="res://scripts/npc/states/use_toilet_state.gd" id="16_toilet"]
 [ext_resource type="Script" path="res://scripts/npc/states/tackle_state.gd" id="17_tackle"]
+[ext_resource type="Script" path="res://scripts/npc/states/photo_state.gd" id="18_photo"]
 
 [sub_resource type="RectangleShape2D" id="Shape_feet"]
 size = Vector2(12, 6)
@@ -138,3 +139,6 @@ follows_concert = false
 [node name="Tackle" type="Node" parent="StateMachine"]
 script = ExtResource("17_tackle")
 status_icon = 0
+
+[node name="Photo" type="Node" parent="StateMachine"]
+script = ExtResource("18_photo")

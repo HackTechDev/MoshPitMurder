@@ -21,6 +21,9 @@ func _ready() -> void:
 	_npc_spawner.crowd_spawned.connect(_on_crowd_spawned)
 	_police_dispatcher.player_arrested.connect(_end_game.bind(false))
 	_hud.restart_requested.connect(_restart)
+	for trap: Node in get_tree().get_nodes_in_group(&"interactables"):
+		if trap is CableTrap:
+			trap.player_electrocuted.connect(_end_game.bind(false, "Électrocuté !"))
 	_hud.show_targets(_targets_killed, target_count)
 	# Calcul au chargement : la navigation suit toujours les tuiles posées dans l'éditeur.
 	_navigation_region.bake_navigation_polygon(false)

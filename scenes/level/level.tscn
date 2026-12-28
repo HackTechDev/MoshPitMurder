@@ -22,6 +22,10 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/quit_dialog.tscn" id="15_quit"]
 [ext_resource type="PackedScene" path="res://scenes/ui/intro_dialog.tscn" id="16_intro"]
 [ext_resource type="PackedScene" path="res://scenes/level/sound_desk.tscn" id="17_desk"]
+[ext_resource type="PackedScene" path="res://scenes/level/amp_trap.tscn" id="18_amp_trap"]
+[ext_resource type="PackedScene" path="res://scenes/level/cable_trap.tscn" id="18_cable_trap"]
+[ext_resource type="PackedScene" path="res://scenes/level/poison_trap.tscn" id="18_poison_trap"]
+[ext_resource type="PackedScene" path="res://scenes/level/mascot_costume.tscn" id="18_mascot_costume"]
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_level"]
 outlines = Array[PackedVector2Array]([PackedVector2Array(0, 0, 640, 0, 640, 360, 0, 360)])
@@ -111,6 +115,18 @@ position = Vector2(160, 32)
 
 [node name="SoundDesk" parent="Entities" instance=ExtResource("17_desk")]
 position = Vector2(232, 230)
+
+[node name="AmpTrap" parent="Entities" instance=ExtResource("18_amp_trap")]
+position = Vector2(490, 100)
+
+[node name="CableTrap" parent="Entities" instance=ExtResource("18_cable_trap")]
+position = Vector2(502, 232)
+
+[node name="PoisonTrap" parent="Entities" instance=ExtResource("18_poison_trap")]
+position = Vector2(58, 184)
+
+[node name="MascotCostume" parent="Entities" instance=ExtResource("18_mascot_costume")]
+position = Vector2(88, 24)
 
 [node name="Player" type="CharacterBody2D" parent="Entities" unique_id=922398649 instance=ExtResource("2_qkmgm")]
 position = Vector2(320, 264)

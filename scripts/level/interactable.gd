@@ -1,0 +1,41 @@
+class_name Interactable
+extends StaticBody2D
+## Objet du décor dont le joueur se sert avec la touche d'action, les mains libres.
+## L'origine est au milieu du bord avant.
+
+enum Hint { ARROW, KEY }
+
+@export_range(1.0, 100.0, 1.0, "suffix:px") var use_distance: float = 12.0
+## Position de la touche par rapport aux pieds du joueur.
+@export var key_hint_offset: Vector2 = Vector2(0.0, -30.0)
+
+@onready var _sprite: Sprite2D = $Sprite
+@onready var _shape: CollisionShape2D = $CollisionShape2D
+@onready var _hint: Sprite2D = $Hint
+
+
+func _process(_delta: float) -> void:
+	var player: Player = get_tree().get_first_node_in_group(&"player")
+	_hint.visible = player.find_interactable() == self
+	if _hint.visible:
+		_hint.frame = Hint.KEY
+		_hint.global_position = player.global_position + key_hint_offset
+
+
+## Vrai si l'objet peut servir en ce moment. À compléter dans les classes filles.
+func is_ready() -> bool:
+	return true
+
+
+## Se sert de l'objet. À compléter dans les classes filles.
+func use(_player: Player) -> void:
+	pass
+
+
+func get_distance_to(point: Vector2) -> float:
+	var rect: Rect2 = _shape.global_transform * _shape.shape.get_rect()
+	return point.distance_to(point.clamp(rect.position, rect.end))
+
+
+func can_use(point: Vector2) -> bool:
+	return is_ready() and get_distance_to(point) <= use_distance

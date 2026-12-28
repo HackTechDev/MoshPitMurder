@@ -45,6 +45,11 @@ Aucun recoin de 16 px ou moins où le joueur peut entrer : la police ne peut pas
 ### Joueur (`CharacterBody2D`)
 - Déplacement 8 directions
 - Tuer : au contact, avec un délai de récupération
+- Étrangler (A) : dans le dos, touche maintenue ; inaudible, mais très visible pendant l'acte
+- Objets du décor (`Interactable`, touche E) : console, ampli qui tombe, flaque électrifiée, pinte
+  empoisonnée, costume de mascotte (méconnaissable, mais on lui demande des photos : `PHOTO`)
+- Canettes (C) : le bruit attire les curieux ; nombre limité
+- Changer de tenue (T) : près d'un corps, une fois par partie, la police perd la trace
 - Porter / poser un corps : vitesse réduite, très suspect si vu
 - Headbang : paraît innocent, à l'arrêt uniquement
 - Cacher un corps dans une cachette (cabine, benne, caisse) : il peut y être découvert

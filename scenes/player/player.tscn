@@ -5,6 +5,10 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/player.png" id="31_sheet"]
 [ext_resource type="Texture2D" path="res://assets/ui/hide_hint.png" id="32_hint"]
 [ext_resource type="PackedScene" path="res://scenes/level/blood_drop.tscn" id="33_drop"]
+[ext_resource type="PackedScene" path="res://scenes/player/thrown_can.tscn" id="34_can"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_outfit.png" id="35_outfit"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_mascot.png" id="36_mascot"]
+[ext_resource type="Texture2D" path="res://assets/ui/key_t.png" id="37_key_t"]
 
 [sub_resource type="RectangleShape2D" id="Shape_feet"]
 size = Vector2(12, 6)
@@ -17,6 +21,9 @@ collision_layer = 2
 motion_mode = 1
 script = ExtResource("1_player")
 blood_drop_scene = ExtResource("33_drop")
+can_scene = ExtResource("34_can")
+outfit_sheet = ExtResource("35_outfit")
+mascot_sheet = ExtResource("36_mascot")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 centered = false
@@ -33,6 +40,14 @@ centered = false
 offset = Vector2(-7, -16)
 hframes = 2
 frame = 1
+
+[node name="OutfitHint" type="Sprite2D" parent="."]
+visible = false
+z_index = 11
+position = Vector2(17, -30)
+texture = ExtResource("37_key_t")
+centered = false
+offset = Vector2(-7, -16)
 
 [node name="FeetCollision" type="CollisionShape2D" parent="."]
 position = Vector2(0, -3)

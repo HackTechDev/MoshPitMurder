@@ -140,7 +140,7 @@ func _start_chase() -> void:
 func _chase(delta: float) -> void:
 	var player: Player = get_tree().get_first_node_in_group(&"player")
 	var distance: float = global_position.distance_to(player.global_position)
-	if distance <= stats.arrest_distance:
+	if distance <= stats.arrest_distance and player.is_recognizable():
 		player_reached.emit()
 		return
 	if _can_spot(player, distance):
@@ -162,10 +162,26 @@ func _chase(delta: float) -> void:
 
 ## Vrai si le joueur est dans le champ de vision, ou tout près sans mur entre les deux.
 func _can_spot(player: Player, distance: float) -> bool:
+	if not player.is_recognizable():
+		return false
 	var angle: float = 360.0 if distance <= stats.recognition_distance else stats.vision_angle
 	return VisionUtils.can_see(
 		self, facing, player.global_position, stats.vision_distance, angle, blocking_mask
 	)
+
+
+## Vrai si ce policier est en poursuite et voit le joueur en ce moment.
+func is_watching_player() -> bool:
+	var player: Player = get_tree().get_first_node_in_group(&"player")
+	var distance: float = global_position.distance_to(player.global_position)
+	return mode == Mode.CHASE and _can_spot(player, distance)
+
+
+## Abandonne la poursuite.
+func give_up() -> void:
+	if mode == Mode.CHASE:
+		_searching = false
+		mode = Mode.COLLECT
 
 
 func _start_search() -> void:
@@ -178,8 +194,7 @@ func _search(delta: float) -> void:
 	_search_time_left -= delta
 	if _search_time_left <= 0.0:
 		# Trace perdue : il s'occupe des corps signalés, ou repart.
-		_searching = false
-		mode = Mode.COLLECT
+		give_up()
 	elif _is_at(_search_position) or not _walk_towards(_search_position, stats.walk_speed):
 		_pick_search_position()
 

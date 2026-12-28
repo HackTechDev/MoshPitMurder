@@ -497,6 +497,47 @@ HEADS = {
             "....OOOO....",
         ],
     },
+    "mascot": {
+        "down": [
+            "WO........OW",
+            "WWO......OWW",
+            "OWWOOOOOOWWO",
+            ".OSSSSSSSSO.",
+            ".OSSSSSSSSO.",
+            ".OSWWSSWWSO.",
+            ".OSWKSSKWSO.",
+            ".OSSSWWSSSO.",
+            "..OSWKKWSO..",
+            "..OsWWWWsO..",
+            "...OOOOOO...",
+        ],
+        "up": [
+            "WO........OW",
+            "WWO......OWW",
+            "OWWOOOOOOWWO",
+            ".OSSSSSSSSO.",
+            ".OSSSSSSSSO.",
+            ".OSSSSSSSSO.",
+            ".OSSSssSSSO.",
+            ".OSSSssSSSO.",
+            "..OSSSSSSO..",
+            "..OssssssO..",
+            "...OOOOOO...",
+        ],
+        "side": [
+            ".OWO........",
+            ".OWWO.......",
+            "..OWWOOOO...",
+            ".OSSWWSSSO..",
+            ".OSSSSSSSO..",
+            ".OSSSSWWSO..",
+            ".OSSSSWKSOO.",
+            ".OSSSSSSWWWO",
+            ".OsSSSSSWWKO",
+            "..OsssssWWO.",
+            "...OOOOOOO..",
+        ],
+    },
     "officer": {
         "down": [
             "..OOOOOOOO..",
@@ -558,6 +599,10 @@ LOOKS = {
     "player": look("killer", "f0e8e0", "2e2a3a", "c81e32", "34303e", hat="f0c040",
                    logo=[(7, 11, "K"), (8, 11, "K"), (7, 12, "K"), (8, 12, "K"), (7, 13, "K"),
                          (8, 13, "K"), (7, 14, "K"), (8, 14, "K"), (7, 15, "K"), (8, 15, "K")]),
+    "player_outfit": look("cap", "f0e8e0", "2e2a3a", "4a8a5a", "5a4a3a", hat="4a6ad0",
+                          logo=[(6, 13, "L"), (7, 13, "L"), (8, 13, "L"), (9, 13, "L")]),
+    "player_mascot": look("mascot", "f8a0c8", "e868a8", "f8c0dc", "e868a8",
+                          logo=[(7, 13, "W"), (8, 13, "W"), (7, 14, "W"), (8, 14, "W")]),
     "officer": look("officer", "e8b08c", "5a3a28", "2850d8", "1e2c68", hat="1e2c68",
                     logo=[(9, 13, "G"), (9, 14, "G"), (7, 12, "K"), (8, 12, "K"), (7, 13, "K"),
                           (5, 17, "K"), (6, 17, "K"), (7, 17, "G"), (8, 17, "G"), (9, 17, "K"),
@@ -821,7 +866,7 @@ def build_band_sheet(name, person):
 
 
 def used_poses(name):
-    if name == "player":
+    if name.startswith("player"):
         return {"idle", "step_a", "step_b", "bang", "kill_a", "kill_b", "carry", "carry_a",
                 "carry_b"}
     if name == "officer":
@@ -888,6 +933,13 @@ def build_blood_drop():
     return [[colors[k] for k in row] for row in rows]
 
 
+def build_can():
+    rows = [".OOO.", "OrWrO", "OrrrO", ".OOO."]
+    colors = {".": (0, 0, 0, 0), "O": (26, 20, 32, 255), "r": (208, 72, 56, 255),
+              "W": (244, 240, 230, 255)}
+    return [[colors[k] for k in row] for row in rows]
+
+
 def main():
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else (
         Path(__file__).resolve().parent.parent / "assets" / "sprites")
@@ -896,6 +948,7 @@ def main():
     for name, person in BAND.items():
         write_png(target / f"{name}.png", build_band_sheet(name, person))
     write_png(target / "blood.png", build_blood())
+    write_png(target / "can.png", build_can())
     write_png(target / "blood_drop.png", build_blood_drop())
     print(f"{len(LOOKS) + len(BAND)} personnages dessinés dans {target}")
 

@@ -15,16 +15,6 @@ Rien de ce qui suit n'est développé : c'est une réserve d'idées à trier.
 4. **Score de fin de partie** : peu d'effort, et une raison de recommencer.
 5. **Pogo ou slam** : l'idée la plus propre à ce jeu, une fois les règles solides.
 
-## 4. Plus de façons de tuer, et de s'en sortir
-
-| Idée | Intérêt | Effort |
-|---|---|---|
-| ★ **Pièges du décor (HP)** : ampli qui s'effondre, pinte empoisonnée, câble électrique dans une flaque. | Meurtres à distance, sans témoin direct | L |
-| **Changer de tenue** : prendre le t-shirt d'une victime fait perdre sa trace à la police. Une fois par partie. | Une seconde chance après une erreur | M |
-| **Diversion** : jeter une canette pour attirer un PNJ, avec le comportement d'enquête existant. | Outil simple pour isoler une cible | S |
-| **Meurtre silencieux** : dans le dos, plus lent, inaudible même pendant un silence. | Récompense la patience | M |
-| **Costume de mascotte** : se cacher dedans rend méconnaissable, mais tout le monde veut une photo. | Un déguisement avec un vrai défaut | M |
-
 ## 5. Une police plus intéressante
 
 Les policiers ne savent plus que ce qu'ils voient et ce qu'on leur dit : on peut maintenant jouer avec.

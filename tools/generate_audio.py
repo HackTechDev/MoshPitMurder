@@ -326,7 +326,35 @@ def desk():
     return normalize(click) + 0.4 * hum
 
 
+def amp_crash():
+    t = seconds(1.2)
+    debris = shape(np.random.default_rng(61).normal(0, 1, len(t)), band(400, 6000)) * np.exp(-t * 5)
+    return place(1.8, (thud(45, 62), 0, 1.0), (normalize(debris), 0.02, 0.7),
+                 (normalize(ringing_chord(-5, 1.5, 63)), 0.05, 0.6), (crash(), 0.05, 0.4))
+
+
+def zap():
+    t = seconds(0.6)
+    buzz = np.sign(np.sin(2 * np.pi * 100 * t)) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 27 * t)))
+    noise = shape(np.random.default_rng(64).normal(0, 1, len(t)), band(2000, 9000))
+    return fade(shape(buzz, band(300, 5000)) + 0.6 * normalize(noise) * np.abs(buzz), 0.002, 0.1)
+
+
+def can():
+    t = seconds(0.25)
+    ring = sum(g * np.sin(2 * np.pi * f * t) for f, g in ((2100, 1), (3370, 0.7), (5120, 0.4)))
+    clink = ring * np.exp(-t * 26)
+    return place(0.7, (clink, 0, 0.9), (clink, 0.17, 0.5), (clink, 0.29, 0.3), (clink, 0.37, 0.15))
+
+
+def choke():
+    t = seconds(1.2)
+    freqs = 150 - 50 * t / 1.2 + 12 * np.sin(2 * np.pi * 14 * t)
+    return fade(voice(freqs, EH, 0.3, 65, 0.6), 0.05, 0.3) * (0.6 + 0.4 * np.sin(2 * np.pi * 7 * t))
+
+
 EFFECTS = {
+    "amp_crash": (amp_crash, 0.9), "zap": (zap, 0.55), "can": (can, 0.6), "choke": (choke, 0.4),
     "drum_solo": (drum_solo, 0.8), "desk": (desk, 0.6),
     "crowd_loop": (crowd_loop, 0.6), "cheer": (cheer, 0.7), "song_end": (song_end, 0.9),
     "stab": (stab, 0.8), "death": (death, 0.7), "huh": (huh, 0.45), "snore": (snore, 0.3),
