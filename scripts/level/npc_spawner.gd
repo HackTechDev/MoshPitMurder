@@ -16,8 +16,13 @@ func _ready() -> void:
 	var map: RID = exit_point.get_world_2d().navigation_map
 	# Au moins une frame d'attente : après une relance, le serveur connaît encore l'ancien niveau.
 	await get_tree().physics_frame
+	# Niveau déjà relancé : il n'est plus dans l'arbre, il n'y a plus rien à peupler.
+	if not is_inside_tree():
+		return
 	while not _is_navigation_ready(map):
 		await get_tree().physics_frame
+		if not is_inside_tree():
+			return
 	var npcs: Array[Npc] = []
 	for i: int in npc_count:
 		var npc: Npc = npc_scene.instantiate()

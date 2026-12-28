@@ -37,6 +37,8 @@ func _initialize() -> void:
 	var old := current_scene
 	await key(KEY_R); await wait(20)
 	ok("relance avec R", is_instance_valid(current_scene) and not get_tree().paused and not is_instance_valid(old) and get_tree().get_nodes_in_group("npcs").size()==30, get_tree().get_nodes_in_group("npcs").size())
+	for i in 6: get_tree().reload_current_scene(); await wait(i%3+1)
+	await wait(20); ok("relances très rapides", get_tree().get_nodes_in_group("npcs").size()==30)
 	# appel annulé
 	await load_level(); await fresh(); d=current_scene.get_node("PoliceDispatcher")
 	p.position=o; mk(o+Vector2(8,0),Vector2.DOWN); w=mk(o+Vector2(60,0),Vector2.LEFT)
