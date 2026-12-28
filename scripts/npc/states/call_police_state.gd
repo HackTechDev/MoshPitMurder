@@ -39,5 +39,7 @@ func _report() -> void:
 	if npc.killer_identified:
 		npc.killer_identified = false
 		dispatcher.report_killer(npc.threat_position)
-	elif is_instance_valid(npc.inspected_body):
-		dispatcher.report_body(npc.inspected_body, npc.investigate_position)
+	else:
+		# Le corps a pu être caché pendant l'appel : le témoin l'a vu, la police viendra.
+		var body: Npc = npc.inspected_body if is_instance_valid(npc.inspected_body) else null
+		dispatcher.report_body(body, npc.investigate_position)

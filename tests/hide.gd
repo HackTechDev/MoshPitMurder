@@ -43,8 +43,9 @@ func _initialize() -> void:
 	# corps signalé puis caché : la police ne trouve rien
 	await fresh(); d=current_scene.get_node("PoliceDispatcher"); hs=ents.get_node("HidingSpots"); c=hs.get_node("FlightCase"); p.position=c.global_position+Vector2(0,8)
 	ok("vidée à la relance", c._body_count==0)
-	v = await body_at(p.position); d.report_body(v,v.position); await tap("carry"); await tap("carry"); await wait(2); ok("retiré du signalement", d.get_next_report()==null)
-	await wait(640); ok("police repart bredouille", officers().is_empty() and not get_tree().paused, officers().size())
+	v = await body_at(p.position); d.report_body(v,v.position); await tap("carry"); await tap("carry"); await wait(2); ok("le signalement reste", d.get_next_report()!=null and not d.get_next_report().has_body())
+	await wait(640); ok("la police vient quand même", officers().size()==1)
+	await wait(1100); ok("police repart bredouille", d.get_next_report()==null and officers().is_empty() and not get_tree().paused, officers().size())
 	# corps caché pendant l'enquête et pendant l'appel d'un témoin
 	v = await body_at(p.position); w=mk(p.position+Vector2(0,60),Vector2.UP); await wait(20); var s1 := st(w); w.set_vision_enabled(false)
 	await tap("carry"); await tap("carry"); await wait(400); ok("enquête sans suite", s1=="Investigate" and calm(w) and d.get_next_arrival()<0, st(w)); w.free()

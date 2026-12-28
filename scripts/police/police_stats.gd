@@ -20,6 +20,9 @@ extends Resource
 ## Ouverture totale du cône de vision.
 @export_range(0.0, 360.0, 1.0, "suffix:°") var vision_angle: float = 120.0
 
+## Temps entre deux recherches de corps du regard.
+@export_range(0.05, 2.0, 0.05, "suffix:s") var vision_interval: float = 0.2
+
 @export_group("Audition")
 ## Temps avant de se retourner vers un bruit. Doit dépasser la durée visible d'un meurtre,
 ## sinon entendre un meurtre suffirait à identifier le tueur.

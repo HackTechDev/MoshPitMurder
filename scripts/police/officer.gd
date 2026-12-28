@@ -34,6 +34,7 @@ var _searching: bool = false
 var _search_position: Vector2
 var _search_time_left: float = 0.0
 var _stuck_time: float = 0.0
+var _time_to_next_look: float = 0.0
 var _last_progress_position: Vector2
 
 @onready var _agent: NavigationAgent2D = $NavigationAgent2D
@@ -52,6 +53,8 @@ func _physics_process(delta: float) -> void:
 	if mode != Mode.CHASE and _sees_killer():
 		last_seen_position = get_tree().get_first_node_in_group(&"player").global_position
 		_start_chase()
+	if mode != Mode.CHASE:
+		_look_for_bodies(delta)
 	match mode:
 		Mode.CHASE:
 			_chase(delta)
@@ -101,6 +104,26 @@ func _sees_killer() -> bool:
 		stats.vision_angle,
 		blocking_mask
 	)
+
+
+## Ajoute à la liste de ramassage les corps au sol que personne n'a encore signalés.
+func _look_for_bodies(delta: float) -> void:
+	_time_to_next_look -= delta
+	if _time_to_next_look > 0.0:
+		return
+	_time_to_next_look = stats.vision_interval
+	for body: Npc in get_tree().get_nodes_in_group(&"bodies"):
+		if body.is_carried or dispatcher.is_reported(body):
+			continue
+		if VisionUtils.can_see(
+			self,
+			facing,
+			body.global_position,
+			stats.vision_distance,
+			stats.vision_angle,
+			blocking_mask
+		):
+			dispatcher.report_body(body, body.global_position)
 
 
 func _start_chase() -> void:
@@ -175,6 +198,9 @@ func _collect(delta: float) -> void:
 		if not _walk_towards(report.position, stats.walk_speed):
 			dispatcher.drop_report(report)
 		return
+	if not report.has_body():
+		_look_around(delta, report)
+		return
 	var body: Npc = report.body
 	if global_position.distance_to(body.global_position) <= stats.collect_distance:
 		if body.is_carried:
@@ -195,6 +221,12 @@ func _collect(delta: float) -> void:
 		# Le corps a été déplacé, mais il est encore tout près.
 		report.position = body.global_position
 		return
+	_look_around(delta, report)
+
+
+## Le corps n'est plus là : il observe un moment, puis abandonne.
+func _look_around(delta: float, report: PoliceDispatcher.BodyReport) -> void:
+	_collect_time = 0.0
 	_look_time_left -= delta
 	if _look_time_left <= 0.0:
 		dispatcher.drop_report(report)

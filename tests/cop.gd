@@ -22,8 +22,8 @@ func _initialize() -> void:
 	while not get_tree().paused and t<300: await physics_frame; t+=1
 	ok("arrestation", get_tree().paused, t/60.0)
 	# en repartant, et en portant un corps
-	await fresh(); p.position=o; mk(o+Vector2(-8,0),Vector2.LEFT); await wait(3); await press(); await wait(40)
-	k=cop(o+Vector2(0,-60),Vector2.DOWN,2); await wait(10); ok("corps au sol : il repart", k.mode==2)
+	await fresh(); d=current_scene.get_node("PoliceDispatcher"); p.position=o; mk(o+Vector2(-8,0),Vector2.LEFT); await wait(3); await press(); await wait(40)
+	k=cop(o+Vector2(0,-60),Vector2.DOWN,2); await wait(10); ok("corps au sol non signalé : il va le ramasser", k.mode==1 and d.get_next_report()!=null)
 	Input.action_press("carry"); await wait(4); Input.action_release("carry"); ok("voit le corps porté -> poursuite", p.is_carrying() and k.mode==0)
 	current_scene.get_node("DebugOverlay").show(); k.mode=2; k.set_physics_process(false); await wait(5)
 	if DisplayServer.get_name()!="headless":

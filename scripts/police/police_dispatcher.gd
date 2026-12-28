@@ -5,10 +5,14 @@ extends Node
 signal player_arrested
 
 
-## Corps signalé, et endroit où il a été vu. Il a pu être déplacé depuis.
+## Corps signalé, et endroit où il a été vu. Il a pu être déplacé ou caché depuis.
 class BodyReport:
 	var body: Npc
 	var position: Vector2
+
+	## Faux si le corps a disparu : caché, ou déjà ramassé.
+	func has_body() -> bool:
+		return is_instance_valid(body) and not body.is_queued_for_deletion()
 
 
 @export var stats: PoliceStats
@@ -47,8 +51,9 @@ func report_killer(seen_at: Vector2) -> void:
 
 
 ## Quelqu'un a trouvé un corps à « seen_at », sans savoir qui est le tueur.
+## « body » est null si le corps a disparu avant la fin de l'appel.
 func report_body(body: Npc, seen_at: Vector2) -> void:
-	var report: BodyReport = _find_report(body)
+	var report: BodyReport = _find_report(body) if body != null else _find_report_near(seen_at)
 	if report == null:
 		report = BodyReport.new()
 		report.body = body
@@ -68,6 +73,10 @@ func get_next_report() -> BodyReport:
 ## Abandonne un signalement : le corps est introuvable ou hors d'atteinte.
 func drop_report(report: BodyReport) -> void:
 	_reports.erase(report)
+
+
+func is_reported(body: Npc) -> bool:
+	return _find_report(body) != null
 
 
 func remove_body(body: Npc) -> void:
@@ -96,6 +105,13 @@ func is_killer_identified() -> bool:
 func _find_report(body: Npc) -> BodyReport:
 	for report: BodyReport in _reports:
 		if report.body == body:
+			return report
+	return null
+
+
+func _find_report_near(point: Vector2) -> BodyReport:
+	for report: BodyReport in _reports:
+		if report.position.distance_to(point) <= stats.body_search_radius:
 			return report
 	return null
 

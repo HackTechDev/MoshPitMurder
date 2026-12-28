@@ -41,8 +41,6 @@ C'est ce qui distingue le jeu : les idées de cette partie devraient passer avan
 | **Faire passer un corps pour un ivrogne** : l'asseoir au bar trompe les PNJ de loin, pas de près. | Très dans le ton, et une solution sans cachette | M |
 | **Aide au portage** : afficher la touche E près d'un corps à soulever, comme pour les cachettes. | L'action se découvre sans explication | S |
 | ★ **Slam** : pendant un morceau, jeter un corps dans la fosse ; la foule le porte à bout de bras et le dépose plus loin. | Absurde, très visuel, et le corps finit où l'on ne veut pas | L |
-| **Signalement maintenu** : aujourd'hui, cacher un corps annule aussitôt son signalement, comme si la police le savait. Elle devrait venir et chercher. | Même règle que pour un corps déplacé | S |
-| **Corps vus par la police** : un policier de passage ignore un corps que personne n'a signalé. Il devrait le ramasser. | Corrige un comportement étrange | S |
 
 ## 3. Donner de la vie à la foule
 

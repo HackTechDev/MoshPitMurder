@@ -34,6 +34,10 @@ func _initialize() -> void:
 	ok("abandonne après 10 s", absf(t-600)<5 and not d.is_killer_identified(), t/60.0); t=0
 	while is_instance_valid(v) and t<1500: await physics_frame; t+=1
 	ok("ramasse ensuite le corps signalé", not is_instance_valid(v), t/60.0)
+	# corps caché pendant l'appel : le signalement est fait quand même
+	await fresh(); d=current_scene.get_node("PoliceDispatcher"); p.position=far
+	v=mk(o,Vector2.DOWN); await wait(2); v.die(); var w := mk(o+Vector2(20,0),Vector2.RIGHT); w.inspected_body=v; w.investigate_position=v.position; w.change_state(^"CallPolice"); v.free(); await wait(250)
+	ok("corps caché pendant l'appel : signalé", d.get_next_arrival()>0 and not d.get_next_report().has_body()); w.free()
 	# derrière un mur, puis de nouveau en vue
 	await fresh(); p.position=Vector2(560,150); k=cop(Vector2(480,150),Vector2.RIGHT,0); k.set_physics_process(false)
 	ok("ne voit pas à travers un mur", not k._can_spot(p,80.0)); p.position=Vector2(420,150)

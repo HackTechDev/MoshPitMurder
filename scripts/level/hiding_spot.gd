@@ -37,14 +37,13 @@ func get_distance_to(point: Vector2) -> float:
 	return point.distance_to(point.clamp(rect.position, rect.end))
 
 
-## Fait disparaître le corps, y compris de la liste de la police.
+## Fait disparaître le corps. Un signalement déjà fait reste valable : la police viendra voir.
 func store(body: Npc) -> void:
 	_body_count += 1
 	_sprite.frame = Fill.PARTIAL if has_room() else Fill.FULL
 	# Retiré tout de suite : le corps n'est libéré qu'à la fin de la frame.
 	body.remove_from_group(&"bodies")
-	var dispatcher: PoliceDispatcher = get_tree().get_first_node_in_group(&"police_dispatcher")
-	dispatcher.remove_body(body)
+	body.queue_free()
 	AudioManager.play(&"hide")
 
 
