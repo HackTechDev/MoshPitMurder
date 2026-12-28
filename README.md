@@ -74,3 +74,7 @@ tests/run_tests.sh         # tests automatiques
 ```
 
 Voir aussi [les tests](tests/README.md) et [les idées d'amélioration](IMPROVEMENTS.md).
+
+## Licence
+
+Le jeu est sous [licence MIT](LICENSE), sauf la chanson « Mosh Pit Murder » (`assets/audio/music/`) : créée avec Suno, elle reste soumise aux conditions de ce service.
