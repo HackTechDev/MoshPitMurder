@@ -15,22 +15,6 @@ Rien de ce qui suit n'est développé : c'est une réserve d'idées à trier.
 4. **Score de fin de partie** : peu d'effort, et une raison de recommencer.
 5. **Pogo ou slam** : l'idée la plus propre à ce jeu, une fois les règles solides.
 
-## 1. Renforcer l'alternance morceau / silence
-
-C'est ce qui distingue le jeu : les idées de cette partie devraient passer avant les autres.
-
-| Idée | Intérêt | Effort |
-|---|---|---|
-| ★ **Pogo (HP)** : à certains moments du morceau, la fosse se déchaîne. Un meurtre dans la mêlée passe inaperçu, mais le joueur est bousculé. | Un moment fort à attendre et à préparer | L |
-| **Fin de morceau annoncée** : la jauge clignote et le batteur accélère pendant les 5 dernières secondes. | Tension, et moins de défaites ressenties comme injustes | S |
-| **Morceaux différents** : une ballade couvre moins le bruit, un morceau rapide attire plus de monde dans la fosse. | Chaque morceau change la tactique | M |
-| **Solo de batterie** : quelques secondes de bruit au milieu d'un silence. | Une occasion courte et risquée | S |
-| **Saboter la sono** : couper le son attire un technicien et vide la fosse ; relancer la musique couvre un meurtre. | Le joueur agit enfin sur le rythme | M |
-| ★ **Concert limité** : le groupe joue un nombre fixe de morceaux, affiché à l'écran. Après le dernier, la foule rentre chez elle, cibles comprises. | Attendre a enfin un coût | M |
-| **Rappel** : s'il reste une ou deux cibles à la fin, headbanger dans la fosse fait revenir le groupe pour un dernier morceau. | Un sursis dans le ton, et un vrai rôle pour le headbang | M |
-| **Titre du morceau** : au début de chaque morceau, afficher le groupe et la chanson lus dans `bands.json`. | Les noms écrits par le joueur servent à quelque chose | S |
-| **Réglages par chanson** : durée et énergie dans `bands.json`, l'énergie attirant plus ou moins de monde dans la fosse. | Chaque bande-son change la partie | M |
-
 ## 2. Rendre les corps plus intéressants
 
 | Idée | Intérêt | Effort |

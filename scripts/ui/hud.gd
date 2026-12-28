@@ -6,12 +6,19 @@ extends CanvasLayer
 signal restart_requested
 
 @export var police_dispatcher: PoliceDispatcher
+@export var level: Level
 
 @export_group("Jauge du concert")
 @export var song_fill: Texture2D
 @export var silence_fill: Texture2D
 @export var song_icon: Texture2D
 @export var silence_icon: Texture2D
+
+## Durée d'affichage du groupe et du titre au début d'un morceau.
+@export_range(0.0, 30.0, 0.5, "suffix:s") var title_duration: float = 5.0
+## Clignotements par seconde à la fin d'un morceau.
+@export_range(0.5, 10.0, 0.5) var blink_speed: float = 2.0
+@export var blink_color: Color = Color(1.6, 1.5, 1.0)
 
 @export_group("Alerte de police")
 ## Nombre de changements par seconde du gyrophare.
@@ -26,6 +33,7 @@ var _siren_time: float = 0.0
 @onready var _concert_gauge: TextureProgressBar = $ConcertGauge
 @onready var _concert_label: Label = $ConcertGauge/Label
 @onready var _concert_icon: TextureRect = $ConcertIcon
+@onready var _announcement: Label = $Announcement
 @onready var _targets_label: Label = $Targets/Label
 @onready var _police: Control = $Police
 @onready var _police_label: Label = $Police/Label
@@ -41,7 +49,8 @@ func _process(delta: float) -> void:
 	_concert_gauge.value = time_left
 	_concert_gauge.texture_progress = song_fill if playing else silence_fill
 	_concert_icon.texture = song_icon if playing else silence_icon
-	_concert_label.text = "%s  %d s" % ["Morceau" if playing else "Silence", ceili(time_left)]
+	_concert_label.text = _get_concert_text(ceili(time_left))
+	_update_announcement(playing)
 	_update_police(delta)
 
 
@@ -55,10 +64,41 @@ func show_targets(killed: int, total: int) -> void:
 	_targets_label.text = "%d / %d" % [killed, total]
 
 
-func show_result(victory: bool) -> void:
-	_result_label.text = "Victoire" if victory else "Arrêté !"
+## « title » remplace le titre habituel, par exemple si une cible s'est échappée.
+func show_result(victory: bool, title: String = "") -> void:
+	_result_label.text = title if title else ("Victoire" if victory else "Arrêté !")
 	_result_label.modulate = victory_color if victory else defeat_color
 	_result.show()
+
+
+func _get_concert_text(seconds: int) -> String:
+	if ConcertManager.is_over():
+		return "Fin du concert"
+	if ConcertManager.is_pogo():
+		return "Pogo !  %d s" % seconds
+	if ConcertManager.is_solo():
+		return "Solo de batterie !"
+	if ConcertManager.is_last_silence():
+		return "Dernier silence  %d s" % seconds
+	if ConcertManager.is_song_playing():
+		return "Morceau %d/%d  %d s" % [
+			ConcertManager.get_song_number(), ConcertManager.get_song_count(), seconds
+		]
+	return "Silence  %d s" % seconds
+
+
+## Titre au début d'un morceau, jauge clignotante à la fin, et indication pour le rappel.
+func _update_announcement(playing: bool) -> void:
+	var song: SongInfo = ConcertManager.get_song()
+	var elapsed: float = ConcertManager.get_elapsed_time()
+	if level.can_ask_encore():
+		_announcement.text = "Headbang dans la fosse pour un rappel !"
+	elif playing and elapsed >= 0.0 and elapsed <= title_duration and not song.title.is_empty():
+		_announcement.text = "%s - %s" % [song.band, song.title] if song.band else song.title
+	else:
+		_announcement.text = ""
+	var blink: bool = ConcertManager.is_song_ending() and fmod(elapsed * blink_speed, 1.0) < 0.5
+	_concert_gauge.modulate = blink_color if blink else Color.WHITE
 
 
 func _update_police(delta: float) -> void:

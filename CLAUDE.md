@@ -67,6 +67,12 @@ Machine à états, un script par état :
 - Pendant un morceau, une majorité de PNJ va dans la fosse ; pendant un silence, ils vont au bar
   et aux toilettes
 - Jauge du morceau en cours toujours visible à l'écran
+- Nombre fixe de morceaux, puis le public rentre chez lui : une cible partie, c'est perdu
+- Rappel : headbang dans la fosse pendant le dernier silence, s'il reste peu de cibles
+- Pogo (morceau énergique) : dans la fosse, un meurtre passe inaperçu ; solo de batterie : couvre
+  le bruit pendant un silence ; ballade : couvre mal le bruit
+- Console : coupe ou relance la musique, un PNJ vient réparer (`REPAIR`)
+- `bands.json` : une chanson est un nom de fichier, ou un objet `fichier`, `titre`, `duree`, `energie`
 
 ### Police
 - Arrive par la sortie 10 s après la fin d'un appel

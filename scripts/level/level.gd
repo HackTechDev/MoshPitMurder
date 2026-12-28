@@ -6,6 +6,8 @@ extends Node2D
 @export_range(1, 100) var target_count: int = 10
 
 var _targets_killed: int = 0
+## Temps de headbang accumulé pour obtenir un rappel.
+var _encore_time: float = 0.0
 var _game_over: bool = false
 
 @onready var _navigation_region: NavigationRegion2D = $NavigationRegion2D
@@ -24,6 +26,33 @@ func _ready() -> void:
 	_navigation_region.bake_navigation_polygon(false)
 
 
+func _physics_process(delta: float) -> void:
+	_update_encore(delta)
+
+
+## Dernier silence : headbanger dans la fosse fait revenir le groupe, s'il reste peu de cibles.
+func _update_encore(delta: float) -> void:
+	var player: Player = get_tree().get_first_node_in_group(&"player")
+	var settings: ConcertSettings = ConcertManager.SETTINGS
+	var asking: bool = (
+		can_ask_encore()
+		and player.is_headbanging()
+		and CrowdZone.contains(get_tree(), CrowdZone.Kind.PIT, player.global_position)
+	)
+	_encore_time = _encore_time + delta if asking else 0.0
+	if _encore_time >= settings.encore_headbang_duration:
+		_encore_time = 0.0
+		ConcertManager.play_encore()
+
+
+func can_ask_encore() -> bool:
+	var targets_left: int = target_count - _targets_killed
+	return (
+		ConcertManager.can_play_encore()
+		and targets_left <= ConcertManager.SETTINGS.encore_max_targets
+	)
+
+
 func _on_crowd_spawned(npcs: Array[Npc]) -> void:
 	# Impossible de marquer plus de cibles qu'il n'y a de PNJ.
 	target_count = mini(target_count, npcs.size())
@@ -32,6 +61,7 @@ func _on_crowd_spawned(npcs: Array[Npc]) -> void:
 	for npc: Npc in npcs.slice(0, target_count):
 		npc.mark_as_target()
 		npc.died.connect(_on_target_died)
+		npc.left.connect(_on_target_left)
 
 
 func _on_target_died() -> void:
@@ -42,12 +72,17 @@ func _on_target_died() -> void:
 		_end_game(true)
 
 
-func _end_game(victory: bool) -> void:
+## Une cible est rentrée chez elle : il est trop tard pour gagner.
+func _on_target_left() -> void:
+	_end_game(false, "Trop tard !")
+
+
+func _end_game(victory: bool, title: String = "") -> void:
 	if _game_over:
 		return
 	_game_over = true
 	get_tree().paused = true
-	_hud.show_result(victory)
+	_hud.show_result(victory, title)
 	AudioManager.play(&"victory" if victory else &"defeat")
 
 

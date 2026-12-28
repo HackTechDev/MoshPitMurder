@@ -8,8 +8,10 @@ const FILE: String = "bands.json"
 ## Limites : le fichier vient de l'extérieur, et peut contenir n'importe quoi.
 const MAX_JSON_LENGTH: int = 1_000_000
 const MAX_SONGS: int = 100
+const MAX_TITLE: int = 40
+const DURATIONS: Vector2 = Vector2(10.0, 300.0)
 
-var songs: Array[AudioStream] = []
+var songs: Array[SongInfo] = []
 ## Ce qui a été laissé de côté.
 var problems: PackedStringArray = PackedStringArray()
 
@@ -43,16 +45,20 @@ func _read_bands(folder: String) -> void:
 		problems.append("%s : il manque la liste « groupes »" % FILE)
 		return
 	for band: Variant in bands:
-		var paths: Variant = band.get("chansons") if band is Dictionary else null
-		if paths is not Array:
+		var entries: Variant = band.get("chansons") if band is Dictionary else null
+		if entries is not Array:
 			problems.append("%s : un groupe n'a pas de liste « chansons »" % FILE)
 			continue
-		for path: Variant in paths:
+		for entry: Variant in entries:
 			if songs.size() < MAX_SONGS:
-				_add_song(folder, str(path))
+				_add_song(folder, _read_text(band, "nom"), entry)
 
 
-func _add_song(folder: String, path: String) -> void:
+## Une chanson est un nom de fichier, ou un objet : « fichier », et au besoin « titre »,
+## « duree » (secondes) et « energie » (de 0 à 1).
+func _add_song(folder: String, band: String, entry: Variant) -> void:
+	var values: Dictionary = entry if entry is Dictionary else {"fichier": entry}
+	var path: String = str(values.get("fichier", ""))
 	var inside: String = path.replace("\\", "/").simplify_path()
 	# Le fichier ne doit pas mener hors du dossier.
 	var allowed: bool = (
@@ -64,10 +70,28 @@ func _add_song(folder: String, path: String) -> void:
 	if not allowed or not FileAccess.file_exists(full_path):
 		problems.append("%s : introuvable, ou pas un MP3" % path)
 		return
-	var song: AudioStreamMP3 = AudioStreamMP3.load_from_file(full_path)
-	if song == null or song.get_length() <= 0.0:
+	var stream: AudioStreamMP3 = AudioStreamMP3.load_from_file(full_path)
+	if stream == null or stream.get_length() <= 0.0:
 		problems.append("%s : MP3 illisible" % path)
 		return
 	# Une chanson plus courte qu'un morceau du concert est rejouée.
-	song.loop = true
+	stream.loop = true
+	var song: SongInfo = SongInfo.new()
+	song.stream = stream
+	song.band = band
+	song.title = _read_text(values, "titre")
+	if song.title.is_empty():
+		song.title = inside.get_file().get_basename().capitalize()
+	if _is_number(values.get("duree")):
+		song.duration = clampf(values["duree"], DURATIONS.x, DURATIONS.y)
+	if _is_number(values.get("energie")):
+		song.energy = clampf(values["energie"], 0.0, 1.0)
 	songs.append(song)
+
+
+func _read_text(values: Dictionary, key: String) -> String:
+	return str(values.get(key, "")).strip_edges().replace("\n", " ").left(MAX_TITLE)
+
+
+func _is_number(value: Variant) -> bool:
+	return value is float or value is int

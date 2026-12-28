@@ -17,6 +17,11 @@ extends Resource
 @export_group("Foule")
 ## Part des PNJ qui rejoignent la fosse pendant un morceau.
 @export_range(0.0, 1.0, 0.05) var pit_ratio: float = 0.75
+## Effet de l'énergie du morceau sur cette part : pour une ballade, puis pour un morceau déchaîné.
+@export var pit_energy_factor: Vector2 = Vector2(0.5, 1.2)
+## Temps entre deux bousculades pendant un pogo, et longueur de chacune.
+@export_range(0.1, 5.0, 0.05, "suffix:s") var mosh_interval: float = 0.45
+@export_range(1.0, 200.0, 1.0, "suffix:px") var mosh_distance: float = 30.0
 ## Part des PNJ qui vont au bar pendant un silence.
 @export_range(0.0, 1.0, 0.05) var bar_ratio: float = 0.5
 ## Part des PNJ qui vont aux toilettes pendant un silence.
@@ -28,6 +33,11 @@ extends Resource
 ## Probabilité de s'endormir après avoir bu.
 @export_range(0.0, 1.0, 0.05) var sleep_chance: float = 0.15
 @export_range(0.0, 120.0, 0.5, "suffix:s") var sleep_duration: float = 12.0
+
+## Temps passé à réparer la sono.
+@export_range(0.0, 60.0, 0.1, "suffix:s") var repair_duration: float = 3.0
+## Distance de la sortie à laquelle un PNJ quitte le festival.
+@export_range(1.0, 100.0, 1.0, "suffix:px") var leave_distance: float = 20.0
 
 @export_group("Vision")
 @export_range(0.0, 640.0, 1.0, "suffix:px") var vision_distance: float = 110.0

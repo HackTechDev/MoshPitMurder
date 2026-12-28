@@ -24,6 +24,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/cheer.wav" id="cheer"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/victory.wav" id="victory"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/defeat.wav" id="defeat"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/drum_solo.wav" id="drum_solo"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/desk.wav" id="desk"]
 
 [resource]
 script = ExtResource("1_bank")
@@ -50,7 +52,9 @@ effects = Dictionary[StringName, AudioStream]({
 &"song_end": ExtResource("song_end"),
 &"cheer": ExtResource("cheer"),
 &"victory": ExtResource("victory"),
-&"defeat": ExtResource("defeat")
+&"defeat": ExtResource("defeat"),
+&"drum_solo": ExtResource("drum_solo"),
+&"desk": ExtResource("desk")
 })
 effects_volume = -4.0
 min_repeat_delay = 0.12

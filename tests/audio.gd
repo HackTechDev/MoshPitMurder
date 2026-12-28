@@ -5,9 +5,9 @@ func on(e: String) -> bool:
 var am
 func _initialize() -> void:
 	am = root.get_node("AudioManager"); var cm := root.get_node("ConcertManager")
-	am._songs=am.BANK.songs; am._playlist.clear() # indépendant du dossier bands/
+	am._use_bank_songs() # indépendant du dossier bands/
 	change_scene_to_file("res://scenes/level/level.tscn"); await load_level()
-	ok("banque complète", am.BANK.effects.size()==18 and am.BANK.effects.values().all(func(s): return s!=null and s.get_length()>0.1) and am.BANK.songs.size()==4)
+	ok("banque complète", am.BANK.effects.size()==20 and am.BANK.effects.values().all(func(s): return s!=null and s.get_length()>0.1) and am.BANK.songs.size()==4)
 	ok("boucles", am.BANK.songs.all(func(s): return s.loop and s.get_length()>=39.9) and am.BANK.crowd.loop_mode==1 and am.BANK.effects[&"stab"].loop_mode==0)
 	ok("bus", AudioServer.get_bus_index("Music")>0 and AudioServer.get_bus_index("SFX")>0)
 	ok("musique au départ, pas de foule", am._music.playing and not am._crowd.playing)

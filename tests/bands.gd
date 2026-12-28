@@ -10,16 +10,17 @@ func _initialize() -> void:
 	var am = root.get_node("AudioManager"); var cm := root.get_node("ConcertManager")
 	var dir := output_path("bands_test"); DirAccess.make_dir_recursive_absolute(dir.path_join("live"))
 	mp3(dir.path_join("a.mp3"),100.0); mp3(dir.path_join("live/b.mp3"),20.0); mp3(output_path("dehors.mp3"),20.0)
-	put(dir,'{"groupes":[{"nom":"A","chansons":["a.mp3","absent.mp3"]},{"nom":"B","chansons":["live/b.mp3","../dehors.mp3"]},{"nom":"C"},7]}')
+	put(dir,'{"groupes":[{"nom":"A","chansons":[{"fichier":"a.mp3","titre":"Alpha","duree":25,"energie":7},"absent.mp3"]},{"nom":"B","chansons":["live/b.mp3","../dehors.mp3"]},{"nom":"C"},7]}')
 	var l := BandLibrary.read(dir)
-	ok("deux chansons", l.songs.size()==2 and absf(l.songs[0].get_length()-100)<1 and l.songs[1].loop, l.songs.size())
+	ok("deux chansons", l.songs.size()==2 and absf(l.songs[0].stream.get_length()-100)<1 and l.songs[1].stream.loop, l.songs.size())
+	ok("titre, groupe, durée et énergie", l.songs[0].title=="Alpha" and l.songs[0].band=="A" and l.songs[0].duration==25.0 and l.songs[0].energy==1.0 and l.songs[1].title=="B" and l.songs[1].duration==0.0)
 	ok("fichier absent, hors du dossier et groupes mal écrits signalés", l.problems.size()==4, l.problems)
 	for bad in ["{","[]","{}",'{"groupes":3}']: put(dir,bad); l=BandLibrary.read(dir); ok("JSON refusé : "+bad, l.songs.is_empty() and l.problems.size()==1, l.problems)
 	ok("sans dossier : rien à signaler", BandLibrary.read(dir.path_join("rien")).problems.is_empty())
-	am._load_songs(dir.path_join("rien")); ok("secours : morceaux intégrés", am._songs==am.BANK.songs)
-	put(dir,'{"groupes":[{"nom":"A","chansons":["a.mp3"]}]}'); am._load_songs(dir); am._music.stream=null
+	am._load_songs(dir.path_join("rien")); ok("secours : morceaux intégrés", am._songs.map(func(x): return x.stream)==Array(am.BANK.songs))
+	put(dir,'{"groupes":[{"nom":"A","chansons":["a.mp3"]}]}'); am._load_songs(dir); am._song=null
 	change_scene_to_file("res://scenes/level/level.tscn"); await load_level(); cm._time_left=1e9
-	ok("joue la chanson du dossier", am._music.playing and am._music.stream==am._songs[0] and am._music.stream is AudioStreamMP3)
+	ok("joue la chanson du dossier", am._music.playing and am._music.stream==am._songs[0].stream and am._music.stream is AudioStreamMP3)
 	am._music.stop(); am._song_position=40.0; cm._song_playing=false; cm._time_left=0.0; await wait(3)
 	ok("reprend où elle s'était arrêtée", am._music.playing and am._song_position==40.0 and am._music.get_playback_position()>=39.9, am._music.get_playback_position())
 	am._music.stop(); am._song_position=80.0; cm._song_playing=false; cm._time_left=0.0; await wait(3)

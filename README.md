@@ -60,6 +60,12 @@ Copiez vos MP3 dans le dossier `bands`, puis créez-y un fichier `bands.json` :
 }
 ```
 
+Une chanson peut aussi préciser son titre, la durée du morceau en secondes et son énergie, de 0 (ballade) à 1 (déchaînée). Plus elle est énergique, plus la fosse se remplit :
+
+```json
+{"fichier": "morceau1.mp3", "titre": "Morceau un", "duree": 45, "energie": 0.9}
+```
+
 Elles remplacent les extraits fournis avec le jeu. Dans la version exportée, ce dossier est à côté de l'exécutable. La version web ne peut pas le lire.
 
 ## Exporter et tester

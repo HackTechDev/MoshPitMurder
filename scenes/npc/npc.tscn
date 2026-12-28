@@ -18,6 +18,9 @@
 [ext_resource type="Texture2D" path="res://assets/ui/target_marker.png" id="33_target"]
 [ext_resource type="Texture2D" path="res://assets/ui/status_icons.png" id="34_status"]
 
+[ext_resource type="Script" path="res://scripts/npc/states/repair_state.gd" id="13_repair"]
+[ext_resource type="Script" path="res://scripts/npc/states/leave_state.gd" id="14_leave"]
+
 [sub_resource type="RectangleShape2D" id="Shape_feet"]
 size = Vector2(12, 6)
 
@@ -104,3 +107,9 @@ script = ExtResource("8_dead")
 [node name="CallPolice" type="Node" parent="StateMachine"]
 script = ExtResource("12_call")
 status_icon = 2
+
+[node name="Repair" type="Node" parent="StateMachine"]
+script = ExtResource("13_repair")
+
+[node name="Leave" type="Node" parent="StateMachine"]
+script = ExtResource("14_leave")

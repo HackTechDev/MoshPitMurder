@@ -300,7 +300,34 @@ def defeat():
                                 for i, (s, t, d) in enumerate(notes)])
 
 
+def snare(seed):
+    t = seconds(0.18)
+    noise = shape(np.random.default_rng(seed).normal(0, 1, len(t)), band(1200, 8000))
+    return normalize(noise) * np.exp(-t * 28) + 0.6 * np.sin(2 * np.pi * 190 * t) * np.exp(-t * 30)
+
+
+def drum_solo():
+    """Roulements de plus en plus serrés, puis coup de cymbale."""
+    sounds, time, step, index = [], 0.0, 0.2, 0
+    while time < 2.9:
+        tom = thud((150, 120, 95, 75)[index % 4], 50 + index)
+        sounds.append((snare(index) if index % 3 else normalize(tom), time, 0.8))
+        if index % 2 == 0:
+            sounds.append((kick(), time, 0.8))
+        time, step, index = time + step, max(step * 0.965, 0.09), index + 1
+    return place(3.5, *sounds, (kick(), 2.95, 1.0), (crash(), 2.95, 0.7))
+
+
+def desk():
+    """Interrupteur, puis ronflement électrique."""
+    t = seconds(0.45)
+    hum = np.tanh(4 * np.sin(2 * np.pi * 100 * t)) * np.exp(-t * 7)
+    click = shape(np.random.default_rng(60).normal(0, 1, len(t)), band(1500, 7000)) * np.exp(-t * 90)
+    return normalize(click) + 0.4 * hum
+
+
 EFFECTS = {
+    "drum_solo": (drum_solo, 0.8), "desk": (desk, 0.6),
     "crowd_loop": (crowd_loop, 0.6), "cheer": (cheer, 0.7), "song_end": (song_end, 0.9),
     "stab": (stab, 0.8), "death": (death, 0.7), "huh": (huh, 0.45), "snore": (snore, 0.3),
     "scream_1": (lambda: scream(820, 480, 0.9, 40), 0.6),
@@ -325,7 +352,8 @@ def render(job):
 def main():
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else (
         Path(__file__).resolve().parent.parent / "assets" / "audio" / "sfx")
-    jobs = [(name, target) for name in EFFECTS]
+    # Des noms en plus du dossier ne créent que ces sons.
+    jobs = [(name, target) for name in sys.argv[2:] or EFFECTS]
     with ProcessPoolExecutor(max_workers=3) as pool:
         names = list(pool.map(render, jobs))
     print(f"{len(names)} sons créés dans {target}")

@@ -12,6 +12,11 @@ extends CharacterBody2D
 ## Doit dépasser l'intervalle de vision des PNJ, sinon des témoins le manqueraient.
 @export_range(0.1, 5.0, 0.05, "suffix:s") var murder_visible_duration: float = 0.4
 
+@export_group("Pogo")
+## Vitesse ajoutée par les bousculades dans la fosse.
+@export_range(0.0, 400.0, 1.0, "suffix:px/s") var shove_speed: float = 50.0
+@export_range(0.05, 5.0, 0.05, "suffix:s") var shove_interval: float = 0.4
+
 @export_group("Porter un corps")
 @export_range(0.0, 400.0, 1.0, "suffix:px/s") var carry_speed: float = 45.0
 @export_range(1.0, 100.0, 1.0, "suffix:px") var pick_up_distance: float = 20.0
@@ -25,6 +30,8 @@ var _last_victim: Npc
 var _carried_body: Npc
 var _cooldown_left: float = 0.0
 var _murder_time_left: float = 0.0
+var _shove: Vector2 = Vector2.ZERO
+var _shove_time_left: float = 0.0
 
 @onready var _kill_area: Area2D = $KillArea
 @onready var _sprite: CharacterSprite = $Sprite
@@ -34,6 +41,7 @@ func _physics_process(delta: float) -> void:
 	# get_vector limite la longueur à 1 : les diagonales ne sont pas plus rapides.
 	var direction: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	velocity = direction * (carry_speed if is_carrying() else move_speed)
+	velocity += _get_shove(delta)
 	move_and_slide()
 	if direction != Vector2.ZERO:
 		_facing = direction.normalized()
@@ -44,7 +52,7 @@ func _physics_process(delta: float) -> void:
 		if is_carrying():
 			_release_body()
 		else:
-			_try_pick_up()
+			_interact()
 	if Input.is_action_just_pressed("kill") and _cooldown_left <= 0.0 and not is_carrying():
 		_try_kill()
 	if is_carrying():
@@ -59,12 +67,20 @@ func _physics_process(delta: float) -> void:
 
 ## Vrai si voir le joueur en ce moment suffit à l'identifier comme le tueur.
 func is_incriminated() -> bool:
-	return _is_murdering() or is_carrying()
+	# Dans la mêlée d'un pogo, un coup de couteau passe inaperçu.
+	return is_carrying() or (_is_murdering() and not is_moshing())
 
 
 ## Corps qui accuse le joueur : celui qu'il porte, sinon sa dernière victime.
 func get_incriminating_body() -> Npc:
 	return _carried_body if is_carrying() else _last_victim
+
+
+## Vrai si le joueur est pris dans un pogo.
+func is_moshing() -> bool:
+	return ConcertManager.is_pogo() and CrowdZone.contains(
+		get_tree(), CrowdZone.Kind.PIT, global_position
+	)
 
 
 func is_carrying() -> bool:
@@ -81,6 +97,16 @@ func find_hiding_spot() -> HidingSpot:
 			nearest_distance = distance
 			nearest = spot
 	return nearest
+
+
+## Console à portée, si le joueur a les mains libres et n'est pas près d'un corps. Sinon null.
+func find_sound_desk() -> SoundDesk:
+	if is_carrying() or _find_body_in_reach() != null:
+		return null
+	for desk: SoundDesk in get_tree().get_nodes_in_group(&"sound_desks"):
+		if desk.can_use(global_position):
+			return desk
+	return null
 
 
 ## Vrai si le joueur se fond dans le public.
@@ -140,9 +166,25 @@ func _find_nearest_victim() -> Npc:
 	)
 
 
-func _try_pick_up() -> void:
+func _find_body_in_reach() -> Npc:
 	var body: Npc = _find_nearest(get_tree().get_nodes_in_group(&"bodies"))
 	if body == null or global_position.distance_to(body.global_position) > pick_up_distance:
+		return null
+	return body
+
+
+## Touche d'action, les mains libres : soulève un corps, sinon se sert de la console.
+func _interact() -> void:
+	var desk: SoundDesk = find_sound_desk()
+	if desk != null:
+		desk.use()
+	else:
+		_try_pick_up()
+
+
+func _try_pick_up() -> void:
+	var body: Npc = _find_body_in_reach()
+	if body == null:
 		return
 	_carried_body = body
 	_carried_body.is_carried = true
@@ -178,3 +220,14 @@ func _find_nearest(candidates: Array) -> Npc:
 			nearest_distance = distance
 			nearest = npc
 	return nearest
+
+
+## Bousculade reçue pendant un pogo, nulle le reste du temps.
+func _get_shove(delta: float) -> Vector2:
+	if not is_moshing():
+		return Vector2.ZERO
+	_shove_time_left -= delta
+	if _shove_time_left <= 0.0:
+		_shove_time_left = shove_interval
+		_shove = Vector2.from_angle(randf() * TAU) * shove_speed
+	return _shove

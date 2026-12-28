@@ -4,6 +4,8 @@ extends CharacterBody2D
 ## Les états décident quoi faire, ce script s'occupe du déplacement et de l'apparence.
 
 signal died
+## Le PNJ est rentré chez lui.
+signal left
 
 @export var stats: NpcStats
 ## Hauteur à laquelle le corps est porté, à bout de bras.
@@ -64,6 +66,7 @@ func _ready() -> void:
 	_state_machine.start(self)
 	ConcertManager.song_started.connect(_on_concert_phase_changed)
 	ConcertManager.song_ended.connect(_on_concert_phase_changed)
+	ConcertManager.concert_ended.connect(_on_concert_phase_changed)
 	_on_concert_phase_changed()
 
 
@@ -146,8 +149,10 @@ func resume_routine() -> void:
 	_activity_delay = -1.0
 	wander_in_toilets = false
 	var roll: float = randf()
-	if ConcertManager.is_song_playing():
-		change_state(^"WatchShow" if roll < stats.pit_ratio else ^"Wander")
+	if ConcertManager.is_over():
+		change_state(^"Leave")
+	elif ConcertManager.is_song_playing():
+		change_state(^"WatchShow" if roll < _get_pit_ratio() else ^"Wander")
 	elif roll < stats.bar_ratio:
 		change_state(^"Drink")
 	else:
@@ -188,6 +193,24 @@ func mark_as_target() -> void:
 	_status_icon.position.y -= _target_marker.texture.get_height()
 
 
+## Vrai si le PNJ mène une activité normale, que l'on peut interrompre.
+func is_available() -> bool:
+	return not is_dead() and _state_machine.current_state.follows_concert
+
+
+## Vrai si le PNJ est pris dans un pogo : il ne remarque plus rien.
+func is_moshing() -> bool:
+	return ConcertManager.is_pogo() and CrowdZone.contains(
+		get_tree(), CrowdZone.Kind.PIT, global_position
+	)
+
+
+## Quitte le festival.
+func leave() -> void:
+	left.emit()
+	queue_free()
+
+
 ## Appelée par le tueur.
 func die() -> void:
 	change_state(^"Dead")
@@ -218,6 +241,14 @@ func _update_activity(delta: float) -> void:
 	_activity_delay -= delta
 	if _activity_delay < 0.0 and _state_machine.current_state.follows_concert:
 		resume_routine()
+
+
+## Un morceau énergique attire plus de monde qu'une ballade.
+func _get_pit_ratio() -> float:
+	var factor: float = lerpf(
+		stats.pit_energy_factor.x, stats.pit_energy_factor.y, ConcertManager.get_song().energy
+	)
+	return stats.pit_ratio * factor
 
 
 func _update_stuck_time(delta: float) -> void:

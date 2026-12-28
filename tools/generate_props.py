@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Dessine les cachettes dans assets/props/.
+"""Dessine les cachettes et la console dans assets/props/.
 
 Attention : relancer ce script écrase les PNG, y compris les retouches faites à la main.
-Chaque planche contient trois images côte à côte : vide, entamée, pleine.
+Chaque planche de cachette contient trois images côte à côte : vide, entamée, pleine.
 """
 import sys
 from pathlib import Path
@@ -127,6 +127,33 @@ FLIGHT_CASE = [
 ]
 
 
+DESK_ON = [
+    "..oooooooooooooooooooooooooooo..",
+    ".oeeeeeeeeeeeeeeeeeeeeeeeeeeeeo.",
+    ".ocCCCCCCCCCCCCCCCCCCCCCCCCCCco.",
+    ".ocClClClCyCyCrCrClClClCyCyCCco.",
+    ".ocCCCCCCCCCCCCCCCCCCCCCCCCCCco.",
+    ".ocCvCCvCCvCCvCCvCCvCCvCCvCCCco.",
+    ".ocCkCCvCCkCCvCCkCCkCCvCCkCCCco.",
+    ".ocCkCCkCCkCCkCCvCCkCCkCCvCCCco.",
+    ".ocCCCCCCCCCCCCCCCCCCCCCCCCCCco.",
+    "oeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeo",
+    "oooooooooooooooooooooooooooooooo",
+    ".okkkkkkkkkkkkkkkkkkkkkkkkkkkko.",
+    ".okCCCCCCCCCCCCCCCCCCCCCCCCCCko.",
+    ".okCCCCCCCCCCCwCwCCCCCCCCCCCCko.",
+    ".okCCCCCCCCCCCCwCCCCCCCCCCCCCko.",
+    ".okCCCCCCCCCCCwCwCCCCCCCCCCCCko.",
+    ".okCCCCCCCCCCCCCCCCCCCCCCCCCCko.",
+    ".okkkkkkkkkkkkkkkkkkkkkkkkkkkko.",
+    ".oooooooooooooooooooooooooooooo.",
+    "..oo........................oo..",
+]
+# Coupée : tous les voyants sont éteints.
+DESK_OFF = [row if y != 3 else row.translate(str.maketrans("lyr", "kkk"))
+            for y, row in enumerate(DESK_ON)]
+
+
 def sheet(frames):
     def rgba(key):
         if key == ".":
@@ -143,10 +170,11 @@ def sheet(frames):
 def main():
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else (
         Path(__file__).resolve().parent.parent / "assets" / "props")
-    props = {"cabin": CABIN, "dumpster": DUMPSTER, "flight_case": FLIGHT_CASE}
+    props = {"cabin": CABIN, "dumpster": DUMPSTER, "flight_case": FLIGHT_CASE,
+             "sound_desk": [DESK_ON, DESK_OFF]}
     for name, frames in props.items():
         write_png(target / f"{name}.png", sheet(frames))
-    print(f"{len(props)} cachettes dessinées dans {target}")
+    print(f"{len(props)} objets dessinés dans {target}")
 
 
 if __name__ == "__main__":

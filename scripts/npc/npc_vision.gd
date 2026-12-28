@@ -47,6 +47,8 @@ func get_edge(ray_count: int) -> PackedVector2Array:
 
 
 func _check() -> void:
+	if _npc.is_moshing():
+		return
 	var player: Player = get_tree().get_first_node_in_group(&"player")
 	if player != null and player.is_incriminated() and can_see(player.global_position):
 		killer_seen.emit(player)

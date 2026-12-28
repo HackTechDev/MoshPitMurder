@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/level/flight_case.tscn" id="14_flight_case"]
 [ext_resource type="PackedScene" path="res://scenes/ui/quit_dialog.tscn" id="15_quit"]
 [ext_resource type="PackedScene" path="res://scenes/ui/intro_dialog.tscn" id="16_intro"]
+[ext_resource type="PackedScene" path="res://scenes/level/sound_desk.tscn" id="17_desk"]
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_level"]
 outlines = Array[PackedVector2Array]([PackedVector2Array(0, 0, 640, 0, 640, 360, 0, 360)])
@@ -61,6 +62,8 @@ position = Vector2(0, 81)
 position = Vector2(320, -39)
 texture = ExtResource("13_drummer")
 play_fps = 8.0
+warning_speed = 2.0
+plays_solo = true
 rest_frames = PackedInt32Array(4, 5, 4, 4)
 
 [node name="Guitarist" parent="Entities/Band" instance=ExtResource("12_band")]
@@ -106,6 +109,9 @@ position = Vector2(608, 112)
 [node name="FlightCase" parent="Entities/HidingSpots" instance=ExtResource("14_flight_case")]
 position = Vector2(160, 32)
 
+[node name="SoundDesk" parent="Entities" instance=ExtResource("17_desk")]
+position = Vector2(232, 230)
+
 [node name="Player" type="CharacterBody2D" parent="Entities" unique_id=922398649 instance=ExtResource("2_qkmgm")]
 position = Vector2(320, 264)
 
@@ -117,7 +123,7 @@ collision_mask = 0
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitBoundary" unique_id=379370307]
 shape = SubResource("WorldBoundaryShape2D_vpf64")
 
-[node name="ExitPoint" type="Marker2D" parent="."]
+[node name="ExitPoint" type="Marker2D" parent="." groups=["exit"]]
 editor_description = "Point d'arrivée et de départ de la police. À garder sur une case libre."
 position = Vector2(320, 340)
 
@@ -180,7 +186,8 @@ editor_description = "Affichage de debug, activé par F1 en jeu."
 z_index = 100
 script = ExtResource("11_debug")
 
-[node name="Hud" parent="." node_paths=PackedStringArray("police_dispatcher") instance=ExtResource("7_hud")]
+[node name="Hud" parent="." node_paths=PackedStringArray("police_dispatcher", "level") instance=ExtResource("7_hud")]
+level = NodePath("..")
 police_dispatcher = NodePath("../PoliceDispatcher")
 
 [node name="IntroDialog" parent="." instance=ExtResource("16_intro")]
