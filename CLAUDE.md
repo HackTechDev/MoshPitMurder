@@ -14,6 +14,8 @@ Univers, personnages, noms de groupes et graphismes doivent être originaux.
 - Godot 4.7, GDScript typé, sous Linux
 - Rendu : Compatibility
 - Code et noms de fichiers en anglais, commentaires en français
+- Valeur par défaut d'un tableau `Packed…Array` exporté : `PackedStringArray()`, jamais `[]`, sinon
+  Godot perd la liste à l'export (à vérifier avec `tests/run_tests.sh --pack`)
 - Aucune valeur d'équilibrage en dur : tout passe par des `@export` ou des `Resource`
 
 ### Réglages pixel art

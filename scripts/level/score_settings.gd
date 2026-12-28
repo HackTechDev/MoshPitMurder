@@ -11,8 +11,10 @@ extends Resource
 @export var witness_penalty: int = 200
 @export var innocent_penalty: int = 300
 ## Rangs, du plus modeste au plus glorieux, et score nécessaire pour chacun.
-@export var ranks: PackedStringArray = ["Spectateur", "Roadie", "Tête d'affiche", "Légende"]
-@export var rank_scores: PackedInt32Array = [0, 4000, 6000, 8000]
+@export var ranks: PackedStringArray = PackedStringArray(
+	["Spectateur", "Roadie", "Tête d'affiche", "Légende"]
+)
+@export var rank_scores: PackedInt32Array = PackedInt32Array([0, 4000, 6000, 8000])
 @export var defeat_rank: String = "Viré du festival"
 
 

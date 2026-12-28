@@ -8,18 +8,16 @@ Rien de ce qui suit n'est développé : c'est une réserve d'idées à trier.
 
 ## Par où commencer
 
-1. **Jouer et régler** : quelques parties complètes, avant d'ajouter quoi que ce soit. La police vient de
-   changer : c'est elle qu'il faut surveiller en premier.
-2. **Concert limité** : sans limite de temps, attendre le morceau suivant est toujours le meilleur choix.
-3. **Cachettes moins sûres** : cacher un corps n'a aujourd'hui aucun risque une fois le geste fait.
-4. **Score de fin de partie** : peu d'effort, et une raison de recommencer.
-5. **Pogo ou slam** : l'idée la plus propre à ce jeu, une fois les règles solides.
+1. **Jouer et régler** : quelques parties complètes dans chaque lieu. Beaucoup de règles viennent de
+   s'ajouter : la section 8 dit quoi surveiller.
+2. **Icône et écran de démarrage** : la première image du jeu est encore celle de Godot.
+3. **Mesure de l'équilibrage** : des chiffres pour régler les trois difficultés.
 
 ## 8. Équilibrage à vérifier en jouant
 
 Ces points se règlent sans programmer, dans `resources/` ou dans l'inspecteur.
 
-- **Cachettes** : 12 places pour 10 cibles. Peut-être trop généreux.
+- **Cachettes** : 12 à 15 places selon le lieu, pour 10 cibles. Peut-être trop généreux.
 - **Silences** : 15 s suffisent-elles à gêner le joueur, ou attend-il simplement le morceau suivant ?
 - **Police** : 10 s avant l'arrivée laissent-elles le temps de réagir sans rendre l'alerte anodine ?
 - **Poursuite** : 10 s de recherches avant d'abandonner, est-ce trop facile à attendre ?
