@@ -13,11 +13,11 @@ func _initialize() -> void:
 		await press(); ok("meurtre "+c[0], k._sees_killer()==c[4])
 	# cas réel : il ramasse un corps, on tue devant lui, il arrête
 	await fresh(); var d = current_scene.get_node("PoliceDispatcher")
-	p.position=Vector2(200,250); var v := mk(o,Vector2.UP); v.die(); d._reported_bodies.append(v)
-	var k := cop(o+Vector2(10,0),Vector2.LEFT); await wait(30)
+	p.position=Vector2(200,250); var v := mk(o,Vector2.UP); v.die()
+	var k := cop(o+Vector2(10,0),Vector2.LEFT); d.report_body(v,v.position); await wait(30)
 	ok("innocent : ignoré", k.mode==1); p.position=o+Vector2(-60,0); mk(p.position+Vector2(-8,0),Vector2.LEFT); k.facing=Vector2.LEFT
 	await wait(3); await press(); await wait(3); ok("passe en poursuite", k.mode==0 and d.is_killer_identified())
-	d.report_body(v); ok("un collègue est envoyé pour le corps", d.get_next_arrival()>0)
+	d.report_body(v,v.position); ok("un collègue est envoyé pour le corps", d.get_next_arrival()>0)
 	var t := 0
 	while not get_tree().paused and t<300: await physics_frame; t+=1
 	ok("arrestation", get_tree().paused, t/60.0)

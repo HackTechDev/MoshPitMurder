@@ -33,9 +33,7 @@ func _draw() -> void:
 			_draw_cone(npc.global_position, npc.get_vision_edge(rays_per_cone))
 	var officers: Array[Node] = get_tree().get_nodes_in_group(&"officers")
 	for officer: Officer in officers:
-		# En poursuite, le policier sait déjà qui il cherche.
-		if officer.mode != Officer.Mode.CHASE:
-			_draw_cone(officer.global_position, officer.get_vision_edge(rays_per_cone))
+		_draw_cone(officer.global_position, officer.get_vision_edge(rays_per_cone))
 	_draw_hearing_radius()
 	# Textes en dernier, pour rester lisibles par-dessus les cônes.
 	for npc: Npc in npcs:

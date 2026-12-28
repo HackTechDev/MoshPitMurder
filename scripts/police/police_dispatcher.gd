@@ -4,6 +4,13 @@ extends Node
 
 signal player_arrested
 
+
+## Corps signalé, et endroit où il a été vu. Il a pu être déplacé depuis.
+class BodyReport:
+	var body: Npc
+	var position: Vector2
+
+
 @export var stats: PoliceStats
 @export var officer_scene: PackedScene
 ## Parent des policiers, trié en Y.
@@ -14,7 +21,9 @@ signal player_arrested
 var _pending_chasers: Array[float] = []
 ## Temps restant avant l'arrivée du policier chargé des corps, négatif si aucun.
 var _pending_collector: float = -1.0
-var _reported_bodies: Array[Npc] = []
+var _reports: Array[BodyReport] = []
+## Dernier endroit où un témoin a vu le tueur.
+var _killer_position: Vector2
 
 
 func _physics_process(delta: float) -> void:
@@ -29,30 +38,40 @@ func _physics_process(delta: float) -> void:
 			_spawn_officer(Officer.Mode.COLLECT)
 
 
-## Un témoin a identifié le tueur.
-func report_killer() -> void:
+## Un témoin a identifié le tueur, vu pour la dernière fois à « seen_at ».
+func report_killer(seen_at: Vector2) -> void:
+	_killer_position = seen_at
 	if _pending_chasers.size() + count_chasers() < stats.max_chasers:
 		_pending_chasers.append(stats.arrival_delay)
 		AudioManager.play(&"siren")
 
 
-## Quelqu'un a trouvé un corps, sans savoir qui est le tueur.
-func report_body(body: Npc) -> void:
-	if body not in _reported_bodies:
-		_reported_bodies.append(body)
+## Quelqu'un a trouvé un corps à « seen_at », sans savoir qui est le tueur.
+func report_body(body: Npc, seen_at: Vector2) -> void:
+	var report: BodyReport = _find_report(body)
+	if report == null:
+		report = BodyReport.new()
+		report.body = body
+		_reports.append(report)
+	report.position = seen_at
 	# Même pour un corps déjà signalé : le policier précédent a pu partir en poursuite.
 	if _pending_collector < 0.0 and not _has_collector():
 		_pending_collector = stats.arrival_delay
 		AudioManager.play(&"siren")
 
 
-## Prochain corps à ramasser, ou null.
-func get_next_body() -> Npc:
-	return null if _reported_bodies.is_empty() else _reported_bodies[0]
+## Prochain signalement à traiter, ou null.
+func get_next_report() -> BodyReport:
+	return null if _reports.is_empty() else _reports[0]
+
+
+## Abandonne un signalement : le corps est introuvable ou hors d'atteinte.
+func drop_report(report: BodyReport) -> void:
+	_reports.erase(report)
 
 
 func remove_body(body: Npc) -> void:
-	_reported_bodies.erase(body)
+	_reports.erase(_find_report(body))
 	body.queue_free()
 
 
@@ -74,12 +93,22 @@ func is_killer_identified() -> bool:
 	return not _pending_chasers.is_empty() or count_chasers() > 0
 
 
+func _find_report(body: Npc) -> BodyReport:
+	for report: BodyReport in _reports:
+		if report.body == body:
+			return report
+	return null
+
+
 func _has_collector() -> bool:
 	return _get_officers().size() > count_chasers()
 
 
 func _get_officers() -> Array[Node]:
-	return get_tree().get_nodes_in_group(&"officers")
+	# Un policier qui vient de sortir n'est libéré qu'à la fin de la frame.
+	return get_tree().get_nodes_in_group(&"officers").filter(
+		func(officer: Officer) -> bool: return not officer.is_queued_for_deletion()
+	)
 
 
 func _spawn_officer(mode: Officer.Mode) -> void:
@@ -89,5 +118,6 @@ func _spawn_officer(mode: Officer.Mode) -> void:
 	officer.dispatcher = self
 	officer.position = exit_point.global_position
 	officer.exit_position = exit_point.global_position
+	officer.last_seen_position = _killer_position
 	officer.player_reached.connect(player_arrested.emit)
 	entities.add_child(officer)

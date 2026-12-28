@@ -15,6 +15,9 @@ Le fichier `.gdignore` masque ce dossier dans l'éditeur Godot et l'exclut des e
 | `kill` | Meurtre, vision des PNJ, panique, enquête, audition |
 | `police` | Appels, arrivée, poursuite, arrestation, ramassage, victoire, relance |
 | `cop`, `ear` | Ce que le policier voit, ce qu'il entend |
+| `trail` | Corps déplacé ou inaccessible, poursuite perdue puis abandonnée |
+| `nooks` | Aucun recoin où la police ne peut pas atteindre le joueur |
+| `settings` | Réglages qui dépendent les uns des autres |
 | `carry`, `hide` | Porter un corps, headbang, cachettes |
 | `sprites`, `band` | Animations des personnages et du groupe |
 | `audio` | Musique, foule et bruitages (déclenchement, pas qualité sonore) |

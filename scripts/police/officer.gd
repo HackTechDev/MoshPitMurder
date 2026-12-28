@@ -1,6 +1,7 @@
 class_name Officer
 extends CharacterBody2D
 ## Policier. Il poursuit le tueur identifié, ou ramasse les corps signalés puis repart.
+## Il ne sait que ce qu'il voit et ce qu'on lui a signalé.
 ## S'il voit le joueur tuer ou porter un corps, il se lance à sa poursuite.
 ## S'il entend un meurtre, il va voir et ramasse le corps qu'il trouve.
 
@@ -21,13 +22,19 @@ var dispatcher: PoliceDispatcher
 var exit_position: Vector2
 ## Direction du regard (normalisée). Le policier arrive par le bas de l'écran.
 var facing: Vector2 = Vector2.UP
+## Dernier endroit connu du tueur.
+var last_seen_position: Vector2
 
 var _collect_time: float = 0.0
 var _noise_position: Vector2
+var _noise_reached: bool = false
 var _reaction_time_left: float = 0.0
 var _look_time_left: float = 0.0
 var _searching: bool = false
 var _search_position: Vector2
+var _search_time_left: float = 0.0
+var _stuck_time: float = 0.0
+var _last_progress_position: Vector2
 
 @onready var _agent: NavigationAgent2D = $NavigationAgent2D
 @onready var _sprite: CharacterSprite = $Sprite
@@ -35,6 +42,7 @@ var _search_position: Vector2
 
 func _ready() -> void:
 	_agent.target_position = global_position
+	_last_progress_position = global_position
 	if mode == Mode.CHASE:
 		_start_chase()
 
@@ -42,10 +50,11 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	velocity = Vector2.ZERO
 	if mode != Mode.CHASE and _sees_killer():
+		last_seen_position = get_tree().get_first_node_in_group(&"player").global_position
 		_start_chase()
 	match mode:
 		Mode.CHASE:
-			_chase()
+			_chase(delta)
 		Mode.COLLECT:
 			_collect(delta)
 		Mode.LEAVE:
@@ -62,6 +71,7 @@ func hear_murder(source: Vector2) -> void:
 		return
 	mode = Mode.INVESTIGATE
 	_noise_position = source
+	_noise_reached = false
 	_collect_time = 0.0
 	_reaction_time_left = stats.noise_reaction_time
 	_look_time_left = stats.investigate_duration
@@ -95,56 +105,111 @@ func _sees_killer() -> bool:
 
 func _start_chase() -> void:
 	mode = Mode.CHASE
+	_searching = false
 	AudioManager.play(&"whistle")
 
 
-func _chase() -> void:
+## Il court là où il a vu le joueur en dernier, fouille au hasard, puis abandonne.
+func _chase(delta: float) -> void:
 	var player: Player = get_tree().get_first_node_in_group(&"player")
 	var distance: float = global_position.distance_to(player.global_position)
 	if distance <= stats.arrest_distance:
 		player_reached.emit()
-	elif player.is_headbanging() and distance > stats.recognition_distance:
-		_search()
-	else:
+		return
+	if _can_spot(player, distance):
+		if not player.is_headbanging() or distance <= stats.recognition_distance:
+			_searching = false
+			last_seen_position = player.global_position
+			_walk_towards(last_seen_position, stats.chase_speed)
+			# Il garde le joueur à l'œil, même quand le chemin fait un détour.
+			facing = global_position.direction_to(player.global_position)
+			return
+		# Le tueur se fond dans la foule sous ses yeux : il perd sa trace.
+		if not _searching:
+			_start_search()
+	if _searching:
+		_search(delta)
+	elif _is_at(last_seen_position) or not _walk_towards(last_seen_position, stats.chase_speed):
+		_start_search()
+
+
+## Vrai si le joueur est dans le champ de vision, ou tout près sans mur entre les deux.
+func _can_spot(player: Player, distance: float) -> bool:
+	var angle: float = 360.0 if distance <= stats.recognition_distance else stats.vision_angle
+	return VisionUtils.can_see(
+		self, facing, player.global_position, stats.vision_distance, angle, blocking_mask
+	)
+
+
+func _start_search() -> void:
+	_searching = true
+	_search_time_left = stats.search_duration
+	_pick_search_position()
+
+
+func _search(delta: float) -> void:
+	_search_time_left -= delta
+	if _search_time_left <= 0.0:
+		# Trace perdue : il s'occupe des corps signalés, ou repart.
 		_searching = false
-		_walk_towards(player.global_position, stats.chase_speed)
+		mode = Mode.COLLECT
+	elif _is_at(_search_position) or not _walk_towards(_search_position, stats.walk_speed):
+		_pick_search_position()
 
 
-## Le tueur se fond dans la foule : le policier le cherche au hasard.
-func _search() -> void:
-	if not _searching or global_position.distance_to(_search_position) <= stats.collect_distance:
-		_searching = true
-		_search_position = NavigationUtils.random_reachable_point(
-			_agent.get_navigation_map(), global_position
-		)
-	_walk_towards(_search_position, stats.walk_speed)
+func _pick_search_position() -> void:
+	_search_position = NavigationUtils.random_reachable_point(
+		_agent.get_navigation_map(), global_position
+	)
 
 
+## Il va là où le corps a été signalé : s'il a été déplacé, il ne sait pas où.
 func _collect(delta: float) -> void:
-	var body: Npc = dispatcher.get_next_body()
-	if body == null:
+	var report: PoliceDispatcher.BodyReport = dispatcher.get_next_report()
+	if report == null:
 		mode = Mode.LEAVE
 		return
-	if global_position.distance_to(body.global_position) > stats.collect_distance:
+	if global_position.distance_to(report.position) > stats.collect_distance:
 		_collect_time = 0.0
-		_walk_towards(body.global_position, stats.walk_speed)
+		_look_time_left = stats.investigate_duration
+		if not _walk_towards(report.position, stats.walk_speed):
+			dispatcher.drop_report(report)
 		return
-	if body.is_carried:
-		# Pris sur le fait : quelqu'un se promène avec le corps.
-		_start_chase()
+	var body: Npc = report.body
+	if global_position.distance_to(body.global_position) <= stats.collect_distance:
+		if body.is_carried:
+			# Pris sur le fait : quelqu'un se promène avec le corps.
+			last_seen_position = body.global_position
+			_start_chase()
+			return
+		_collect_time += delta
+		if _collect_time >= stats.collect_duration:
+			_collect_time = 0.0
+			dispatcher.remove_body(body)
 		return
-	_collect_time += delta
-	if _collect_time >= stats.collect_duration:
-		_collect_time = 0.0
-		dispatcher.remove_body(body)
+	_collect_time = 0.0
+	if (
+		not body.is_carried
+		and report.position.distance_to(body.global_position) <= stats.body_search_radius
+	):
+		# Le corps a été déplacé, mais il est encore tout près.
+		report.position = body.global_position
+		return
+	_look_time_left -= delta
+	if _look_time_left <= 0.0:
+		dispatcher.drop_report(report)
 
 
 func _investigate(delta: float) -> void:
 	if _reaction_time_left > 0.0:
 		_reaction_time_left -= delta
 		return
-	if global_position.distance_to(_noise_position) > stats.collect_distance:
-		_walk_towards(_noise_position, stats.investigate_speed)
+	# S'il ne peut pas aller plus près, il observe de là où il se trouve.
+	if not _noise_reached:
+		_noise_reached = (
+			_is_at(_noise_position)
+			or not _walk_towards(_noise_position, stats.investigate_speed)
+		)
 		return
 	_look_time_left -= delta
 	if _look_time_left > 0.0:
@@ -158,21 +223,26 @@ func _report_bodies_nearby() -> void:
 	for body: Npc in get_tree().get_nodes_in_group(&"bodies"):
 		var distance: float = _noise_position.distance_to(body.global_position)
 		if not body.is_carried and distance <= stats.body_search_radius:
-			dispatcher.report_body(body)
+			dispatcher.report_body(body, body.global_position)
 
 
 func _leave() -> void:
 	# Un nouveau corps vient d'être signalé : demi-tour.
-	if dispatcher.get_next_body() != null:
+	if dispatcher.get_next_report() != null:
 		mode = Mode.COLLECT
 		return
-	if global_position.distance_to(exit_position) <= stats.collect_distance:
+	if _is_at(exit_position):
 		queue_free()
 		return
 	_walk_towards(exit_position, stats.walk_speed)
 
 
-func _walk_towards(target: Vector2, speed: float) -> void:
+func _is_at(target: Vector2) -> bool:
+	return global_position.distance_to(target) <= stats.arrival_distance
+
+
+## Avance vers la cible. Renvoie faux si le policier n'arrive plus à progresser.
+func _walk_towards(target: Vector2, speed: float) -> bool:
 	if _agent.target_position.distance_to(target) > REPATH_DISTANCE:
 		_agent.target_position = target
 	var direction: Vector2 = global_position.direction_to(_agent.get_next_path_position())
@@ -180,3 +250,12 @@ func _walk_towards(target: Vector2, speed: float) -> void:
 		facing = direction
 	velocity = direction * speed
 	move_and_slide()
+	if global_position.distance_to(_last_progress_position) >= stats.stuck_distance:
+		_last_progress_position = global_position
+		_stuck_time = 0.0
+		return true
+	_stuck_time += get_physics_process_delta_time()
+	if _stuck_time < stats.stuck_timeout:
+		return true
+	_stuck_time = 0.0
+	return false

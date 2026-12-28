@@ -38,6 +38,6 @@ func _report() -> void:
 	var dispatcher: PoliceDispatcher = get_tree().get_first_node_in_group(&"police_dispatcher")
 	if npc.killer_identified:
 		npc.killer_identified = false
-		dispatcher.report_killer()
+		dispatcher.report_killer(npc.threat_position)
 	elif is_instance_valid(npc.inspected_body):
-		dispatcher.report_body(npc.inspected_body)
+		dispatcher.report_body(npc.inspected_body, npc.investigate_position)

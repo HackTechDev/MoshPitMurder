@@ -9,7 +9,7 @@ func _initialize() -> void:
 	# entendre n'identifie pas ; il trouve et ramasse le corps
 	await fresh(); cm._song_playing=false; var d = current_scene.get_node("PoliceDispatcher")
 	p.position=o; var v := mk(o+Vector2(-8,0),Vector2.LEFT); await wait(3)
-	var k := cop(o+Vector2(80,0),Vector2.RIGHT); d._reported_bodies.clear(); k.mode=2; k.facing=Vector2.RIGHT; k.set_physics_process(false); await press(); k.set_physics_process(true)
+	var k := cop(o+Vector2(80,0),Vector2.RIGHT); d._reports.clear(); k.mode=2; k.facing=Vector2.RIGHT; k.set_physics_process(false); await press(); k.set_physics_process(true)
 	await wait(30); ok("pas identifié pendant la réaction", k.mode==3 and not d.is_killer_identified())
 	p.position=Vector2(60,320); var t := 0
 	while k.position.distance_to(o)>17 and t<300: await physics_frame; t+=1

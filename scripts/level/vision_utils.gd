@@ -10,7 +10,8 @@ static func can_see(
 	var offset: Vector2 = target - viewer.global_position
 	if offset.length_squared() > distance ** 2:
 		return false
-	if absf(facing.angle_to(offset)) > deg_to_rad(angle) / 2.0:
+	# À 360°, pas de test : l'arrondi exclurait un point exactement dans le dos.
+	if angle < 360.0 and absf(facing.angle_to(offset)) > deg_to_rad(angle) / 2.0:
 		return false
 	return _cast(viewer, target, mask).is_empty()
 

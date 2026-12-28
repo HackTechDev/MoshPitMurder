@@ -57,7 +57,7 @@ func _initialize() -> void:
 	while not officers().is_empty() and t<900: await physics_frame; t+=1
 	ok("policier reparti", officers().is_empty(), t/60.0); ok("joueur libre", not get_tree().paused)
 	# plafond de poursuivants
-	for i in 6: d.report_killer()
+	for i in 6: d.report_killer(p.position)
 	await wait(620); ok("3 poursuivants au maximum", d.count_chasers()==3, d.count_chasers())
 	# victoire
 	get_tree().reload_current_scene(); await load_level()

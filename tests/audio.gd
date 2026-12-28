@@ -26,7 +26,7 @@ func _initialize() -> void:
 	n.change_state(^"Panic"); ok("cri de panique", on("scream_1") or on("scream_2") or on("scream_3"))
 	n.change_state(^"CallPolice"); ok("téléphone", on("phone")); n.change_state(^"Sleep"); ok("ronflement", on("snore"))
 	n.investigate_position=n.position; n.change_state(^"Investigate"); ok("hein ?", on("huh"))
-	var d = current_scene.get_node("PoliceDispatcher"); d.report_killer(); ok("sirène", on("siren")); d._spawn_officer(0); ok("sifflet", on("whistle"))
+	var d = current_scene.get_node("PoliceDispatcher"); d.report_killer(Vector2(60,320)); ok("sirène", on("siren")); d._spawn_officer(0); ok("sifflet", on("whistle"))
 	for v in am._voices: v.stream=am.BANK.effects[&"siren"]; v.play()
 	current_scene._end_game(false); await wait(2); ok("défaite malgré la pause", on("defeat") and get_tree().paused); ok("musique suspendue", am._music.stream_paused or not am._music.can_process())
 	current_scene._restart(); await wait(20); ok("relance : son coupé puis musique", not on("defeat") and am._music.playing)
