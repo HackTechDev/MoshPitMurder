@@ -35,6 +35,7 @@ var _siren_time: float = 0.0
 @onready var _concert_icon: TextureRect = $ConcertIcon
 @onready var _announcement: Label = $Announcement
 @onready var _targets_label: Label = $Targets/Label
+@onready var _tools_label: Label = $Tools/Label
 @onready var _police: Control = $Police
 @onready var _police_label: Label = $Police/Label
 @onready var _siren: Sprite2D = $Police/Siren
@@ -52,6 +53,7 @@ func _process(delta: float) -> void:
 	_concert_label.text = _get_concert_text(ceili(time_left))
 	_update_announcement(playing)
 	_update_police(delta)
+	_update_tools()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -101,6 +103,14 @@ func _update_announcement(playing: bool) -> void:
 		_announcement.text = ""
 	var blink: bool = ConcertManager.is_song_ending() and fmod(elapsed * blink_speed, 1.0) < 0.5
 	_concert_gauge.modulate = blink_color if blink else Color.WHITE
+
+
+## Ce qu'il reste au joueur, avec la touche correspondante.
+func _update_tools() -> void:
+	var player: Player = get_tree().get_first_node_in_group(&"player")
+	_tools_label.text = "C canettes %d  T tenue %d  V appel %d" % [
+		player.get_cans_left(), int(player.has_spare_outfit()), player.get_calls_left()
+	]
 
 
 func _update_police(delta: float) -> void:

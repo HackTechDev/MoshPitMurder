@@ -868,7 +868,7 @@ def build_band_sheet(name, person):
 def used_poses(name):
     if name.startswith("player"):
         return {"idle", "step_a", "step_b", "bang", "kill_a", "kill_b", "carry", "carry_a",
-                "carry_b"}
+                "carry_b", "phone"}
     if name == "officer":
         return {"idle", "step_a", "step_b", "bang"}
     return set(POSES) - {"kill_a", "kill_b", "carry", "carry_a", "carry_b"}

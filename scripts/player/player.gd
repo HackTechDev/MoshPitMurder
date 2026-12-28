@@ -36,6 +36,11 @@ extends CharacterBody2D
 ## Couches physiques qui arrêtent une canette.
 @export_flags_2d_physics var throw_blocking_mask: int = 1
 
+@export_group("Faux témoignage")
+@export_range(0, 20) var false_call_count: int = 1
+## Durée de l'appel, à l'arrêt. Bouger l'annule sans le perdre.
+@export_range(0.0, 20.0, 0.1, "suffix:s") var false_call_duration: float = 2.5
+
 @export_group("Déguisements")
 @export var outfit_sheet: Texture2D
 @export var mascot_sheet: Texture2D
@@ -70,6 +75,9 @@ var _strangled: Npc
 var _strangle_time_left: float = 0.0
 var _cans_left: int = 0
 var _throw_cooldown_left: float = 0.0
+var _calls_left: int = 0
+## Temps restant à téléphoner, négatif si le joueur ne téléphone pas.
+var _call_time_left: float = -1.0
 var _outfit_changed: bool = false
 var _costumed: bool = false
 var _followed: Npc
@@ -86,6 +94,7 @@ var _shove_time_left: float = 0.0
 
 func _ready() -> void:
 	_cans_left = can_count
+	_calls_left = false_call_count
 
 
 func _physics_process(delta: float) -> void:
@@ -117,6 +126,7 @@ func _physics_process(delta: float) -> void:
 		_throw_can()
 	if Input.is_action_just_pressed("change_outfit") and can_change_outfit():
 		_change_outfit()
+	_update_false_call(delta, direction != Vector2.ZERO)
 	if is_carrying():
 		_carried_body.global_position = global_position + carry_offset
 		_bleed()
@@ -205,6 +215,10 @@ func get_cans_left() -> int:
 	return _cans_left
 
 
+func get_calls_left() -> int:
+	return _calls_left
+
+
 func has_spare_outfit() -> bool:
 	return not _outfit_changed
 
@@ -235,6 +249,8 @@ func _get_action() -> StringName:
 		return &"carry_walk" if moving else &"carry"
 	if _headbanging:
 		return &"headbang"
+	if _call_time_left >= 0.0:
+		return &"phone"
 	return &"walk" if moving else &"idle"
 
 
@@ -509,3 +525,33 @@ func _update_sheet() -> void:
 		_sprite.sheet = mascot_sheet
 	else:
 		_sprite.sheet = outfit_sheet if _outfit_changed else _default_sheet
+
+
+## Le joueur appelle lui-même la police, et l'envoie loin de lui.
+func _update_false_call(delta: float, moving: bool) -> void:
+	if _call_time_left < 0.0:
+		var wants_to_call: bool = Input.is_action_just_pressed("false_call") and not moving
+		if wants_to_call and _calls_left > 0 and _has_free_hands():
+			_call_time_left = false_call_duration
+			AudioManager.play(&"phone")
+		return
+	if moving or not _has_free_hands() or _is_murdering():
+		_call_time_left = -1.0
+		return
+	_call_time_left -= delta
+	if _call_time_left >= 0.0:
+		return
+	_calls_left -= 1
+	var dispatcher: PoliceDispatcher = get_tree().get_first_node_in_group(&"police_dispatcher")
+	dispatcher.report_decoy(_get_decoy_position())
+
+
+## Centre de la zone la plus éloignée du joueur : fosse, bar ou toilettes.
+func _get_decoy_position() -> Vector2:
+	var decoy: Vector2 = global_position
+	for kind: CrowdZone.Kind in CrowdZone.Kind.values():
+		var zone: CrowdZone = get_tree().get_first_node_in_group(CrowdZone.group_name(kind))
+		var center: Vector2 = zone.get_global_rect().get_center()
+		if center.distance_to(global_position) > decoy.distance_to(global_position):
+			decoy = center
+	return decoy

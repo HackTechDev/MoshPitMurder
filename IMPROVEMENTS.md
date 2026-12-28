@@ -15,18 +15,6 @@ Rien de ce qui suit n'est développé : c'est une réserve d'idées à trier.
 4. **Score de fin de partie** : peu d'effort, et une raison de recommencer.
 5. **Pogo ou slam** : l'idée la plus propre à ce jeu, une fois les règles solides.
 
-## 5. Une police plus intéressante
-
-Les policiers ne savent plus que ce qu'ils voient et ce qu'on leur dit : on peut maintenant jouer avec.
-
-| Idée | Intérêt | Effort |
-|---|---|---|
-| ★ **Voir ce qu'elle croit** : une silhouette marque le dernier endroit où elle vous a vu, une jauge le temps avant l'abandon. | La nouvelle règle devient lisible | S |
-| **Talkies-walkies** : un policier qui vous voit prévient ses collègues. | Trois poursuivants forment une équipe | S |
-| **Tension croissante** : chaque corps trouvé ajoute une patrouille, sans que personne soit identifié. | La fin de partie se corse | M |
-| **Faux témoignage** : téléphoner soi-même pour envoyer la police ailleurs. Une fois par partie. | Le joueur utilise l'appel à son tour | M |
-| **Policier fan** : pendant un morceau, l'un d'eux s'arrête devant la scène et headbangue. | Drôle, et une fenêtre à saisir | S |
-
 ## 6. Donner envie de rejouer
 
 | Idée | Intérêt | Effort |

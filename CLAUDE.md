@@ -91,6 +91,11 @@ Machine à états, un script par état :
 - Arrive par la sortie 10 s après la fin d'un appel
 - Ne sait que ce qu'elle voit et ce qu'on lui a signalé (dernier endroit connu)
 - Tueur identifié : poursuite, arrestation au contact ; trace perdue : recherche, puis abandon
+- Silhouette (`KillerGhost`) là où la police croit trouver le joueur, avec le temps avant l'abandon
+- Radio : un poursuivant qui voit le joueur prévient les autres
+- Chaque corps trouvé ajoute une patrouille permanente (2 au plus)
+- Pendant un morceau, un policier sans rien à faire peut aller headbanguer : il ne voit plus rien
+- Faux témoignage (V, une fois) : envoie la police à la zone la plus éloignée du joueur
 - Tueur non identifié : va là où le corps a été vu, le ramasse, puis repart ; corps disparu : fouille
   la cachette la plus proche
 

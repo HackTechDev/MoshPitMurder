@@ -22,6 +22,7 @@ Le fichier `.gdignore` masque ce dossier dans l'éditeur Godot et l'exclut des e
 | `bodies` | Fouille, cabines, traces de sang, faux ivrogne, slam |
 | `crowd_life` | Personnalités, amis, soupçon, panique contagieuse, file d'attente, wall of death |
 | `tricks` | Pièges, meurtre silencieux, canette, changement de tenue, costume |
+| `patrol` | Silhouette, radio, patrouilles, faux témoignage, policier fan |
 | `carry`, `hide` | Porter un corps, headbang, cachettes |
 | `sprites`, `band` | Animations des personnages et du groupe |
 | `bands` | Chansons du dossier `bands/` : lecture, reprise, fichiers refusés |

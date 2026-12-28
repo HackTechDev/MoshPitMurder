@@ -25,6 +25,8 @@ class BodyReport:
 var _pending_chasers: Array[float] = []
 ## Temps restant avant l'arrivée du policier chargé des corps, négatif si aucun.
 var _pending_collector: float = -1.0
+## Temps restant avant l'arrivée de chaque patrouille.
+var _pending_patrols: Array[float] = []
 var _reports: Array[BodyReport] = []
 ## Dernier endroit où un témoin a vu le tueur.
 var _killer_position: Vector2
@@ -36,6 +38,11 @@ func _physics_process(delta: float) -> void:
 		if _pending_chasers[i] <= 0.0:
 			_pending_chasers.remove_at(i)
 			_spawn_officer(Officer.Mode.CHASE)
+	for i: int in range(_pending_patrols.size() - 1, -1, -1):
+		_pending_patrols[i] -= delta
+		if _pending_patrols[i] <= 0.0:
+			_pending_patrols.remove_at(i)
+			_spawn_officer(Officer.Mode.PATROL)
 	if _pending_collector >= 0.0:
 		_pending_collector -= delta
 		if _pending_collector < 0.0:
@@ -82,6 +89,54 @@ func is_reported(body: Npc) -> bool:
 func remove_body(body: Npc) -> void:
 	_reports.erase(_find_report(body))
 	body.queue_free()
+	add_patrol()
+
+
+## Un corps de plus : une patrouille vient surveiller le festival, sans savoir qui chercher.
+func add_patrol() -> void:
+	if _pending_patrols.size() + count_patrols() >= stats.max_patrols:
+		return
+	_pending_patrols.append(stats.arrival_delay)
+	AudioManager.play(&"siren")
+
+
+func count_patrols() -> int:
+	return _get_officers().filter(
+		func(officer: Officer) -> bool: return officer.is_patrol
+	).size()
+
+
+## Faux témoignage du joueur : les poursuivants, ou un policier, vont voir à « decoy ».
+func report_decoy(decoy: Vector2) -> void:
+	if not is_killer_identified():
+		report_body(null, decoy)
+		return
+	_killer_position = decoy
+	for officer: Officer in _get_officers():
+		officer.hear_sighting(decoy)
+
+
+## Endroit où la police croit que le tueur se trouve.
+func get_believed_position() -> Vector2:
+	var best: Officer = _get_best_chaser()
+	return best.last_seen_position if best != null else _killer_position
+
+
+## Part du temps restant avant que le dernier poursuivant n'abandonne, de 1 à 0.
+func get_pursuit_ratio() -> float:
+	var best: Officer = _get_best_chaser()
+	return best.get_pursuit_ratio() if best != null and _pending_chasers.is_empty() else 1.0
+
+
+## Poursuivant qui abandonnera le dernier, ou null.
+func _get_best_chaser() -> Officer:
+	var best: Officer = null
+	for officer: Officer in _get_officers():
+		if officer.mode != Officer.Mode.CHASE:
+			continue
+		if best == null or officer.get_pursuit_ratio() > best.get_pursuit_ratio():
+			best = officer
+	return best
 
 
 ## Le joueur a changé d'apparence : sa description ne vaut plus rien.
@@ -105,7 +160,7 @@ func count_chasers() -> int:
 ## Temps avant la prochaine arrivée, négatif si aucun policier n'est attendu.
 func get_next_arrival() -> float:
 	var next: float = _pending_collector
-	for time: float in _pending_chasers:
+	for time: float in _pending_chasers + _pending_patrols:
 		next = time if next < 0.0 else minf(next, time)
 	return next
 
@@ -143,6 +198,7 @@ func _spawn_officer(mode: Officer.Mode) -> void:
 	var officer: Officer = officer_scene.instantiate()
 	officer.stats = stats
 	officer.mode = mode
+	officer.is_patrol = mode == Officer.Mode.PATROL
 	officer.dispatcher = self
 	officer.position = exit_point.global_position
 	officer.exit_position = exit_point.global_position

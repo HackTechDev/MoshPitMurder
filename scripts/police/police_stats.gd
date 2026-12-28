@@ -44,6 +44,21 @@ extends Resource
 ## Durée des recherches avant d'abandonner la poursuite, une fois la trace perdue.
 @export_range(0.0, 120.0, 0.5, "suffix:s") var search_duration: float = 10.0
 
+## Temps entre deux messages radio d'un policier qui voit le tueur, et portée du message.
+@export_range(0.1, 30.0, 0.1, "suffix:s") var radio_interval: float = 1.0
+@export_range(0.0, 1000.0, 1.0, "suffix:px") var radio_range: float = 400.0
+
+@export_group("Patrouilles")
+## Chaque corps trouvé ajoute une patrouille permanente, jusqu'à ce nombre.
+@export_range(0, 20) var max_patrols: int = 2
+## Pause entre deux trajets.
+@export_range(0.0, 60.0, 0.5, "suffix:s") var patrol_pause: float = 2.0
+
+@export_group("Policier fan")
+## Probabilité, à chaque morceau, qu'un policier sans rien à faire aille headbanguer.
+@export_range(0.0, 1.0, 0.05) var fan_chance: float = 0.35
+@export_range(0.0, 60.0, 0.5, "suffix:s") var fan_duration: float = 8.0
+
 @export_group("Ramassage")
 @export_range(0.0, 400.0, 1.0, "suffix:px/s") var walk_speed: float = 60.0
 @export_range(1.0, 100.0, 1.0, "suffix:px") var collect_distance: float = 16.0

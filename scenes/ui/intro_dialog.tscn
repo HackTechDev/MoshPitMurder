@@ -87,7 +87,7 @@ offset_top = 220.0
 offset_right = 140.0
 offset_bottom = 301.0
 theme_override_constants/line_spacing = 3
-text = "Flèches ou ZQSD\nEspace / A\nE\nC / T\nF, à l'arrêt\nR / Échap"
+text = "Flèches ou ZQSD\nEspace / A\nE\nC / T / V\nF, à l'arrêt\nR / Échap"
 
 [node name="Actions" type="Label" parent="Panel"]
 offset_left = 146.0
@@ -95,7 +95,7 @@ offset_top = 220.0
 offset_right = 416.0
 offset_bottom = 301.0
 theme_override_constants/line_spacing = 3
-text = "Se déplacer\nTuer au contact / Étrangler dans le dos\nPorter ou cacher un corps, utiliser un objet\nLancer une canette / Changer de tenue\nHeadbang : se fondre dans le public\nRecommencer / Quitter"
+text = "Se déplacer\nTuer au contact / Étrangler dans le dos\nPorter ou cacher un corps, utiliser un objet\nLancer une canette / Changer de tenue / Faux appel\nHeadbang : se fondre dans le public\nRecommencer / Quitter"
 
 [node name="Start" type="Button" parent="Panel"]
 offset_left = 170.0

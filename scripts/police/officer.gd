@@ -7,7 +7,7 @@ extends CharacterBody2D
 
 signal player_reached
 
-enum Mode { CHASE, COLLECT, LEAVE, INVESTIGATE, SEARCH_SPOT }
+enum Mode { CHASE, COLLECT, LEAVE, INVESTIGATE, SEARCH_SPOT, PATROL, ENJOY }
 
 ## Écart à partir duquel le chemin est recalculé vers une cible mobile, en pixels.
 const REPATH_DISTANCE: float = 4.0
@@ -18,6 +18,8 @@ const REPATH_DISTANCE: float = 4.0
 
 var mode: Mode = Mode.COLLECT
 var dispatcher: PoliceDispatcher
+## Vrai s'il reste surveiller le festival au lieu de repartir.
+var is_patrol: bool = false
 ## Endroit par lequel le policier repart.
 var exit_position: Vector2
 ## Direction du regard (normalisée). Le policier arrive par le bas de l'écran.
@@ -35,6 +37,10 @@ var _search_position: Vector2
 var _search_time_left: float = 0.0
 ## Cachette que le policier va fouiller.
 var _spot: HidingSpot
+## Temps restant à headbanguer, et dernier morceau pour lequel il s'est posé la question.
+var _fan_time_left: float = 0.0
+var _fan_song: int = 0
+var _radio_time_left: float = 0.0
 var _stuck_time: float = 0.0
 var _time_to_next_look: float = 0.0
 var _last_progress_position: Vector2
@@ -46,16 +52,19 @@ var _last_progress_position: Vector2
 func _ready() -> void:
 	_agent.target_position = global_position
 	_last_progress_position = global_position
+	_search_position = global_position
 	if mode == Mode.CHASE:
 		_start_chase()
 
 
 func _physics_process(delta: float) -> void:
 	velocity = Vector2.ZERO
-	if mode != Mode.CHASE and _sees_killer():
+	_radio_time_left = maxf(_radio_time_left - delta, 0.0)
+	# Devant la scène, il ne voit plus rien d'autre.
+	if mode not in [Mode.CHASE, Mode.ENJOY] and _sees_killer():
 		last_seen_position = get_tree().get_first_node_in_group(&"player").global_position
 		_start_chase()
-	if mode != Mode.CHASE:
+	if mode not in [Mode.CHASE, Mode.ENJOY]:
 		_look_for_bodies(delta)
 	match mode:
 		Mode.CHASE:
@@ -68,6 +77,10 @@ func _physics_process(delta: float) -> void:
 			_investigate(delta)
 		Mode.SEARCH_SPOT:
 			_search_spot(delta)
+		Mode.PATROL:
+			_patrol(delta)
+		Mode.ENJOY:
+			_enjoy(delta)
 	_sprite.play_action(_get_action(), facing, velocity.length())
 
 
@@ -94,6 +107,8 @@ func get_vision_edge(ray_count: int) -> PackedVector2Array:
 func _get_action() -> StringName:
 	if velocity != Vector2.ZERO:
 		return &"walk"
+	if mode == Mode.ENJOY and _fan_time_left < stats.fan_duration:
+		return &"headbang"
 	return &"collect" if _collect_time > 0.0 else &"idle"
 
 
@@ -147,6 +162,7 @@ func _chase(delta: float) -> void:
 		if not player.is_headbanging() or distance <= stats.recognition_distance:
 			_searching = false
 			last_seen_position = player.global_position
+			_share_sighting()
 			_walk_towards(last_seen_position, stats.chase_speed)
 			# Il garde le joueur à l'œil, même quand le chemin fait un détour.
 			facing = global_position.direction_to(player.global_position)
@@ -175,6 +191,28 @@ func is_watching_player() -> bool:
 	var player: Player = get_tree().get_first_node_in_group(&"player")
 	var distance: float = global_position.distance_to(player.global_position)
 	return mode == Mode.CHASE and _can_spot(player, distance)
+
+
+## Un collègue, un témoin ou un farceur dit où se trouve le tueur.
+func hear_sighting(seen_at: Vector2) -> void:
+	if mode == Mode.CHASE and not is_watching_player():
+		_searching = false
+		last_seen_position = seen_at
+
+
+## Part du temps de recherche restant avant l'abandon, de 1 à 0.
+func get_pursuit_ratio() -> float:
+	return _search_time_left / maxf(stats.search_duration, 0.01) if _searching else 1.0
+
+
+func _share_sighting() -> void:
+	if _radio_time_left > 0.0:
+		return
+	_radio_time_left = stats.radio_interval
+	for officer: Officer in get_tree().get_nodes_in_group(&"officers"):
+		var distance: float = global_position.distance_to(officer.global_position)
+		if officer != self and distance <= stats.radio_range:
+			officer.hear_sighting(last_seen_position)
 
 
 ## Abandonne la poursuite.
@@ -209,7 +247,9 @@ func _pick_search_position() -> void:
 func _collect(delta: float) -> void:
 	var report: PoliceDispatcher.BodyReport = dispatcher.get_next_report()
 	if report == null:
-		mode = Mode.LEAVE
+		_look_time_left = 0.0
+		_pick_search_position()
+		mode = Mode.PATROL if is_patrol else Mode.LEAVE
 		return
 	if global_position.distance_to(report.position) > stats.collect_distance:
 		_collect_time = 0.0
@@ -271,6 +311,7 @@ func _search_spot(delta: float) -> void:
 	mode = Mode.COLLECT
 	if _spot.has_body():
 		_spot.take_body()
+		dispatcher.add_patrol()
 		AudioManager.play(&"whistle")
 
 
@@ -316,10 +357,59 @@ func _leave() -> void:
 	if dispatcher.get_next_report() != null:
 		mode = Mode.COLLECT
 		return
+	if _starts_enjoying():
+		return
 	if _is_at(exit_position):
 		queue_free()
 		return
 	_walk_towards(exit_position, stats.walk_speed)
+
+
+## Se promène au hasard et surveille, tant qu'aucun corps n'est signalé.
+func _patrol(delta: float) -> void:
+	if dispatcher.get_next_report() != null:
+		mode = Mode.COLLECT
+		return
+	if _starts_enjoying():
+		return
+	_look_time_left -= delta
+	if _look_time_left > 0.0:
+		return
+	if _is_at(_search_position) or not _walk_towards(_search_position, stats.walk_speed):
+		_look_time_left = stats.patrol_pause
+		_pick_search_position()
+
+
+## Une fois par morceau, il peut craquer et rejoindre la fosse.
+func _starts_enjoying() -> bool:
+	if not ConcertManager.is_song_playing() or _fan_song == ConcertManager.get_song_number():
+		return false
+	_fan_song = ConcertManager.get_song_number()
+	if randf() >= stats.fan_chance:
+		return false
+	var pit: CrowdZone = get_tree().get_first_node_in_group(
+		CrowdZone.group_name(CrowdZone.Kind.PIT)
+	)
+	_search_position = NavigationUtils.random_reachable_point_in(
+		_agent.get_navigation_map(), global_position, pit.get_global_rect()
+	)
+	_fan_time_left = stats.fan_duration
+	mode = Mode.ENJOY
+	return true
+
+
+## Il rejoint la fosse et headbangue face à la scène, jusqu'à ce que son devoir le rattrape.
+func _enjoy(delta: float) -> void:
+	if not ConcertManager.is_song_playing():
+		mode = Mode.COLLECT
+		return
+	if _fan_time_left == stats.fan_duration and not _is_at(_search_position):
+		if _walk_towards(_search_position, stats.walk_speed):
+			return
+	facing = Vector2.UP
+	_fan_time_left -= delta
+	if _fan_time_left <= 0.0:
+		mode = Mode.COLLECT
 
 
 func _is_at(target: Vector2) -> bool:

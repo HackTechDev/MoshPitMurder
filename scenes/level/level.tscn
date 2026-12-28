@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/intro_dialog.tscn" id="16_intro"]
 [ext_resource type="PackedScene" path="res://scenes/level/sound_desk.tscn" id="17_desk"]
 [ext_resource type="PackedScene" path="res://scenes/level/amp_trap.tscn" id="18_amp_trap"]
+[ext_resource type="PackedScene" path="res://scenes/police/killer_ghost.tscn" id="19_ghost"]
 [ext_resource type="PackedScene" path="res://scenes/level/cable_trap.tscn" id="18_cable_trap"]
 [ext_resource type="PackedScene" path="res://scenes/level/poison_trap.tscn" id="18_poison_trap"]
 [ext_resource type="PackedScene" path="res://scenes/level/mascot_costume.tscn" id="18_mascot_costume"]
@@ -196,6 +197,9 @@ stats = ExtResource("9_police_stats")
 officer_scene = ExtResource("10_officer")
 entities = NodePath("../Entities")
 exit_point = NodePath("../ExitPoint")
+
+[node name="KillerGhost" parent="." node_paths=PackedStringArray("dispatcher") instance=ExtResource("19_ghost")]
+dispatcher = NodePath("../PoliceDispatcher")
 
 [node name="DebugOverlay" type="Node2D" parent="."]
 editor_description = "Affichage de debug, activé par F1 en jeu."

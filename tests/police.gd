@@ -4,6 +4,8 @@ func load_level() -> void:
 	await wait(20)
 	ents = current_scene.get_node("Entities"); p = ents.get_node("Player")
 	root.get_node("ConcertManager")._time_left = 1e9
+	load("res://resources/police_stats.tres").fan_chance = 0.0 # testé à part, dans patrol.gd
+	load("res://resources/police_stats.tres").max_patrols = 0
 func fresh() -> void:
 	get_tree().paused=false
 	get_tree().reload_current_scene(); await load_level()

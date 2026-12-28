@@ -28,6 +28,7 @@ Tout repose sur l'alternance entre morceaux et silences :
 | E | Porter, poser ou cacher un corps ; se servir d'un objet du décor |
 | C | Lancer une canette pour attirer les curieux |
 | T (près d'un corps) | Changer de tenue, une fois par partie |
+| V (à l'arrêt) | Faux témoignage, une fois par partie : envoyer la police à l'autre bout du festival |
 | F (maintenue, à l'arrêt) | Headbang : se fondre dans le public |
 | R | Recommencer |
 | Échap | Quitter |
