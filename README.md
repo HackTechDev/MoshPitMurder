@@ -1,0 +1,76 @@
+<h1><img src="docs/images/logo.png" alt="Mosh Pit Murder"></h1>
+
+Un jeu d'infiltration en pixel art, vu de dessus, dans un festival de metal. Vous êtes le tueur caché dans le public : éliminez vos dix cibles sans vous faire arrêter. Humour noir et violence de dessin animé.
+
+![Le festival vu de dessus : le groupe sur scène, le public dans la fosse, le bar à gauche et les toilettes à droite](docs/images/concert.webp)
+
+## Le principe
+
+Tout repose sur l'alternance entre morceaux et silences :
+
+- **Morceau (40 s)** : le public est dans la fosse et personne n'entend les meurtres. Il suffit de ne pas être vu.
+- **Silence (15 s)** : la foule part au bar et aux toilettes, et chaque meurtre s'entend.
+
+| | |
+|---|---|
+| ![Quatre témoins lèvent les bras autour du tueur et de sa victime](docs/images/meurtre.webp) | ![Le tueur porte un corps devant une benne](docs/images/cachette.webp) |
+| **Évitez les témoins.** Qui vous voit s'enfuit, puis appelle la police. Rattrapez-le avant la fin de son appel. | **Cachez les corps.** Dans une benne, une cabine de toilettes ou une caisse de matériel. |
+| ![Trois policiers courent derrière le tueur](docs/images/poursuite.webp) | ![La foule se presse au bar pendant un silence](docs/images/silence.webp) |
+| **Semez la police.** Elle court là où elle vous a vu, cherche, puis abandonne. | **Ayez l'air normal.** De loin, un policier ne reconnaît pas un spectateur qui secoue la tête. |
+
+## Les touches
+
+| Touche | Action |
+|---|---|
+| Flèches ou ZQSD | Se déplacer |
+| Espace | Tuer une personne au contact |
+| E | Porter, poser ou cacher un corps |
+| F (maintenue, à l'arrêt) | Headbang : se fondre dans le public |
+| R | Recommencer |
+| Échap | Quitter |
+| F1 | Debug : cônes de vision, états et rayon d'audition |
+
+![La fenêtre de départ rappelle le contexte, le but et les touches](docs/images/depart.webp)
+
+## Lancer le jeu
+
+Il faut [Godot 4.7](https://godotengine.org/download). Ouvrez `project.godot` dans l'éditeur et appuyez sur F5, ou, en ligne de commande :
+
+```
+git clone https://github.com/HackTechDev/MoshPitMurder.git
+cd MoshPitMurder
+godot --import
+godot
+```
+
+`godot` désigne ici votre exécutable Godot.
+
+## Ajouter vos chansons
+
+Copiez vos MP3 dans le dossier `bands`, puis créez-y un fichier `bands.json` :
+
+```json
+{
+	"groupes": [
+		{
+			"nom": "Mon groupe",
+			"chansons": ["morceau1.mp3", "morceau2.mp3"]
+		}
+	]
+}
+```
+
+Elles remplacent les extraits fournis avec le jeu. Dans la version exportée, ce dossier est à côté de l'exécutable. La version web ne peut pas le lire.
+
+## Exporter et tester
+
+Ces scripts sont prévus pour Linux. Indiquez votre exécutable dans la variable `GODOT_BIN` ; les exports demandent aussi les modèles d'exportation de Godot.
+
+```
+export GODOT_BIN=/chemin/vers/godot
+tools/export_linux.sh      # dans build/linux/, avec le dossier bands/
+tools/export_web.sh        # dans build/web/
+tests/run_tests.sh         # tests automatiques
+```
+
+Voir aussi [les tests](tests/README.md) et [les idées d'amélioration](IMPROVEMENTS.md).

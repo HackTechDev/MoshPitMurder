@@ -32,6 +32,7 @@ scripts/  autoload/ characters/ player/ npc/ police/ level/ ui/
 resources/
 assets/   sprites/ tiles/ props/ ui/ audio/
 bands/    chansons du joueur : MP3 et bands.json (contenu ignoré par git, joint à l'export Linux)
+docs/     captures du README
 tests/    tests automatiques (voir tests/README.md)
 tools/    exports, mise à jour du site (../MoshPitMurder_website), génération des graphismes et des sons
 ```
