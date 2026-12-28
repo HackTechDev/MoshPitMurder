@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/intro_dialog.gd" id="1_dialog"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel.png" id="2_panel"]
+[ext_resource type="FontFile" path="res://assets/ui/font_title.fnt" id="3_title"]
+
+[node name="IntroDialog" type="CanvasLayer"]
+process_mode = 3
+layer = 5
+visible = false
+script = ExtResource("1_dialog")
+
+[node name="Shade" type="ColorRect" parent="."]
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.05, 0.03, 0.07, 0.55)
+
+[node name="Panel" type="NinePatchRect" parent="."]
+offset_left = 100.0
+offset_top = 24.0
+offset_right = 540.0
+offset_bottom = 344.0
+texture = ExtResource("2_panel")
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="Title" type="Label" parent="Panel"]
+offset_top = 10.0
+offset_right = 440.0
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(1, 0.35, 0.3, 1)
+theme_override_fonts/font = ExtResource("3_title")
+theme_override_font_sizes/font_size = 50
+text = "Mosh Pit Murder"
+horizontal_alignment = 1
+
+[node name="ContextTitle" type="Label" parent="Panel"]
+offset_left = 24.0
+offset_top = 68.0
+offset_right = 416.0
+offset_bottom = 79.0
+theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
+theme_override_constants/line_spacing = 3
+text = "Le contexte"
+
+[node name="Context" type="Label" parent="Panel"]
+offset_left = 24.0
+offset_top = 82.0
+offset_right = 416.0
+offset_bottom = 121.0
+theme_override_constants/line_spacing = 3
+text = "Un festival de metal, de la bière tiède et un public survolté. Parmi les festivaliers se cache un tueur : vous."
+autowrap_mode = 2
+
+[node name="GoalTitle" type="Label" parent="Panel"]
+offset_left = 24.0
+offset_top = 116.0
+offset_right = 416.0
+offset_bottom = 127.0
+theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
+theme_override_constants/line_spacing = 3
+text = "Le but"
+
+[node name="Goal" type="Label" parent="Panel"]
+offset_left = 24.0
+offset_top = 130.0
+offset_right = 416.0
+offset_bottom = 197.0
+theme_override_constants/line_spacing = 3
+text = "Éliminez les cibles marquées d'un masque orange, sans être arrêté.\nPendant un morceau, personne n'entend les meurtres. Pendant un silence, tout s'entend !\nÉvitez les témoins et cachez les corps."
+autowrap_mode = 2
+
+[node name="KeysTitle" type="Label" parent="Panel"]
+offset_left = 24.0
+offset_top = 206.0
+offset_right = 416.0
+offset_bottom = 217.0
+theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
+theme_override_constants/line_spacing = 3
+text = "Les touches"
+
+[node name="Keys" type="Label" parent="Panel"]
+offset_left = 24.0
+offset_top = 220.0
+offset_right = 140.0
+offset_bottom = 287.0
+theme_override_constants/line_spacing = 3
+text = "Flèches ou ZQSD\nEspace\nE\nF, à l'arrêt\nR / Échap"
+
+[node name="Actions" type="Label" parent="Panel"]
+offset_left = 146.0
+offset_top = 220.0
+offset_right = 416.0
+offset_bottom = 287.0
+theme_override_constants/line_spacing = 3
+text = "Se déplacer\nTuer une personne au contact\nPorter, poser ou cacher un corps\nHeadbang : se fondre dans le public\nRecommencer / Quitter"
+
+[node name="Start" type="Button" parent="Panel"]
+offset_left = 170.0
+offset_top = 292.0
+offset_right = 270.0
+offset_bottom = 311.0
+text = "Commencer"

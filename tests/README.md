@@ -18,6 +18,7 @@ Le fichier `.gdignore` masque ce dossier dans l'éditeur Godot et l'exclut des e
 | `trail` | Corps déplacé ou inaccessible, poursuite perdue puis abandonnée |
 | `nooks` | Aucun recoin où la police ne peut pas atteindre le joueur |
 | `settings` | Réglages qui dépendent les uns des autres |
+| `intro` | Fenêtre de départ : contexte, but et touches |
 | `carry`, `hide` | Porter un corps, headbang, cachettes |
 | `sprites`, `band` | Animations des personnages et du groupe |
 | `audio` | Musique, foule et bruitages (déclenchement, pas qualité sonore) |

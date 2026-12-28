@@ -1,4 +1,4 @@
-# Jeu d'infiltration dans un festival Metal (titre à définir)
+# Mosh Pit Murder : jeu d'infiltration dans un festival Metal
 
 ## Concept
 Jeu 2D en pixel art, vue de dessus 3/4, dans l'esprit de Party Hard. Le joueur incarne un tueur
@@ -27,21 +27,25 @@ Univers, personnages, noms de groupes et graphismes doivent être originaux.
 
 ## Arborescence
 ```
-scenes/   player/ npc/ level/ ui/
-scripts/  autoload/ player/ npc/ level/ ui/
+scenes/   player/ npc/ police/ level/ ui/
+scripts/  autoload/ characters/ player/ npc/ police/ level/ ui/
 resources/
-assets/   sprites/ tiles/ audio/
+assets/   sprites/ tiles/ props/ ui/ audio/
+tests/    tests automatiques (voir tests/README.md)
+tools/    exports, mise à jour du site (../MoshPitMurder_website), génération des graphismes et des sons
 ```
 
 ## Prototype : la petite scène
 Un seul écran : une scène, une fosse, un bar, des toilettes, une sortie.
-Graphismes provisoires : rectangles colorés de 16x24. Pas de pixel art définitif à ce stade.
+Graphismes en pixel art et sons déjà en place, générés par les scripts de `tools/`.
+Aucun recoin de 16 px ou moins où le joueur peut entrer : la police ne peut pas l'y suivre.
 
 ### Joueur (`CharacterBody2D`)
 - Déplacement 8 directions
 - Tuer : au contact, avec un délai de récupération
 - Porter / poser un corps : vitesse réduite, très suspect si vu
 - Headbang : paraît innocent, à l'arrêt uniquement
+- Cacher un corps dans une cachette (cabine, benne, caisse) : il disparaît pour de bon
 
 ### PNJ (`CharacterBody2D` + `NavigationAgent2D`), 30 au départ
 Machine à états, un script par état :
@@ -64,8 +68,12 @@ Machine à états, un script par état :
 
 ### Police
 - Arrive par la sortie 10 s après la fin d'un appel
-- Tueur identifié : poursuite, arrestation au contact
-- Tueur non identifié : ramasse le corps, puis repart
+- Ne sait que ce qu'elle voit et ce qu'on lui a signalé (dernier endroit connu)
+- Tueur identifié : poursuite, arrestation au contact ; trace perdue : recherche, puis abandon
+- Tueur non identifié : va là où le corps a été vu, le ramasse, puis repart
+
+### Début de partie
+- Fenêtre avec le contexte, le but et les touches, une seule fois par lancement du jeu
 
 ### Fin de partie
 - Victoire : 10 cibles marquées éliminées
@@ -85,4 +93,4 @@ S'arrêter après chaque étape pour que je teste.
 7. Touche de debug (F1) : cônes de vision, états et rayons d'audition
 
 ## Hors prototype (ne pas développer sans demande)
-Pogo, pièges, sécurité, secouristes, autres niveaux, scénario, pixel art définitif, menus, sauvegarde.
+Pogo, pièges, sécurité, secouristes, autres niveaux, scénario, menus, sauvegarde.

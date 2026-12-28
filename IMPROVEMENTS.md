@@ -69,7 +69,6 @@ C'est ce qui distingue le jeu : les idées de cette partie devraient passer avan
 | Idée | Intérêt | Effort |
 |---|---|---|
 | ★ **Impact des meurtres** : arrêt sur image très bref, légère secousse, éclaboussure. | Rend l'action principale plus satisfaisante | S |
-| ★ **Premiers pas expliqués** : les touches affichées pendant les premières secondes. | On peut faire essayer le jeu sans rester à côté | S |
 | **Ambiance lumineuse** : projecteurs pendant les morceaux, éclairage terne pendant les silences. | La phase se lit sans regarder la jauge | M |
 | **Réglage du volume** : musique et bruitages, dans la fenêtre ouverte par Échap. | Attendu par tous les joueurs | S |
 | **Manette** : le jeu s'y prête bien. | Confort | S |
@@ -83,11 +82,11 @@ Ces points se règlent sans programmer, dans `resources/` ou dans l'inspecteur.
 - **Silences** : 15 s suffisent-elles à gêner le joueur, ou attend-il simplement le morceau suivant ?
 - **Attente** : si le plus sûr est de ne rien faire, il faudra une limite, par exemple un nombre de morceaux.
 - **Police** : 10 s avant l'arrivée laissent-elles le temps de réagir sans rendre l'alerte anodine ?
+- **Poursuite** : 10 s de recherches avant d'abandonner, est-ce trop facile à attendre ?
 - **Headbang** : est-il assez utile pour que l'on pense à s'en servir ?
 
 ## 8. Côté technique
 
 | Idée | Intérêt | Effort |
 |---|---|---|
-| **Nom du jeu** : `CLAUDE.md` indique encore « titre à définir ». | Mosh Pit Murder semble déjà choisi | S |
 | **Droits de la chanson** : vérifier les conditions de Suno avant toute publication. | Évite une mauvaise surprise | S |
