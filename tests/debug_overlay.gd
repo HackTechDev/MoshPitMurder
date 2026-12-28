@@ -7,6 +7,7 @@ func _initialize() -> void:
 	change_scene_to_file("res://scenes/level/level.tscn"); await load_level()
 	var ov = current_scene.get_node("DebugOverlay")
 	ok("caché au départ", not ov.visible)
+	current_scene._game_over=true # le videur ne met pas fin au test
 	await key(KEY_F1); ok("F1 affiche", ov.visible)
 	await wait(1200); await snap("shot7a")
 	root.get_node("ConcertManager")._time_left=0.0; await wait(60)

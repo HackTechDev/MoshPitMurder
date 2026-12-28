@@ -22,6 +22,8 @@ extends Resource
 ## Temps entre deux bousculades pendant un pogo, et longueur de chacune.
 @export_range(0.1, 5.0, 0.05, "suffix:s") var mosh_interval: float = 0.45
 @export_range(1.0, 200.0, 1.0, "suffix:px") var mosh_distance: float = 30.0
+## Durée de la charge d'un wall of death, avant que le pogo ne devienne désordonné.
+@export_range(0.0, 20.0, 0.1, "suffix:s") var charge_duration: float = 3.0
 ## Part des PNJ qui vont au bar pendant un silence.
 @export_range(0.0, 1.0, 0.05) var bar_ratio: float = 0.5
 ## Part des PNJ qui vont aux toilettes pendant un silence.
@@ -56,6 +58,12 @@ extends Resource
 ## Distance à laquelle le PNJ peut ouvrir une cabine.
 @export_range(1.0, 100.0, 1.0, "suffix:px") var toilet_reach: float = 16.0
 
+## Nombre de personnes qui font la queue devant une même cabine.
+@export_range(0, 20) var max_queue: int = 3
+@export_range(1.0, 60.0, 1.0, "suffix:px") var queue_spacing: float = 14.0
+## Attente maximale avant d'abandonner.
+@export_range(0.0, 120.0, 0.5, "suffix:s") var queue_patience: float = 12.0
+
 @export_group("Traces de sang")
 ## Probabilité qu'un PNJ qui voit une trace décide de la suivre.
 @export_range(0.0, 1.0, 0.05) var trail_chance: float = 0.35
@@ -80,6 +88,41 @@ extends Resource
 @export_group("Appel à la police")
 @export_range(0.0, 60.0, 0.1, "suffix:s") var call_duration: float = 4.0
 
+@export_group("Soupçon")
+## Soupçon par seconde quand le joueur traîne près d'un corps au sol. À 100, il est démasqué.
+@export_range(0.0, 200.0, 1.0) var body_suspicion: float = 28.0
+## Soupçon par seconde quand le joueur suit quelqu'un de près.
+@export_range(0.0, 200.0, 1.0) var follow_suspicion: float = 14.0
+## Soupçon oublié par seconde.
+@export_range(0.0, 200.0, 1.0) var suspicion_decay: float = 7.0
+## À partir de ce soupçon, le PNJ surveille le joueur et le montre.
+@export_range(0.0, 100.0, 1.0) var suspicion_warning: float = 40.0
+
+@export_group("Panique contagieuse")
+## Pendant un silence, un témoin qui crie fait fuir ses voisins dans ce rayon.
+@export_range(0.0, 640.0, 1.0, "suffix:px") var contagion_radius: float = 60.0
+
+@export_group("Amis")
+## Temps avant de s'inquiéter d'un ami disparu.
+@export_range(0.0, 300.0, 1.0, "suffix:s") var friend_worry_delay: float = 18.0
+## Probabilité de rejoindre son ami plutôt que de flâner au hasard.
+@export_range(0.0, 1.0, 0.05) var friend_follow_chance: float = 0.6
+@export_range(1.0, 200.0, 1.0, "suffix:px") var friend_distance: float = 24.0
+
+@export_group("Videur")
+@export_range(0.0, 400.0, 1.0, "suffix:px/s") var tackle_speed: float = 82.0
+@export_range(1.0, 100.0, 1.0, "suffix:px") var tackle_distance: float = 13.0
+## Durée de poursuite après avoir perdu le tueur de vue.
+@export_range(0.0, 60.0, 0.5, "suffix:s") var tackle_memory: float = 4.0
+
+@export_group("Influenceur")
+## Durée de l'appel par rapport aux autres : il est déjà en direct.
+@export_range(0.05, 2.0, 0.05) var influencer_call_factor: float = 0.5
+
 @export_group("Apparence")
+@export var lines: NpcLines
+@export var bouncer_look: Texture2D
+@export var influencer_look: Texture2D
+@export var drunk_look: Texture2D
 ## Planches de personnages, tirées au hasard. Voir CharacterSprite pour leur disposition.
 @export var looks: Array[Texture2D] = []

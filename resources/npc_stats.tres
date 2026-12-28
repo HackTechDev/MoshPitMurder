@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="NpcStats" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="NpcStats" format=3]
 
 [ext_resource type="Script" path="res://scripts/npc/npc_stats.gd" id="1_stats"]
 [ext_resource type="Texture2D" path="res://assets/sprites/fan_01.png" id="look_01"]
@@ -9,6 +9,10 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/fan_06.png" id="look_06"]
 [ext_resource type="Texture2D" path="res://assets/sprites/fan_07.png" id="look_07"]
 [ext_resource type="Texture2D" path="res://assets/sprites/fan_08.png" id="look_08"]
+[ext_resource type="Resource" path="res://resources/npc_lines.tres" id="lines"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fan_bouncer.png" id="bouncer"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fan_influencer.png" id="influencer"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fan_drunk.png" id="drunk"]
 
 [resource]
 script = ExtResource("1_stats")
@@ -36,4 +40,8 @@ investigate_distance = 24.0
 noise_reaction_time = 0.6
 investigate_duration = 2.0
 call_duration = 4.0
+lines = ExtResource("lines")
+bouncer_look = ExtResource("bouncer")
+influencer_look = ExtResource("influencer")
+drunk_look = ExtResource("drunk")
 looks = Array[Texture2D]([ExtResource("look_01"), ExtResource("look_02"), ExtResource("look_03"), ExtResource("look_04"), ExtResource("look_05"), ExtResource("look_06"), ExtResource("look_07"), ExtResource("look_08")])

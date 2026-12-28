@@ -12,6 +12,11 @@ extends CharacterBody2D
 ## Doit dépasser l'intervalle de vision des PNJ, sinon des témoins le manqueraient.
 @export_range(0.1, 5.0, 0.05, "suffix:s") var murder_visible_duration: float = 0.4
 
+@export_group("Soupçon")
+## Distance à laquelle le joueur paraît suivre quelqu'un, et durée avant que cela se remarque.
+@export_range(0.0, 200.0, 1.0, "suffix:px") var follow_distance: float = 26.0
+@export_range(0.0, 60.0, 0.5, "suffix:s") var follow_delay: float = 2.5
+
 @export_group("Pogo")
 ## Vitesse ajoutée par les bousculades dans la fosse.
 @export_range(0.0, 400.0, 1.0, "suffix:px/s") var shove_speed: float = 50.0
@@ -42,6 +47,8 @@ var _carried_body: Npc
 var _cooldown_left: float = 0.0
 var _murder_time_left: float = 0.0
 var _trail: BloodTrail
+var _followed: Npc
+var _follow_time: float = 0.0
 var _shove: Vector2 = Vector2.ZERO
 var _shove_time_left: float = 0.0
 
@@ -59,6 +66,7 @@ func _physics_process(delta: float) -> void:
 	if direction != Vector2.ZERO:
 		_facing = direction.normalized()
 
+	_update_follow(delta)
 	_cooldown_left = maxf(_cooldown_left - delta, 0.0)
 	_murder_time_left = maxf(_murder_time_left - delta, 0.0)
 	if Input.is_action_just_pressed("carry"):
@@ -84,6 +92,18 @@ func _physics_process(delta: float) -> void:
 func is_incriminated() -> bool:
 	# Dans la mêlée d'un pogo, un coup de couteau passe inaperçu.
 	return is_carrying() or (_is_murdering() and not is_moshing())
+
+
+## Soupçon par seconde que le joueur inspire à ce témoin, sans preuve. Nul s'il headbangue.
+func get_suspicion_rate(witness: Npc) -> float:
+	if _headbanging:
+		return 0.0
+	var body: Npc = _find_body_in_reach()
+	if body != null and not body.is_disguised:
+		return witness.stats.body_suspicion
+	if _follow_time >= follow_delay and _followed != witness:
+		return witness.stats.follow_suspicion
+	return 0.0
 
 
 ## Corps qui accuse le joueur : celui qu'il porte, sinon sa dernière victime.
@@ -306,3 +326,29 @@ func _get_shove(delta: float) -> Vector2:
 		_shove_time_left = shove_interval
 		_shove = Vector2.from_angle(randf() * TAU) * shove_speed
 	return _shove
+
+
+## Mesure depuis combien de temps le joueur marche derrière la même personne.
+func _update_follow(delta: float) -> void:
+	var still_close: bool = (
+		is_instance_valid(_followed)
+		and not _followed.is_dead()
+		and _followed.is_moving()
+		and velocity != Vector2.ZERO
+		and global_position.distance_to(_followed.global_position) <= follow_distance
+	)
+	if still_close:
+		_follow_time += delta
+		return
+	_follow_time = 0.0
+	_followed = null
+	if velocity == Vector2.ZERO:
+		return
+	for npc: Npc in get_tree().get_nodes_in_group(&"npcs"):
+		if (
+			not npc.is_dead()
+			and npc.is_moving()
+			and global_position.distance_to(npc.global_position) <= follow_distance
+		):
+			_followed = npc
+			return

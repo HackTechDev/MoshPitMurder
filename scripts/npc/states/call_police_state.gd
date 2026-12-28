@@ -7,6 +7,10 @@ var _time_left: float = 0.0
 
 func enter() -> void:
 	_time_left = npc.stats.call_duration
+	if npc.role == Npc.Role.INFLUENCER:
+		_time_left *= npc.stats.influencer_call_factor
+	elif npc.role == Npc.Role.DRUNK:
+		npc.say(&"drunk_call")
 	npc.stop()
 	npc.idle_action = &"phone"
 	AudioManager.play(&"phone")
@@ -35,6 +39,10 @@ func on_noise_heard(_source: Vector2) -> void:
 
 
 func _report() -> void:
+	# Personne ne croit l'ivrogne.
+	if npc.role == Npc.Role.DRUNK:
+		npc.killer_identified = false
+		return
 	var dispatcher: PoliceDispatcher = get_tree().get_first_node_in_group(&"police_dispatcher")
 	if npc.killer_identified:
 		npc.killer_identified = false

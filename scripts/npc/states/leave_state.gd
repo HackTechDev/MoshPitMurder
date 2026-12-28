@@ -4,6 +4,7 @@ extends NpcState
 
 
 func enter() -> void:
+	npc.say(&"leave")
 	npc.move_to(get_tree().get_first_node_in_group(&"exit").global_position)
 
 

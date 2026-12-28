@@ -15,18 +15,6 @@ Rien de ce qui suit n'est développé : c'est une réserve d'idées à trier.
 4. **Score de fin de partie** : peu d'effort, et une raison de recommencer.
 5. **Pogo ou slam** : l'idée la plus propre à ce jeu, une fois les règles solides.
 
-## 3. Donner de la vie à la foule
-
-| Idée | Intérêt | Effort |
-|---|---|---|
-| ★ **PNJ particuliers** : l'ivrogne que personne ne croit, le videur (HP) qui poursuit, l'influenceur qui filme tout. | Il faut observer avant d'agir | L |
-| **Groupes d'amis** : un PNJ dont l'ami disparaît part à sa recherche. | Isoler une cible devient un vrai problème | M |
-| **Soupçon progressif** : courir après quelqu'un ou rester près d'un corps inquiète, avant l'identification. | Moins de tout ou rien | M |
-| **Panique contagieuse** : un témoin qui crie pendant un silence fait fuir ses voisins. | Des scènes de chaos, parfois utiles | M |
-| **Répliques en bulles** : « C'est du faux sang ? », « Il fait un coma, laisse-le ». | De l'humour à peu de frais | S |
-| **File d'attente aux toilettes** : pendant un silence, les PNJ font la queue devant les cabines. | Des cibles immobiles, mais beaucoup de témoins | M |
-| **Wall of death** : la fosse s'ouvre en deux, puis se referme. | Un corps laissé au milieu devient invisible, ou très visible | L |
-
 ## 4. Plus de façons de tuer, et de s'en sortir
 
 | Idée | Intérêt | Effort |

@@ -7,12 +7,22 @@ signal died
 ## Le PNJ est rentré chez lui.
 signal left
 
+## Personnalités : l'ivrogne n'est pas cru, le videur poursuit, l'influenceur est en direct.
+enum Role { NORMAL, DRUNK, BOUNCER, INFLUENCER }
+
 @export var stats: NpcStats
 ## Hauteur à laquelle le corps est porté, à bout de bras.
 @export var carried_sprite_offset: Vector2 = Vector2(0.0, -22.0)
 
 ## Direction du regard (normalisée).
 var facing: Vector2 = Vector2.DOWN
+var role: Role = Role.NORMAL
+## Ami du PNJ, ou null. Il s'inquiète de sa disparition.
+var friend: Npc
+## De 0 à 100 : à 100, le PNJ est sûr d'avoir trouvé le tueur.
+var suspicion: float = 0.0
+## Vrai si le PNJ fuit sans savoir pourquoi, entraîné par les cris d'un autre.
+var is_following_panic: bool = false
 ## Dernier endroit où le PNJ a vu le tueur.
 var threat_position: Vector2
 ## Vrai si le PNJ sait qui est le tueur et ne l'a pas encore dénoncé.
@@ -54,6 +64,10 @@ var _running: bool = false
 ## Temps avant de changer d'activité, négatif si aucun changement n'est prévu.
 var _activity_delay: float = -1.0
 var _stuck_time: float = 0.0
+## Temps avant de partir à la recherche de l'ami disparu, négatif si tout va bien.
+var _worry_delay: float = -1.0
+var _worry_position: Vector2
+var _line_time_left: float = 0.0
 var _last_progress_position: Vector2
 
 @onready var _agent: NavigationAgent2D = $NavigationAgent2D
@@ -63,6 +77,7 @@ var _last_progress_position: Vector2
 @onready var _blood: Sprite2D = $Blood
 @onready var _target_marker: Sprite2D = $TargetMarker
 @onready var _status_icon: Sprite2D = $StatusIcon
+@onready var _line_label: Label = $Line
 
 
 func _ready() -> void:
@@ -73,6 +88,7 @@ func _ready() -> void:
 	_vision.killer_seen.connect(_on_killer_seen)
 	_vision.body_seen.connect(_on_body_seen)
 	_vision.blood_seen.connect(_on_blood_seen)
+	_vision.player_watched.connect(_on_player_watched)
 	_vision.setup(self)
 	_state_machine.state_changed.connect(_on_state_changed)
 	_state_machine.start(self)
@@ -84,6 +100,8 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_update_activity(delta)
+	_update_suspicion(delta)
+	_update_worry(delta)
 	_state_machine.physics_update(delta)
 	if _moving and _agent.is_navigation_finished():
 		_moving = false
@@ -102,14 +120,19 @@ func _physics_process(delta: float) -> void:
 	_agent.velocity = desired_velocity
 
 
-func move_to(target: Vector2, running: bool = false) -> void:
+## « speed » remplace la vitesse habituelle si elle est positive.
+func move_to(target: Vector2, running: bool = false, speed: float = 0.0) -> void:
 	_running = running
 	_current_speed = stats.panic_speed if running else _walk_speed
+	if speed > 0.0:
+		_current_speed = speed
 	_agent.max_speed = _current_speed
+	# Une cible qui bouge à peine ne remet pas à zéro la détection de blocage.
+	if not _moving or _agent.target_position.distance_to(target) > stats.stuck_distance:
+		_stuck_time = 0.0
+		_last_progress_position = global_position
 	_agent.target_position = target
 	_moving = true
-	_stuck_time = 0.0
-	_last_progress_position = global_position
 
 
 func move_to_zone(kind: CrowdZone.Kind) -> void:
@@ -146,6 +169,41 @@ func is_stuck() -> bool:
 	return _moving and _stuck_time >= stats.stuck_timeout
 
 
+func can_see(target: Vector2) -> bool:
+	return _vision.can_see(target)
+
+
+func set_role(new_role: Role) -> void:
+	role = new_role
+	match role:
+		Role.BOUNCER:
+			_sprite.sheet = stats.bouncer_look
+		Role.INFLUENCER:
+			_sprite.sheet = stats.influencer_look
+		Role.DRUNK:
+			_sprite.sheet = stats.drunk_look
+
+
+## Lie deux amis, dans les deux sens.
+func befriend(other: Npc) -> void:
+	friend = other
+	other.friend = self
+
+
+## Dit parfois une réplique liée à la situation.
+func say(situation: StringName) -> void:
+	if stats.lines == null or randf() >= stats.lines.chance:
+		return
+	var speaking: int = get_tree().get_nodes_in_group(&"speaking_npcs").size()
+	var text: String = stats.lines.pick(situation)
+	if text.is_empty() or speaking >= stats.lines.max_visible:
+		return
+	add_to_group(&"speaking_npcs")
+	_line_label.text = text
+	_line_label.show()
+	_line_time_left = stats.lines.duration
+
+
 func face_towards(target: Vector2) -> void:
 	if not target.is_equal_approx(global_position):
 		facing = global_position.direction_to(target)
@@ -160,6 +218,7 @@ func change_state(state_name: NodePath) -> void:
 func resume_routine() -> void:
 	_activity_delay = -1.0
 	wander_in_toilets = false
+	is_following_panic = false
 	var roll: float = randf()
 	if ConcertManager.is_over():
 		change_state(^"Leave")
@@ -210,6 +269,11 @@ func is_available() -> bool:
 	return not is_dead() and _state_machine.current_state.follows_concert
 
 
+## Vrai si le PNJ n'a pas encore réagi au tueur.
+func is_calm() -> bool:
+	return not is_dead() and not killer_identified
+
+
 ## Vrai si le PNJ est pris dans un pogo : il ne remarque plus rien.
 func is_moshing() -> bool:
 	return ConcertManager.is_pogo() and CrowdZone.contains(
@@ -226,7 +290,27 @@ func leave() -> void:
 ## Appelée par le tueur.
 func die() -> void:
 	change_state(^"Dead")
+	_hide_line()
+	if is_instance_valid(friend):
+		friend.worry_about(global_position)
 	died.emit()
+
+
+## L'ami du PNJ ne donne plus signe de vie : il ira voir là où il l'a laissé.
+func worry_about(last_position: Vector2) -> void:
+	friend = null
+	if not is_dead():
+		_worry_delay = stats.friend_worry_delay
+		_worry_position = last_position
+
+
+## Entend un témoin crier : il fuit aussi, sans savoir qui est le tueur.
+func catch_panic(source: Vector2) -> void:
+	if not is_available():
+		return
+	is_following_panic = true
+	threat_position = source
+	change_state(^"Panic")
 
 
 ## Assoit ce corps au bar, comme s'il cuvait.
@@ -313,24 +397,88 @@ func _on_concert_phase_changed() -> void:
 	_activity_delay = randf() * stats.max_activity_delay
 
 
+## Soupçon : le joueur a un comportement étrange, sans preuve.
+func _on_player_watched(player: Player, elapsed: float) -> void:
+	if role == Role.DRUNK or killer_identified or not is_available():
+		return
+	var before: float = suspicion
+	suspicion += player.get_suspicion_rate(self) * elapsed
+	if suspicion >= 100.0:
+		suspicion = 0.0
+		_on_killer_seen(player)
+	elif suspicion >= stats.suspicion_warning:
+		threat_position = player.global_position
+		if before < stats.suspicion_warning:
+			say(&"suspicion")
+
+
+func _update_suspicion(delta: float) -> void:
+	if _line_time_left > 0.0:
+		_line_time_left -= delta
+		if _line_time_left <= 0.0:
+			_hide_line()
+	if suspicion <= 0.0:
+		return
+	suspicion = maxf(suspicion - stats.suspicion_decay * delta, 0.0)
+	_update_status_icon()
+
+
+func _update_worry(delta: float) -> void:
+	if _worry_delay < 0.0:
+		return
+	_worry_delay -= delta
+	if _worry_delay >= 0.0:
+		return
+	if not is_available():
+		# Il a autre chose à faire : il y repensera plus tard.
+		_worry_delay = 1.0
+		return
+	inspected_body = null
+	investigate_position = _worry_position
+	change_state(^"Investigate")
+	say(&"friend")
+
+
+func _hide_line() -> void:
+	_line_label.hide()
+	remove_from_group(&"speaking_npcs")
+
+
+func _update_status_icon() -> void:
+	var icon: NpcState.StatusIcon = _state_machine.current_state.status_icon
+	if icon == NpcState.StatusIcon.NONE and suspicion >= stats.suspicion_warning:
+		icon = NpcState.StatusIcon.QUESTION
+	_status_icon.visible = icon != NpcState.StatusIcon.NONE
+	if _status_icon.visible:
+		_status_icon.frame = icon
+
+
 func _on_killer_seen(killer: Player) -> void:
+	is_following_panic = false
 	threat_position = killer.global_position
 	# Le témoin sait déjà que la victime est morte : il ne la « découvrira » pas ensuite.
 	var body: Npc = killer.get_incriminating_body()
 	# Aucun corps si le tueur vient tout juste de le cacher.
 	if body != null and body not in known_bodies:
 		known_bodies.append(body)
-	_state_machine.current_state.on_killer_seen()
+	if role == Role.BOUNCER and is_calm():
+		change_state(^"Tackle")
+	elif role == Role.INFLUENCER and is_calm():
+		# Déjà en direct : il témoigne tout de suite, sans fuir.
+		killer_identified = true
+		say(&"film")
+		change_state(^"CallPolice")
+	else:
+		_state_machine.current_state.on_killer_seen()
 
 
 func _on_body_seen(body: Npc) -> void:
+	say(&"body")
 	_state_machine.current_state.on_body_seen(body)
 
 
-func _on_state_changed(state: NpcState) -> void:
-	_status_icon.visible = state.status_icon != NpcState.StatusIcon.NONE
-	if _status_icon.visible:
-		_status_icon.frame = state.status_icon
+func _on_state_changed(_state: NpcState) -> void:
+	_update_status_icon()
 
 
 func _on_blood_seen(drop: BloodDrop) -> void:

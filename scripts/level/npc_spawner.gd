@@ -6,6 +6,14 @@ signal crowd_spawned(npcs: Array[Npc])
 
 @export var npc_scene: PackedScene
 @export_range(0, 200) var npc_count: int = 30
+@export_group("Personnalités")
+@export_range(0, 200) var drunk_count: int = 2
+@export_range(0, 200) var bouncer_count: int = 1
+@export_range(0, 200) var influencer_count: int = 1
+## Nombre de paires d'amis.
+@export_range(0, 100) var friend_pairs: int = 6
+@export_group("")
+
 ## Parent des PNJ, trié en Y.
 @export var entities: Node2D
 ## Point de référence : les PNJ apparaissent là d'où l'on peut le rejoindre.
@@ -29,7 +37,28 @@ func _ready() -> void:
 		npc.position = NavigationUtils.random_reachable_point(map, exit_point.global_position)
 		entities.add_child(npc)
 		npcs.append(npc)
+	_assign_roles(npcs)
 	crowd_spawned.emit(npcs)
+
+
+## Les personnalités sont données à partir de la fin : les cibles sont au début de la liste.
+func _assign_roles(npcs: Array[Npc]) -> void:
+	var index: int = npcs.size() - 1
+	var counts: Dictionary[Npc.Role, int] = {
+		Npc.Role.DRUNK: drunk_count,
+		Npc.Role.BOUNCER: bouncer_count,
+		Npc.Role.INFLUENCER: influencer_count,
+	}
+	for role: Npc.Role in counts:
+		for i: int in counts[role]:
+			if index >= 0:
+				npcs[index].set_role(role)
+				index -= 1
+	# Un ami sur deux est une cible, tant qu'il y en a.
+	for i: int in friend_pairs:
+		if index > i:
+			npcs[i].befriend(npcs[index])
+			index -= 1
 
 
 ## Le serveur de navigation ne prend le niveau en compte qu'après quelques frames.

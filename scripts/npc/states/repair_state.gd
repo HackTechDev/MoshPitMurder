@@ -8,6 +8,7 @@ var _time_left: float = 0.0
 func enter() -> void:
 	_time_left = npc.stats.repair_duration
 	npc.move_to(npc.investigate_position)
+	npc.say(&"repair")
 
 
 func exit() -> void:

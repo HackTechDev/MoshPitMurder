@@ -5,6 +5,8 @@ extends Node2D
 
 ## Le joueur est vu en train de tuer ou de porter un corps.
 signal killer_seen(killer: Player)
+## Le joueur est visible sans rien faire d'accablant. « elapsed » : temps depuis le dernier regard.
+signal player_watched(player: Player, elapsed: float)
 signal body_seen(body: Npc)
 signal blood_seen(drop: BloodDrop)
 
@@ -54,6 +56,12 @@ func _check() -> void:
 	if player != null and player.is_incriminated() and can_see(player.global_position):
 		killer_seen.emit(player)
 		return
+	if (
+		player != null
+		and player.get_suspicion_rate(_npc) > 0.0
+		and can_see(player.global_position)
+	):
+		player_watched.emit(player, _npc.stats.vision_interval)
 	for body: Npc in get_tree().get_nodes_in_group(&"bodies"):
 		# Un corps porté se voit avec son porteur ; au-dessus de la fosse, personne n'y croit.
 		if body.is_carried or body in _npc.known_bodies or not can_see(body.global_position):

@@ -76,6 +76,8 @@ func _get_concert_text(seconds: int) -> String:
 		return "Fin du concert"
 	if ConcertManager.is_pogo():
 		return "Pogo !  %d s" % seconds
+	if ConcertManager.is_wall_of_death():
+		return "Wall of death !"
 	if ConcertManager.is_solo():
 		return "Solo de batterie !"
 	if ConcertManager.is_last_silence():

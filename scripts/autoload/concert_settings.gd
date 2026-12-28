@@ -25,6 +25,11 @@ extends Resource
 @export_range(0.0, 1.0, 0.05) var pogo_start: float = 0.45
 @export_range(0.0, 60.0, 0.5, "suffix:s") var pogo_duration: float = 9.0
 
+## Probabilité qu'un pogo commence par un wall of death.
+@export_range(0.0, 1.0, 0.05) var wall_chance: float = 0.4
+## Durée pendant laquelle la fosse s'ouvre en deux, juste avant le pogo.
+@export_range(0.0, 30.0, 0.5, "suffix:s") var wall_duration: float = 5.0
+
 @export_group("Solo de batterie")
 ## Probabilité d'un solo pendant un silence.
 @export_range(0.0, 1.0, 0.05) var solo_chance: float = 0.5

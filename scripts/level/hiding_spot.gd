@@ -21,6 +21,8 @@ enum Hint { ARROW, KEY }
 
 ## PNJ qui occupe la cabine, ou null.
 var user: Npc
+## PNJ qui font la queue, du premier au dernier.
+var queue: Array[Npc] = []
 
 var _body_count: int = 0
 
@@ -47,6 +49,10 @@ func has_body() -> bool:
 func take_body() -> void:
 	_body_count = maxi(_body_count - 1, 0)
 	_update_fill()
+
+
+func has_queue_room(max_queue: int) -> bool:
+	return queue.size() <= max_queue
 
 
 func get_front_position() -> Vector2:

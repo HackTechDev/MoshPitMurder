@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="NpcLines" format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/npc_lines.gd" id="1_lines"]
+
+[resource]
+script = ExtResource("1_lines")
+lines = Dictionary[StringName, PackedStringArray]({
+&"body": PackedStringArray("C'est du faux sang ?", "Il a trop bu, lui.", "Euh... Monsieur ?", "Sympa, le maquillage."),
+&"drunk_body": PackedStringArray("Il fait un coma, laisse-le.", "Encore un qui a tenu deux bières."),
+&"panic": PackedStringArray("Au secours !", "Maman !", "C'est lui ! C'est lui !", "Remboursez !"),
+&"contagion": PackedStringArray("Pourquoi on court ?", "Je sais pas mais je cours !", "Aaaah !"),
+&"noise": PackedStringArray("C'était quoi, ce bruit ?", "Un solo de gorge ?", "Allo ?"),
+&"drunk_call": PackedStringArray("Allo ? Y'a un dragon !", "La police ? Une pinte, svp.", "Je l'ai vu ! Il volait !"),
+&"tackle": PackedStringArray("Toi ! Viens là !", "Pas de couteau dans la fosse !"),
+&"film": PackedStringArray("On est en live !", "Abonnez-vous, il tue !"),
+&"friend": PackedStringArray("T'es où ?", "Il devait garder ma bière.", "Kevin ?"),
+&"queue": PackedStringArray("Y'a quelqu'un ?", "C'est long, là.", "Je vais craquer."),
+&"repair": PackedStringArray("Qui a touché à ma console ?", "C'est le jack. Toujours."),
+&"suspicion": PackedStringArray("Il est louche, lui.", "Tu veux ma photo ?"),
+&"leave": PackedStringArray("Quel concert !", "J'entends plus rien.", "Demain, j'ai yoga.")
+})

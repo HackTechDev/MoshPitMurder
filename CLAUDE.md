@@ -61,6 +61,10 @@ Machine à états, un script par état :
 - Voit un meurtre : `PANIC`, puis `CALL_POLICE`, le tueur est **identifié**
 - Voit un corps : `INVESTIGATE`, puis `CALL_POLICE`, le tueur **n'est pas identifié**
 - Pendant un silence, certains entrent dans une cabine (`USE_TOILET`) et y découvrent les corps
+- Personnalités : ivrogne (personne ne le croit), videur (poursuit, `TACKLE`), influenceur (appelle
+  tout de suite) ; paires d'amis qui se cherchent
+- Soupçon : traîner près d'un corps ou suivre quelqu'un finit par démasquer le tueur
+- Panique contagieuse pendant un silence ; répliques dans `resources/npc_lines.tres`
 - Un témoin éliminé avant la fin de son appel annule cet appel
 
 ### Concert (autoload `ConcertManager`)

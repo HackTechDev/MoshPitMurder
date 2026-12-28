@@ -20,6 +20,7 @@ var _song_number: int = 1
 var _song_count: int = SETTINGS.song_count
 var _encore_played: bool = false
 var _over: bool = false
+var _wall_planned: bool = false
 var _solo_planned: bool = false
 var _solo_active: bool = false
 
@@ -95,6 +96,17 @@ func is_pogo() -> bool:
 	)
 
 
+## Vrai quand la fosse s'ouvre en deux, juste avant un pogo.
+func is_wall_of_death() -> bool:
+	var start: float = SETTINGS.pogo_start - SETTINGS.wall_duration / get_phase_duration()
+	return (
+		_song_playing
+		and _wall_planned
+		and _song.energy >= SETTINGS.pogo_energy
+		and _is_in_window(start, SETTINGS.wall_duration)
+	)
+
+
 ## Vrai pendant un solo de batterie, qui couvre le bruit au milieu d'un silence.
 func is_solo() -> bool:
 	return _solo_active
@@ -145,6 +157,7 @@ func get_hearing_radius() -> float:
 func _start_song() -> void:
 	_song_playing = true
 	_solo_active = false
+	_wall_planned = randf() < SETTINGS.wall_chance
 	_song_number += 1
 	_song = song_provider.call() if song_provider.is_valid() else SongInfo.new()
 	_time_left = get_phase_duration()

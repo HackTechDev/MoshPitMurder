@@ -5,7 +5,7 @@ set -uo pipefail
 TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$TESTS_DIR")"
 GODOT_BIN="${GODOT_BIN:-/home/util01/JEUX/GODOT/Godot_v4.7.2-stable_linux.x86_64}"
-ALL_TESTS=(audio band bands bodies bot carry close concert cop debug_overlay ear hide intro kill nooks police quit_dialog settings sprites trail ui)
+ALL_TESTS=(audio band bands bodies bot carry close concert cop crowd_life debug_overlay ear hide intro kill nooks police quit_dialog settings sprites trail ui)
 export TEST_OUTPUT="$PROJECT_DIR/build/tests"
 
 usage() {
