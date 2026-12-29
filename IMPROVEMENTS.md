@@ -13,6 +13,23 @@ Rien de ce qui suit n'est développé : c'est une réserve d'idées à trier.
 2. **Icône et écran de démarrage** : la première image du jeu est encore celle de Godot.
 3. **Mesure de l'équilibrage** : des chiffres pour régler les trois difficultés.
 
+## 7. Nouvelles façons de tuer
+
+Idées venues d'une joueuse. Principe : chaque lieu a ses propres dangers.
+
+| Idée | Intérêt | Effort |
+|---|---|---|
+| ★ **Pousser quelqu'un** : action contextuelle, dans le dos d'une personne proche d'un danger. | Base de tous les dangers ci-dessous | M |
+| ★ **Feu de camp** (camping) : y pousser quelqu'un. | Le feu n'est qu'un décor | S |
+| ★ **Monte-charge ouvert** (coulisses) : y pousser quelqu'un, le corps disparaît. | Un danger propre au lieu | S |
+| ★ **Bus sur cric** (parking) : le faire retomber sur quelqu'un. | Un danger propre au lieu | S |
+| ★ **Chanteur qui glisse** (la fosse) : il embroche le premier rang avec son pied de micro. | Le plus drôle, et le plus « concert » | M |
+| **Reflet sur les objets utilisables** : les pièges se remarquent de plus loin. | On peut finir une partie sans les voir | S |
+| **Noyade** : suivre quelqu'un dans une cabine de toilettes. | Discret, le corps est déjà caché | M |
+| **Groupe électrogène et bidon d'essence** : verser une traînée, puis l'allumer. | Spectaculaire ; le feu doit se propager et faire fuir la foule | L |
+| **Armes à usage unique** : pied de micro, guitare, bouteille, chacune avec un défaut. | Varie le couteau sans le remplacer | M |
+| **Piscine à l'acide** : dans un nouveau lieu, l'hôtel du groupe ou l'espace VIP. | Un cinquième lieu avec sa propre idée | L |
+
 ## 8. Équilibrage à vérifier en jouant
 
 Ces points se règlent sans programmer, dans `resources/` ou dans l'inspecteur.
