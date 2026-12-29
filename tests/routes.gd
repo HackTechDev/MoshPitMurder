@@ -38,7 +38,9 @@ func _initialize() -> void:
 	# embuscade
 	p.position=o; await wait(2); await tap("carry"); await tap("kill"); ok("personne à portée : reste caché", p.get_shelter()==c)
 	v=mk(o+Vector2(10,2),Vector2.RIGHT); await wait(3); await tap("kill"); ok("embuscade", v.is_dead() and p.get_shelter()==null); await wait(40)
-	await tap("carry"); ok("corps porté d'abord", p.is_carrying()); await tap("carry"); ok("corps dans le buisson", c.has_body() and c._sprite.frame==2 and not p.is_carrying()); await tap("carry"); ok("buisson plein : pas d'abri", p.get_shelter()==null and not p._key_hint.visible)
+	await tap("carry"); ok("corps porté d'abord", p.is_carrying()); await tap("carry"); ok("corps dans le buisson", c.has_body() and c._sprite.frame==1 and not p.is_carrying())
+	await tap("carry"); ok("caché avec un corps", p.get_shelter()==c and c._sprite.frame==3); await tap("carry"); ok("le corps y est encore", p.get_shelter()==null and c._sprite.frame==1)
+	v=mk(o,Vector2.DOWN); v.die(); await wait(2); await tap("carry"); await tap("carry"); ok("deuxième corps", c._body_count==2 and c._sprite.frame==2 and not p.is_carrying()); await tap("carry"); ok("buisson plein : pas d'abri", p.get_shelter()==null and not p._key_hint.visible)
 	# étrangler depuis le buisson
 	c=hs.get_node("BushSouthWest"); o=c.position+Vector2(0,10); p.position=o; await wait(70); await tap("carry"); v=mk(o+Vector2(10,2),Vector2.RIGHT); await wait(3); Input.action_press("silent_kill"); await wait(110); Input.action_release("silent_kill"); ok("étranglé depuis le buisson", v.is_dead() and p.get_shelter()==null)
 	# sous les yeux d'un poursuivant

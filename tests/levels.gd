@@ -19,7 +19,7 @@ func _initialize() -> void:
 			places+=s.capacity
 			var e: Vector2 = NavigationServer2D.map_get_closest_point(map,s.get_front_position())
 			if not NavigationUtils.is_reachable(map,from,e) or s.get_distance_to(e)>18 or (s.is_toilet and s.get_distance_to(e)>16): bad.append(s.name)
-		ok(nom+" : cachettes accessibles", bad.is_empty(), bad); ok(nom+" : assez de cachettes, pas trop", places>=8 and places<=(21 if nom=="level" else 16), places)
+		ok(nom+" : cachettes accessibles", bad.is_empty(), bad); ok(nom+" : assez de cachettes, pas trop", places>=8 and places<=(27 if nom=="level" else 16), places)
 		bad=[]
 		for s in get_tree().get_nodes_in_group("interactables"):
 			var best := INF

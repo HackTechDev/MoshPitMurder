@@ -9,7 +9,7 @@ size = Vector2(32, 16)
 [node name="Bush" instance=ExtResource("1_base")]
 editor_description = "Buisson : on y cache un corps, ou on s'y cache soi-même. Bloque aussi la vue."
 collision_layer = 9
-capacity = 1
+capacity = 2
 can_shelter = true
 
 [node name="Sprite" parent="." index="0"]
