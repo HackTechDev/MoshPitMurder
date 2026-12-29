@@ -123,11 +123,12 @@ Vos chansons remplacent les extraits fournis avec le jeu. Dans la version export
 
 ## Exporter et tester
 
-Ces scripts sont prévus pour Linux. Indiquez votre exécutable dans la variable `GODOT_BIN` ; les exports demandent aussi les modèles d'exportation de Godot.
+Ces scripts se lancent sous Linux. Indiquez votre exécutable dans la variable `GODOT_BIN` ; les exports demandent aussi les modèles d'exportation de Godot.
 
 ```
 export GODOT_BIN=/chemin/vers/godot
 tools/export_linux.sh      # dans build/linux/, avec le dossier bands/
+tools/export_windows.sh    # dans build/windows/, avec le dossier bands/
 tools/export_web.sh        # dans build/web/
 tests/run_tests.sh         # tests automatiques
 ```
