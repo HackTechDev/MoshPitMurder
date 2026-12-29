@@ -375,6 +375,60 @@ def cable_reel(is_pulled):
     return ["".join(row) for row in c]
 
 
+FUEL_CAN = [
+    "..ooo...", ".o...oo.", "oooooooo", "orrrrrro", "orrwwrro", "orrwwrro", "orrrrrro", "orrrrrro",
+    "oooooooo",
+]
+
+
+def generator(state):
+    """Groupe électrogène avec son bidon, sans, puis carbonisé."""
+    c = canvas(38, 22)
+    for y in range(3, 19):
+        for x in range(28):
+            edge = x in (0, 27) or y in (3, 18)
+            c[y][x] = "o" if edge else "y" if y < 7 else "c" if y < 9 else "C"
+    for y in range(10, 17):
+        for x in range(3, 13):
+            c[y][x] = "k" if y % 2 else "e"
+    for y in range(10, 16):
+        for x in range(16, 25):
+            c[y][x] = "o" if x in (16, 24) or y in (10, 15) else "k"
+    c[12][18] = "l"
+    c[12][20] = "r"
+    c[13][22] = "w"
+    # Pot d'échappement et patins.
+    for y in range(0, 4):
+        c[y][4] = c[y][6] = "o"
+        c[y][5] = "e"
+    for x in (3, 4, 5, 22, 23, 24):
+        c[19][x] = c[20][x] = "o"
+    if state == 0:
+        for dy, row in enumerate(FUEL_CAN):
+            for dx, key in enumerate(row):
+                if key != ".":
+                    c[12 + dy][30 + dx] = key
+    rows = ["".join(row) for row in c]
+    if state == 2:
+        rows = [row.translate(str.maketrans("yceClrw", "Ckckkkk")) for row in rows]
+        rows = [row if y > 7 else row[:9] + "...." + row[13:] for y, row in enumerate(rows)]
+    return rows
+
+
+FUEL = [
+    "...HHHHHH.....", ".HHFFFFFFHHH..", "HHFF5FFFFFFHH.", "HFFFFFFFF4FFHH", ".HHFFFFFFFFFHH", "...HHHHFFHHH..",
+]
+
+
+def flame(phase):
+    rows = [
+        "......y.....", ".....yy...y.", "..y..yry....", "....yrry....", "....yrrry...", "...yrrrry...",
+        "...yrwwry...", "..yrwwwrry..", "..yrwwwwry..", ".yrrwwwwrry.", ".yrrwwwrrry.", "..yrrrrrry..",
+        "...yyyyyy...",
+    ]
+    return rows if phase == 0 else [row[::-1] for row in rows]
+
+
 MIC_STAND = [
     ".ooo................o.",
     "oeweoooooooooooooooooo",
@@ -425,6 +479,8 @@ def main():
              "campfire": [campfire(0), campfire(1)],
              "cable_reel": [cable_reel(False), cable_reel(True)],
              "mic_stand": [MIC_STAND], "guitar": [GUITAR], "bottle": [BOTTLE],
+             "generator": [generator(i) for i in range(3)], "fuel_can": [FUEL_CAN],
+             "fuel": [FUEL], "flame": [flame(0), flame(1)],
              "lift": [lift(False), lift(True)],
              "jacked_bus": [jacked_bus(False), jacked_bus(True)]}
     for name, frames in props.items():

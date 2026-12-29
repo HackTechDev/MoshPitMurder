@@ -30,6 +30,7 @@
 [ext_resource type="PackedScene" path="res://scenes/level/cable_trap.tscn" id="18_cable_trap"]
 [ext_resource type="PackedScene" path="res://scenes/level/poison_trap.tscn" id="18_poison_trap"]
 [ext_resource type="PackedScene" path="res://scenes/level/singer_trap.tscn" id="18_singer_trap"]
+[ext_resource type="PackedScene" path="res://scenes/level/generator.tscn" id="18_generator"]
 [ext_resource type="PackedScene" path="res://scenes/level/weapon_pickup.tscn" id="18_weapon"]
 [ext_resource type="Resource" path="res://resources/weapon_mic_stand.tres" id="24_mic_stand"]
 [ext_resource type="Resource" path="res://resources/weapon_guitar.tres" id="24_guitar"]
@@ -145,6 +146,9 @@ position = Vector2(58, 184)
 
 [node name="MascotCostume" parent="Entities" instance=ExtResource("18_mascot_costume")]
 position = Vector2(88, 24)
+
+[node name="Generator" parent="Entities" instance=ExtResource("18_generator")]
+position = Vector2(528, 312)
 
 [node name="WeaponA" parent="Entities" instance=ExtResource("18_weapon")]
 position = Vector2(420, 96)

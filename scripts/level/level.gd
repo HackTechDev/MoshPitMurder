@@ -33,6 +33,7 @@ func _ready() -> void:
 	_police_dispatcher.player_arrested.connect(_end_game.bind(false))
 	_hud.restart_requested.connect(_restart)
 	_player.struck.connect(_impact.hit)
+	_player.burned.connect(_end_game.bind(false, "Grillé !"))
 	for trap: Node in get_tree().get_nodes_in_group(&"interactables"):
 		if trap.has_signal(&"fell"):
 			trap.fell.connect(_impact.hit)

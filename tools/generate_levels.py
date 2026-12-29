@@ -111,6 +111,11 @@ def build(name, level_map, spots, positions, zones, center, weapons, root="", no
     assert count == 1
     text = re.sub(r'\[ext_resource [^\n]*id="(18_singer_trap|13_singer_dive)"\]\n', "", text)
     text = text.replace('dive_sheet = ExtResource("13_singer_dive")\n', "")
+    # Un groupe électrogène seulement là où l'on donne sa place.
+    if "Generator" not in positions:
+        text, count = re.subn(r'\[node name="Generator" .*?\n\n', "", text, flags=re.S)
+        assert count == 1
+        text = re.sub(r'\[ext_resource [^\n]*id="18_generator"\]\n', "", text)
     for node, (kind, x, y) in zip(("WeaponA", "WeaponB"), weapons):
         text = replace(text, r'(\[node name="%s" [^\n]*\n)position = [^\n]*\nweapon = [^\n]*' % node,
                        f'position = Vector2({x}, {y})\nweapon = ExtResource("24_{kind}")')
@@ -169,7 +174,8 @@ def camping():
     build("camping", m,
           cabins(rows) + [(n, "20_tent", x, y) for n, x, y in tents],
           {"SoundDesk": (272, 112), "AmpTrap": (258, 80), "CableTrap": (440, 120),
-           "PoisonTrap": (456, 42), "MascotCostume": (560, 24), "Player": (320, 280)},
+           "PoisonTrap": (456, 42), "MascotCostume": (560, 24), "Player": (320, 280),
+           "Generator": (568, 324)},
           {"Pit": (72, 90, 232, 172, 0, -1), "Bar": (388, 56, 508, 92, 0, -1),
            "Toilets": (536, 184, 600, 280, 1, 0)}, 144,
           [("guitar", 344, 256), ("bottle", 512, 88)],
@@ -229,7 +235,8 @@ def parking():
     build("parking", m,
           cabins(rows) + [(n, "20_bus", x, y) for n, x, y in buses],
           {"SoundDesk": (464, 112), "AmpTrap": (438, 84), "CableTrap": (240, 200),
-           "PoisonTrap": (88, 42), "MascotCostume": (560, 24), "Player": (376, 296)},
+           "PoisonTrap": (88, 42), "MascotCostume": (560, 24), "Player": (376, 296),
+           "Generator": (348, 192)},
           {"Pit": (232, 90, 424, 156, 0, -1), "Bar": (40, 56, 152, 92, 0, -1),
            "Toilets": (536, 88, 600, 216, 1, 0)}, 320,
           [("mic_stand", 440, 176), ("bottle", 152, 100)],

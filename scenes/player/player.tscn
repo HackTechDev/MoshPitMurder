@@ -9,6 +9,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/player_outfit.png" id="35_outfit"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player_mascot.png" id="36_mascot"]
 [ext_resource type="Texture2D" path="res://assets/ui/key_t.png" id="37_key_t"]
+[ext_resource type="PackedScene" path="res://scenes/level/fuel_spot.tscn" id="38_fuel"]
+[ext_resource type="Texture2D" path="res://assets/props/fuel_can.png" id="39_can"]
 
 [sub_resource type="RectangleShape2D" id="Shape_feet"]
 size = Vector2(12, 6)
@@ -24,6 +26,8 @@ blood_drop_scene = ExtResource("33_drop")
 can_scene = ExtResource("34_can")
 outfit_sheet = ExtResource("35_outfit")
 mascot_sheet = ExtResource("36_mascot")
+fuel_spot_scene = ExtResource("38_fuel")
+fuel_can_texture = ExtResource("39_can")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 centered = false

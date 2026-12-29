@@ -23,6 +23,7 @@ Le fichier `.gdignore` masque ce dossier dans l'éditeur Godot et l'exclut des e
 | `crowd_life` | Personnalités, amis, soupçon, panique contagieuse, file d'attente, wall of death |
 | `tricks` | Pièges, meurtre silencieux, canette, changement de tenue, costume |
 | `hazards` | Pousser quelqu'un, et les dangers propres à chaque lieu |
+| `fuel` | Bidon d'essence, traînée, feu et explosion du groupe électrogène |
 | `weapons` | Noyade, armes à usage unique, reflet sur les objets |
 | `patrol` | Silhouette, radio, patrouilles, faux témoignage, policier fan |
 | `levels` | Chaque niveau : foule, zones, cachettes et objets accessibles, arrestation |

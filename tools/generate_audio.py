@@ -400,7 +400,22 @@ def glass():
     return fade(normalize(shards) + normalize(burst), 0.001, 0.1)
 
 
+def pour():
+    """Glouglou d'un bidon que l'on vide."""
+    t = seconds(1.0)
+    glug = np.sin(2 * np.pi * (170 + 60 * np.sin(2 * np.pi * 5 * t)) * t) * (0.5 + 0.5 * np.sin(2 * np.pi * 5 * t))
+    splash = shape(np.random.default_rng(74).normal(0, 1, len(t)), band(900, 5000))
+    return fade(glug + 0.35 * normalize(splash), 0.05, 0.3)
+
+
+def explosion():
+    t = seconds(1.8)
+    boom = shape(np.random.default_rng(75).normal(0, 1, len(t)), band(30, 700)) * np.exp(-t * 3.2)
+    return place(2.2, (thud(38, 76), 0, 1.0), (normalize(boom), 0, 1.0), (crash(), 0.05, 0.3))
+
+
 EFFECTS = {
+    "pour": (pour, 0.35), "explosion": (explosion, 0.95),
     "drown": (drown, 0.35), "smash": (smash, 0.85), "glass": (glass, 0.5),
     "lift_fall": (lift_fall, 0.7),
     "burn": (burn, 0.7),

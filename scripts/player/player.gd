@@ -4,6 +4,8 @@ extends CharacterBody2D
 
 ## Coup porté à une victime, pour les effets.
 signal struck(point: Vector2)
+## Le joueur est pris dans les flammes ou dans une explosion.
+signal burned
 
 ## Vitesse de déplacement, en pixels par seconde.
 @export_range(0.0, 400.0, 1.0, "suffix:px/s") var move_speed: float = 90.0
@@ -22,6 +24,16 @@ signal struck(point: Vector2)
 
 ## Soupçon par seconde quand le joueur est couvert de sang.
 @export_range(0.0, 200.0, 1.0) var stain_suspicion: float = 18.0
+
+@export_group("Essence")
+@export var fuel_spot_scene: PackedScene
+@export var fuel_can_texture: Texture2D
+## Nombre de flaques dans un bidon, et distance entre deux.
+@export_range(1, 200) var fuel_amount: int = 34
+@export_range(1.0, 50.0, 1.0, "suffix:px") var fuel_spacing: float = 8.0
+@export_range(1.0, 100.0, 1.0, "suffix:px") var light_distance: float = 14.0
+## Soupçon par seconde quand le joueur verse l'essence.
+@export_range(0.0, 200.0, 1.0) var pour_suspicion: float = 25.0
 
 @export_group("Pogo")
 ## Vitesse ajoutée par les bousculades dans la fosse.
@@ -96,6 +108,10 @@ var _drown_time_left: float = 0.0
 ## Arme improvisée en main, ou null : le couteau.
 var _weapon: WeaponData
 var _stain_time_left: float = 0.0
+## Flaques restantes dans le bidon, zéro si le joueur n'en a pas.
+var _fuel_left: int = 0
+var _pouring: bool = false
+var _last_fuel_position: Vector2
 var _cans_left: int = 0
 var _throw_cooldown_left: float = 0.0
 var _calls_left: int = 0
@@ -159,6 +175,7 @@ func _physics_process(delta: float) -> void:
 	if is_carrying():
 		_carried_body.global_position = global_position + carry_offset
 		_bleed()
+	_update_pouring()
 	_update_stain(delta)
 	_update_weapon_sprite()
 	_outfit_hint.visible = can_change_outfit()
@@ -184,6 +201,8 @@ func get_suspicion_rate(witness: Npc) -> float:
 	var body: Npc = _find_body_in_reach()
 	if body != null and not body.is_disguised:
 		return witness.stats.body_suspicion
+	if _pouring:
+		return pour_suspicion
 	if _stain_time_left > 0.0:
 		return stain_suspicion
 	if _follow_time >= follow_delay and _followed != witness:
@@ -250,6 +269,22 @@ func set_costumed(costumed: bool) -> void:
 ## Vrai si quelqu'un est à portée, de dos, avec un danger juste derrière lui.
 func can_push() -> bool:
 	return _push_victim != null
+
+
+func take_fuel() -> void:
+	_fuel_left = fuel_amount
+
+
+func has_fuel() -> bool:
+	return _fuel_left > 0
+
+
+func is_pouring() -> bool:
+	return _pouring
+
+
+func burn() -> void:
+	burned.emit()
 
 
 func has_weapon() -> bool:
@@ -416,6 +451,10 @@ func _interact() -> void:
 		interactable.use(self)
 	elif find_occupied_toilet() != null:
 		_start_drowning(find_occupied_toilet())
+	elif has_fuel():
+		_toggle_pouring()
+	elif _find_body_in_reach() == null and find_fuel() != null:
+		_light(find_fuel())
 	else:
 		_try_pick_up()
 
@@ -496,10 +535,12 @@ func _update_stain(delta: float) -> void:
 
 ## L'arme se voit dans sa main, du côté où il regarde.
 func _update_weapon_sprite() -> void:
-	_weapon_sprite.visible = has_weapon() and _sprite.visible and not is_carrying()
+	_weapon_sprite.visible = (
+		(has_weapon() or has_fuel()) and _sprite.visible and not is_carrying()
+	)
 	if not _weapon_sprite.visible:
 		return
-	_weapon_sprite.texture = _weapon.texture
+	_weapon_sprite.texture = fuel_can_texture if has_fuel() else _weapon.texture
 	_weapon_sprite.flip_h = _facing.x < 0.0
 	_weapon_sprite.position.x = -absf(_weapon_sprite.position.x) if _facing.x < 0.0 else (
 		absf(_weapon_sprite.position.x)
@@ -622,7 +663,59 @@ func _has_contextual_action() -> bool:
 		return true
 	if not _has_free_hands() or find_interactable() != null:
 		return false
-	return find_occupied_toilet() != null or _find_body_in_reach() != null
+	if has_fuel():
+		return not _pouring
+	return (
+		find_occupied_toilet() != null or _find_body_in_reach() != null or find_fuel() != null
+	)
+
+
+## Flaque d'essence à portée, que l'on peut allumer. Null tant que le joueur tient le bidon.
+func find_fuel() -> FuelSpot:
+	if has_fuel() or not _has_free_hands():
+		return null
+	for spot: FuelSpot in get_tree().get_nodes_in_group(&"fuel_spots"):
+		if spot.is_wet() and spot.global_position.distance_to(global_position) <= light_distance:
+			return spot
+	return null
+
+
+## Commence à verser en marchant, ou jette le bidon entamé.
+func _toggle_pouring() -> void:
+	if _pouring:
+		_fuel_left = 0
+		_pouring = false
+		AudioManager.play(&"can")
+		return
+	_pouring = true
+	_pour()
+
+
+func _update_pouring() -> void:
+	if not _pouring:
+		return
+	if global_position.distance_to(_last_fuel_position) >= fuel_spacing:
+		_pour()
+
+
+func _pour() -> void:
+	var spot: Node2D = fuel_spot_scene.instantiate()
+	spot.position = position
+	get_parent().add_child(spot)
+	_last_fuel_position = global_position
+	_fuel_left -= 1
+	if _fuel_left <= 0:
+		_pouring = false
+	if _fuel_left % 6 == 0:
+		AudioManager.play(&"pour")
+
+
+## Allume la traînée : le geste se voit, comme un meurtre.
+func _light(spot: FuelSpot) -> void:
+	spot.light()
+	_last_victim = null
+	_murder_time_left = murder_visible_duration
+	AudioManager.play(&"desk")
 
 
 ## Entre dans la cabine derrière l'occupant : cela se voit, mais ne s'entend pas.

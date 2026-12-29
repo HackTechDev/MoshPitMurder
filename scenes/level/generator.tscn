@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/generator.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/props/generator.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/ui/hide_hint.png" id="3_hint"]
+
+[sub_resource type="RectangleShape2D" id="Shape_footprint"]
+size = Vector2(38, 12)
+
+[node name="Generator" type="StaticBody2D" groups=["navigation_source", "interactables", "generators"]]
+editor_description = "Groupe électrogène et son bidon d'essence. À garder loin des murs : on doit pouvoir en faire le tour."
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_sheet")
+centered = false
+offset = Vector2(-19, -21)
+hframes = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -6)
+shape = SubResource("Shape_footprint")
+
+[node name="Hint" type="Sprite2D" parent="."]
+visible = false
+z_index = 11
+texture = ExtResource("3_hint")
+centered = false
+offset = Vector2(-7, -16)
+hframes = 2
