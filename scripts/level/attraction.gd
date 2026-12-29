@@ -24,3 +24,8 @@ func release(npc: Npc) -> void:
 	var spot: Variant = _visitors.find_key(npc)
 	if spot != null:
 		_visitors.erase(spot)
+
+
+## Il n'y a plus rien à voir : personne ne vient plus.
+func close() -> void:
+	remove_from_group(&"attractions")

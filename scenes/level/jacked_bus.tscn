@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/jacked_bus.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/props/jacked_bus.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/ui/hide_hint.png" id="3_hint"]
+[ext_resource type="Script" path="res://scripts/level/attraction.gd" id="4_attraction"]
+
+[sub_resource type="RectangleShape2D" id="Shape_footprint"]
+size = Vector2(80, 24)
+
+[node name="JackedBus" type="StaticBody2D" groups=["navigation_source", "interactables"]]
+editor_description = "Bus sur cric : bloque aussi la vue. Le cric est à droite, les curieux se placent devant."
+collision_layer = 9
+collision_mask = 0
+script = ExtResource("1_script")
+use_distance = 18.0
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_sheet")
+centered = false
+offset = Vector2(-40, -46)
+hframes = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -12)
+shape = SubResource("Shape_footprint")
+
+[node name="Hint" type="Sprite2D" parent="."]
+visible = false
+z_index = 11
+texture = ExtResource("3_hint")
+centered = false
+offset = Vector2(-7, -16)
+hframes = 2
+
+[node name="Attraction" type="Marker2D" parent="." groups=["attractions"]]
+position = Vector2(0, -12)
+script = ExtResource("4_attraction")
+spots = PackedVector2Array(-30, 22, -8, 22, 14, 22)

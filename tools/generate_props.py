@@ -295,6 +295,70 @@ def bus(fill):
     return ["".join(row) for row in c]
 
 
+def lift(is_up):
+    """Monte-charge de scène, au ras du sol : cage ouverte sur le noir, ou plateau remonté."""
+    c = canvas(48, 26)
+    for y in range(26):
+        for x in range(48):
+            border = min(x, 47 - x, y, 25 - y)
+            if border == 0:
+                c[y][x] = "o"
+            elif border < 4:
+                c[y][x] = "y" if (x + y) // 4 % 2 else "k"
+            elif border == 4:
+                c[y][x] = "o"
+            elif is_up:
+                c[y][x] = "C" if (x - 5) % 10 == 9 else "e" if y == 5 else "c"
+            else:
+                # Paroi du fond éclairée, puis le noir.
+                c[y][x] = "c" if y < 7 else "C" if y < 10 else "o"
+    if is_up:
+        for y, row in ((11, "..BB...B."), (12, ".BBBBb.."), (13, "bBBbBBB.b"), (14, "..bBBb")):
+            for x, key in enumerate(row):
+                if key != ".":
+                    c[y][19 + x] = key
+    else:
+        # Câbles de levage.
+        for y in range(5, 14):
+            c[y][15] = c[y][32] = "e"
+    return ["".join(row) for row in c]
+
+
+def jacked_bus(has_fallen):
+    """Bus en réparation : soulevé par un cric à droite, puis retombé."""
+    recolor = str.maketrans({"b": "1", "B": "2", "k": "f"})
+    body = [row.translate(recolor) for row in bus(0)]
+    # Roue de droite démontée.
+    for y in range(29, 40):
+        row = list(body[y])
+        for x in range(57, 70):
+            row[x] = "." if y > 35 else "o"
+        body[y] = "".join(row)
+    lift_height = 0 if has_fallen else 6
+    c = canvas(96, 46)
+    for y, row in enumerate(body):
+        for x, key in enumerate(row):
+            if key != ".":
+                c[y + 6 - lift_height][x] = key
+    if has_fallen:
+        jack = ["....................", "...oooooo...........", "..oyyoyyyoooo.......", "..oooooooeeeooo....."]
+        x0, y0 = 76, 42
+    else:
+        jack = ["oooooo..........", ".oyyo.........oo", ".oyyo.......ooeo", ".oyyo.....ooeeo.", ".oyyooooooeeoo..",
+                ".oyyoeeeeeoo....", ".oyyoooooo......", "oyyyyo..........", "oyyyyyo.........", "ooooooo........."]
+        x0, y0 = 70, 36
+    for dy, row in enumerate(jack):
+        for dx, key in enumerate(row):
+            if key != "." and x0 + dx < 96:
+                c[y0 + dy][x0 + dx] = key
+    # Roue démontée, posée contre le flanc.
+    if not has_fallen:
+        return ["".join(row) for row in c]
+    for x, y in ((3, 45), (9, 44), (72, 45), (58, 44), (64, 45)):
+        c[y][x] = "3"
+    return ["".join(row) for row in c]
+
+
 def campfire(phase):
     rows = [
         "........................", "...........y............", "..........yy.....y......",
@@ -316,7 +380,9 @@ def main():
              "fuse_box": [FUSE_BOX, FUSE_BOX_ON], "pint": [PINT, PINT_POISONED],
              "costume": [COSTUME], "puddle": [puddle(0), puddle(1), puddle(2)],
              "tent": [tent(i) for i in range(3)], "bus": [bus(i) for i in range(3)],
-             "campfire": [campfire(0), campfire(1)]}
+             "campfire": [campfire(0), campfire(1)],
+             "lift": [lift(False), lift(True)],
+             "jacked_bus": [jacked_bus(False), jacked_bus(True)]}
     for name, frames in props.items():
         write_png(target / f"{name}.png", sheet(frames))
     print(f"{len(props)} objets dessinés dans {target}")

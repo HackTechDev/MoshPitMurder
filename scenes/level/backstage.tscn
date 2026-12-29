@@ -30,6 +30,7 @@
 [ext_resource type="PackedScene" path="res://scenes/level/cable_trap.tscn" id="18_cable_trap"]
 [ext_resource type="PackedScene" path="res://scenes/level/poison_trap.tscn" id="18_poison_trap"]
 [ext_resource type="PackedScene" path="res://scenes/level/mascot_costume.tscn" id="18_mascot_costume"]
+[ext_resource type="PackedScene" path="res://scenes/level/stage_lift.tscn" id="20_stage_lift"]
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_level"]
 outlines = Array[PackedVector2Array]([PackedVector2Array(0, 0, 640, 0, 640, 360, 0, 360)])
@@ -140,6 +141,9 @@ position = Vector2(104, 42)
 
 [node name="MascotCostume" parent="Entities" instance=ExtResource("18_mascot_costume")]
 position = Vector2(32, 184)
+
+[node name="StageLift" parent="Entities" instance=ExtResource("20_stage_lift")]
+position = Vector2(384, 252)
 
 [node name="Player" type="CharacterBody2D" parent="Entities" instance=ExtResource("2_qkmgm")]
 position = Vector2(320, 280)

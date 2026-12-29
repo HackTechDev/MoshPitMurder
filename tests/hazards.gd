@@ -12,6 +12,8 @@ func _initialize() -> void:
 	cm = root.get_node("ConcertManager")
 	await campfire()
 	await puddle()
+	await lift()
+	await bus()
 	quit()
 func campfire() -> void:
 	await open("camping"); var fire = ents.get_node("Campfire"); var o: Vector2 = fire.position
@@ -41,3 +43,18 @@ func puddle() -> void:
 	await open("level"); var c = ents.get_node("CableTrap"); var o: Vector2 = c.get_puddle_center()
 	p.position=o+Vector2(-44,0); var v := blind(o+Vector2(-34,0),Vector2.RIGHT); await wait(3); ok("flaque sans courant : rien", not p.can_push())
 	c.use(p); await wait(100); ok("sous tension : on peut pousser", p.can_push()); await tap("carry"); await wait(30); ok("électrocuté", v.is_dead() and not get_tree().paused)
+func lift() -> void:
+	await open("backstage"); var l = ents.get_node("StageLift"); var o: Vector2 = l.get_node("Attraction").global_position; var rs = root.get_node("GameSession").run
+	p.position=o+Vector2(-44,3); var v := blind(o+Vector2(-34,2),Vector2.RIGHT); v.died.connect(rs.add_kill.bind(v)); await wait(3); ok("monte-charge : on peut pousser", p.can_push()); await snap("lift_open")
+	var before: int = rs.innocents_killed+rs.targets_killed; await tap("carry"); await wait(45); await snap("lift_up")
+	ok("disparu, mais compté", not is_instance_valid(v) and rs.innocents_killed+rs.targets_killed==before+1 and get_tree().get_nodes_in_group("bodies").is_empty())
+	ok("pas une cachette pour le score", rs.bodies_hidden==0 and p.get_incriminating_body()==null)
+	v=blind(o+Vector2(-34,2),Vector2.RIGHT); p.position=o+Vector2(-44,3); await wait(60); ok("plateau remonté : rien", not p.can_push() and l._sprite.frame==1); await wait(1500); ok("puis rouvert", p.can_push() and l._sprite.frame==0)
+	v.free(); for d in [[Vector2(44,3),Vector2(34,2)],[Vector2(0,-33),Vector2(0,-23)]]:
+		p.position=o+d[0]; v=blind(o+d[1],-d[1].normalized()); await wait(3); ok("place %s" % d[1], p.can_push()); v.free()
+func bus() -> void:
+	await open("parking"); var b = ents.get_node("JackedBus"); var o: Vector2 = b.position; var a = b.get_node("Attraction")
+	var v := blind(a.global_position+a.spots[1],Vector2.UP); var w := blind(o+Vector2(-10,50),Vector2.DOWN); p.position=o+Vector2(-10,30); await wait(3); ok("bus : pas utilisable de face", p.find_interactable()==null)
+	p.position=o+Vector2(50,6); await wait(3); ok("cric à portée", p.find_interactable()==b); await snap("bus_jacked"); await tap("carry"); ok("pas tout de suite", not v.is_dead()); await wait(50); await snap("bus_fallen")
+	ok("écrase le curieux, pas le voisin", v.is_dead() and not w.is_dead() and b._sprite.frame==1); ok("une seule fois", p.find_interactable()==null and not a.is_in_group("attractions"))
+	p.position=v.position+Vector2(0,8); await wait(2); ok("corps à portée", p._find_body_in_reach()==v)

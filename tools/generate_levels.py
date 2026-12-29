@@ -196,7 +196,10 @@ def backstage():
           {"SoundDesk": (232, 232), "AmpTrap": (602, 90), "CableTrap": (160, 216),
            "PoisonTrap": (104, 42), "MascotCostume": (32, 184), "Player": (320, 280)},
           {"Pit": (392, 90, 572, 136, 0, -1), "Bar": (56, 56, 168, 100, 0, -1),
-           "Toilets": (536, 184, 600, 312, 1, 0)}, 480)
+           "Toilets": (536, 184, 600, 312, 1, 0)}, 480,
+          resources=scene("stage_lift"),
+          nodes='[node name="StageLift" parent="Entities" instance=ExtResource("20_stage_lift")]\n'
+                "position = Vector2(384, 252)\n\n")
 
 
 def parking():
@@ -212,15 +215,16 @@ def parking():
         for y in range(11, 20):
             m.ground[x, y] = (9, 3)
     m.fill(33, 5, 39, 14, TILES)
-    buses = [("Bus1", 120, 224), ("Bus2", 120, 304), ("Bus3", 432, 224), ("Bus4", 520, 304),
-             ("Bus5", 272, 264)]
+    buses = [("Bus1", 120, 224), ("Bus2", 120, 304), ("Bus3", 432, 224), ("Bus4", 520, 304)]
     build("parking", m,
           cabins(rows) + [(n, "20_bus", x, y) for n, x, y in buses],
           {"SoundDesk": (464, 112), "AmpTrap": (438, 84), "CableTrap": (240, 200),
            "PoisonTrap": (88, 42), "MascotCostume": (560, 24), "Player": (376, 296)},
           {"Pit": (232, 90, 424, 156, 0, -1), "Bar": (40, 56, 152, 92, 0, -1),
            "Toilets": (536, 88, 600, 216, 1, 0)}, 320,
-          resources=scene("bus"))
+          resources=scene("bus") + scene("jacked_bus"),
+          nodes='[node name="JackedBus" parent="Entities" instance=ExtResource("20_jacked_bus")]\n'
+                "position = Vector2(272, 264)\n\n")
 
 
 if __name__ == "__main__":

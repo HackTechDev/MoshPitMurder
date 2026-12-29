@@ -31,6 +31,7 @@
 [ext_resource type="PackedScene" path="res://scenes/level/poison_trap.tscn" id="18_poison_trap"]
 [ext_resource type="PackedScene" path="res://scenes/level/mascot_costume.tscn" id="18_mascot_costume"]
 [ext_resource type="PackedScene" path="res://scenes/level/bus.tscn" id="20_bus"]
+[ext_resource type="PackedScene" path="res://scenes/level/jacked_bus.tscn" id="20_jacked_bus"]
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_level"]
 outlines = Array[PackedVector2Array]([PackedVector2Array(0, 0, 640, 0, 640, 360, 0, 360)])
@@ -124,9 +125,6 @@ position = Vector2(432, 224)
 [node name="Bus4" parent="Entities/HidingSpots" instance=ExtResource("20_bus")]
 position = Vector2(520, 304)
 
-[node name="Bus5" parent="Entities/HidingSpots" instance=ExtResource("20_bus")]
-position = Vector2(272, 264)
-
 [node name="SoundDesk" parent="Entities" instance=ExtResource("17_desk")]
 position = Vector2(464, 112)
 
@@ -141,6 +139,9 @@ position = Vector2(88, 42)
 
 [node name="MascotCostume" parent="Entities" instance=ExtResource("18_mascot_costume")]
 position = Vector2(560, 24)
+
+[node name="JackedBus" parent="Entities" instance=ExtResource("20_jacked_bus")]
+position = Vector2(272, 264)
 
 [node name="Player" type="CharacterBody2D" parent="Entities" instance=ExtResource("2_qkmgm")]
 position = Vector2(376, 296)

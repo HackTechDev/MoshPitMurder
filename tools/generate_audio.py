@@ -364,7 +364,13 @@ def burn():
     return fade(normalize(whoosh) + 0.25 * normalize(sizzle) + 0.5 * normalize(crackle), 0.01, 0.3)
 
 
+def lift_fall():
+    """Cri qui s'éloigne, puis un choc tout en bas."""
+    return place(1.7, (scream(700, 220, 0.9, 67), 0, 0.6), (thud(48, 68), 1.0, 0.9))
+
+
 EFFECTS = {
+    "lift_fall": (lift_fall, 0.7),
     "burn": (burn, 0.7),
     "amp_crash": (amp_crash, 0.9), "zap": (zap, 0.55), "can": (can, 0.6), "choke": (choke, 0.4),
     "drum_solo": (drum_solo, 0.8), "desk": (desk, 0.6),
