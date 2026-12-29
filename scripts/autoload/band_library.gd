@@ -49,14 +49,18 @@ func _read_bands(folder: String) -> void:
 		if entries is not Array:
 			problems.append("%s : un groupe n'a pas de liste « chansons »" % FILE)
 			continue
+		# « nom » : ancien champ, encore accepté.
+		var band_name: String = _read_text(band, "name")
+		if band_name.is_empty():
+			band_name = _read_text(band, "nom")
 		for entry: Variant in entries:
 			if songs.size() < MAX_SONGS:
-				_add_song(folder, _read_text(band, "nom"), entry)
+				_add_song(folder, band_name, _read_text(band, "style"), entry)
 
 
 ## Une chanson est un nom de fichier, ou un objet : « fichier », et au besoin « titre »,
 ## « duree » (secondes) et « energie » (de 0 à 1).
-func _add_song(folder: String, band: String, entry: Variant) -> void:
+func _add_song(folder: String, band: String, style: String, entry: Variant) -> void:
 	var values: Dictionary = entry if entry is Dictionary else {"fichier": entry}
 	var path: String = str(values.get("fichier", ""))
 	var inside: String = path.replace("\\", "/").simplify_path()
@@ -79,6 +83,7 @@ func _add_song(folder: String, band: String, entry: Variant) -> void:
 	var song: SongInfo = SongInfo.new()
 	song.stream = stream
 	song.band = band
+	song.style = style
 	song.title = _read_text(values, "titre")
 	if song.title.is_empty():
 		song.title = inside.get_file().get_basename().capitalize()

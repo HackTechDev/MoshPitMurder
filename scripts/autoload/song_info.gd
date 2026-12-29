@@ -5,6 +5,8 @@ extends RefCounted
 var stream: AudioStream
 var title: String = ""
 var band: String = ""
+## Style de musique du groupe, par exemple « Black metal ».
+var style: String = ""
 ## Durée du morceau en secondes, ou 0 pour la durée par défaut du concert.
 var duration: float = 0.0
 ## De 0 (ballade) à 1 (déchaîné) : attire la foule, couvre le bruit et déclenche les pogos.

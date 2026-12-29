@@ -97,7 +97,7 @@ Machine à états, un script par état :
 - Pogo (morceau énergique) : dans la fosse, un meurtre passe inaperçu ; solo de batterie : couvre
   le bruit pendant un silence ; ballade : couvre mal le bruit
 - Console : coupe ou relance la musique, un PNJ vient réparer (`REPAIR`)
-- `bands.json` : une chanson est un nom de fichier, ou un objet `fichier`, `titre`, `duree`, `energie`
+- `bands.json` : un groupe a `name`, `style` et `chansons` ; une chanson est un nom de fichier, ou un objet `fichier`, `titre`, `duree`, `energie`
 
 ### Police
 - Arrive par la sortie 10 s après la fin d'un appel

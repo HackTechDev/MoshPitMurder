@@ -101,7 +101,8 @@ Copiez vos MP3 dans le dossier `bands`, puis créez-y un fichier `bands.json` :
 {
 	"groupes": [
 		{
-			"nom": "Mon groupe",
+			"name": "Mon groupe",
+			"style": "Black metal",
 			"chansons": ["morceau1.mp3", "morceau2.mp3"]
 		}
 	]
