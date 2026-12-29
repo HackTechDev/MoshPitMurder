@@ -106,6 +106,11 @@ def build(name, level_map, spots, positions, zones, center, root="", nodes="", r
         text = replace(text, r'(\[node name="%s" type="TileMapLayer".*?tile_map_data = )'
                              r'PackedByteArray\("[^"]*"\)' % layer,
                        f'PackedByteArray("{encode(cells)}")')
+    # Le chanteur ne tombe que dans la fosse : chaque lieu a son propre danger.
+    text, count = re.subn(r'\[node name="SingerTrap" .*?\n\n', "", text, flags=re.S)
+    assert count == 1
+    text = re.sub(r'\[ext_resource [^\n]*id="(18_singer_trap|13_singer_dive)"\]\n', "", text)
+    text = text.replace('dive_sheet = ExtResource("13_singer_dive")\n', "")
     # Cachettes : toutes celles du niveau d'origine sont remplacées.
     text = re.sub(r'\[node name="\w+" parent="Entities/HidingSpots" instance=.*?\n\n', "", text,
                   flags=re.S)

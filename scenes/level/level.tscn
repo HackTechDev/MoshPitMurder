@@ -29,6 +29,8 @@
 [ext_resource type="Script" path="res://scripts/level/impact.gd" id="23_impact"]
 [ext_resource type="PackedScene" path="res://scenes/level/cable_trap.tscn" id="18_cable_trap"]
 [ext_resource type="PackedScene" path="res://scenes/level/poison_trap.tscn" id="18_poison_trap"]
+[ext_resource type="PackedScene" path="res://scenes/level/singer_trap.tscn" id="18_singer_trap"]
+[ext_resource type="Texture2D" path="res://assets/sprites/band_singer_dive.png" id="13_singer_dive"]
 [ext_resource type="PackedScene" path="res://scenes/level/mascot_costume.tscn" id="18_mascot_costume"]
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_level"]
@@ -94,6 +96,7 @@ texture = ExtResource("13_singer")
 play_frames = PackedInt32Array(0, 0, 2, 2, 1, 0, 1, 0)
 play_fps = 4.0
 rest_frames = PackedInt32Array(5, 4, 4, 4)
+dive_sheet = ExtResource("13_singer_dive")
 
 [node name="HidingSpots" type="Node2D" parent="Entities"]
 editor_description = "Cachettes pour les corps. Déplacer, dupliquer ou supprimer les objets : la navigation suit au lancement. Ne pas laisser de recoin de 16 px autour : la police ne peut pas y entrer (test « nooks »)."
@@ -125,6 +128,10 @@ position = Vector2(232, 230)
 
 [node name="AmpTrap" parent="Entities" instance=ExtResource("18_amp_trap")]
 position = Vector2(490, 100)
+
+[node name="SingerTrap" parent="Entities" node_paths=PackedStringArray("singer") instance=ExtResource("18_singer_trap")]
+position = Vector2(216, 88)
+singer = NodePath("../Band/Singer")
 
 [node name="CableTrap" parent="Entities" instance=ExtResource("18_cable_trap")]
 position = Vector2(502, 232)

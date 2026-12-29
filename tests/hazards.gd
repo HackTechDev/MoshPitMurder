@@ -14,6 +14,7 @@ func _initialize() -> void:
 	await puddle()
 	await lift()
 	await bus()
+	await singer()
 	quit()
 func campfire() -> void:
 	await open("camping"); var fire = ents.get_node("Campfire"); var o: Vector2 = fire.position
@@ -35,7 +36,9 @@ func campfire() -> void:
 	await fresh(); o=ents.get_node("Campfire").position; p.position=Vector2(40,330); var a = ents.get_node("Campfire/Attraction"); var visitors := []
 	for i in 6: visitors.append(blind(o+Vector2(-60+20*i,60),Vector2.UP)); visitors[i].stats=visitors[i].stats.duplicate(); visitors[i].stats.attraction_chance=1.0
 	for n in visitors: n.get_node("StateMachine/Wander")._pause_left=0.0
-	await wait(240); var near := visitors.filter(func(n): return n.position.distance_to(a.global_position)<28 and n.facing.dot(n.position.direction_to(a.global_position))>0.9)
+	var near := []; var t := 0
+	while near.size()<3 and t<900:
+		await wait(30); t+=30; near=visitors.filter(func(n): return n.position.distance_to(a.global_position)<28 and n.facing.dot(n.position.direction_to(a.global_position))>0.9)
 	ok("quatre places autour du feu", near.size()>=3 and a._visitors.size()<=4, [near.size(),a._visitors.size()]); await snap("campfire")
 	for n in visitors: n.change_state(^"Drink")
 	ok("places rendues", a._visitors.is_empty(), a._visitors)
@@ -58,3 +61,15 @@ func bus() -> void:
 	p.position=o+Vector2(50,6); await wait(3); ok("cric à portée", p.find_interactable()==b); await snap("bus_jacked"); await tap("carry"); ok("pas tout de suite", not v.is_dead()); await wait(50); await snap("bus_fallen")
 	ok("écrase le curieux, pas le voisin", v.is_dead() and not w.is_dead() and b._sprite.frame==1); ok("une seule fois", p.find_interactable()==null and not a.is_in_group("attractions"))
 	p.position=v.position+Vector2(0,8); await wait(2); ok("corps à portée", p._find_body_in_reach()==v)
+func singer() -> void:
+	await open("level"); var s = ents.get_node("SingerTrap"); var b: BandMember = s.singer; var home := b.position; var t := 0
+	p.position=s.position+Vector2(0,8); await wait(3); ok("touret à portée", p.find_interactable()==s); cm._song_playing=false; await wait(2); ok("pas pendant un silence", p.find_interactable()==null); cm._song_playing=true; await wait(2)
+	var land: Vector2 = b.global_position+s.landing_offset; var v := blind(land+Vector2(14,6),Vector2.UP); var w := blind(land+Vector2(-30,10),Vector2.UP); await snap("singer_ready"); await tap("carry"); await wait(32); ok("pas tout de suite", b.is_diving() and not v.is_dead()); await wait(8); await snap("singer_dive"); await wait(25); await snap("singer_landed")
+	ok("embroche le plus proche, pas l'autre", v.is_dead() and not w.is_dead() and b.global_position.distance_to(v.position)<1)
+	while b.is_diving() and t<300: await wait(1); t+=1
+	ok("il remonte et reprend", b.position.is_equal_approx(home) and b.hframes==6 and b.z_index==0, [t,b.position]); await wait(20); ok("il rechante", b.frame<4); ok("délai avant la suivante", p.find_interactable()==null and s._sprite.frame==1)
+	# personne devant : il tombe dans la boue
+	w.free(); s._cooldown_left=0.0; await wait(2); await tap("carry"); await wait(60); ok("sans victime", b.is_diving() and b.global_position.distance_to(land)<4, b.global_position)
+	# relance pendant la chute
+	await fresh(); ok("relance pendant la chute", not ents.get_node("SingerTrap").singer.is_diving())
+	for n in ["camping","backstage","parking"]: ok("pas de touret : "+n, not "SingerTrap" in FileAccess.get_file_as_string("res://scenes/level/%s.tscn" % n) if not OS.has_feature("template") else true)

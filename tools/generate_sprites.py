@@ -777,12 +777,12 @@ def draw_pose(person, direction, pose):
     return c
 
 
-def draw_dead(person):
+def draw_dead(person, face="closed"):
     """Corps allongé : la pose de face, les yeux clos et la langue pendante, couchée."""
     c = Canvas(W, H)
     c.blit(LEGS_FRONT["idle"], 0, 18)
     draw_torso(c, person, "down", TORSO["down"], 10)
-    draw_head(c, person, "down", face="closed")
+    draw_head(c, person, "down", face=face)
     if person["head"] not in ("beard", "viking"):
         c.put(8, 8, "N")
         c.put(8, 9, "N")
@@ -822,6 +822,24 @@ def draw_band_front(name, person, frame):
     if drinking:
         c.blit(["OOOO", "OWWO", "OGGO", "OGGO", "OOOO"], 14, 7)
         c.blit(["OSO", "OTO", "OTO"], 18, 10)
+    return c
+
+
+def draw_singer_dive(person, has_landed):
+    """Chanteur qui tombe de scène, à plat ventre, son pied de micro pointé vers le bas."""
+    c = Canvas(40, 36)
+    # Sa tête de bouc n'a pas de version aux yeux clos.
+    lying = draw_dead(person, None).rows
+    y0 = 14 if has_landed else 1
+    # Le pied traverse : base en l'air, micro planté vers le bas.
+    top = 2 if has_landed else 6
+    pole = ["OOOOOOO", ".OOOOO."] + ["..OKO.."] * 18 + ["..OZO..", "...O..."]
+    c.blit(pole[:-4] if has_landed else pole, 25, top)
+    c.blit(lying, 6, y0)
+    if not has_landed:
+        # Bras qui battent l'air.
+        c.blit(["OSO", "OSO", "OTO"], 14, 13)
+        c.blit(["OTO", "OSO"], 19, 0)
     return c
 
 
@@ -947,6 +965,10 @@ def main():
         write_png(target / f"{name}.png", build_sheet(name, person))
     for name, person in BAND.items():
         write_png(target / f"{name}.png", build_band_sheet(name, person))
+    singer = BAND["band_singer"]
+    dive = [to_pixels(draw_singer_dive(singer, landed), dict(singer["palette"], m="000000"))
+            for landed in (False, True)]
+    write_png(target / "band_singer_dive.png", [a + b for a, b in zip(*dive)])
     write_png(target / "blood.png", build_blood())
     write_png(target / "can.png", build_can())
     write_png(target / "blood_drop.png", build_blood_drop())

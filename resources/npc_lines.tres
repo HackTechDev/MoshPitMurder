@@ -21,5 +21,6 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"burn": PackedStringArray("Hum, la merguez.", "Qui a lancé un barbecue ?", "Bien cuit, pour moi."),
 &"lift": PackedStringArray("Il est où, le nouveau ?", "Elle est cool, la trappe."),
 &"bus_crash": PackedStringArray("Y'avait quelqu'un dessous ?", "Faut appeler le garage."),
+&"stage_dive": PackedStringArray("Quel jeu de scène !", "C'est dans le show ?", "Il se donne à fond.", "Trop réaliste !"),
 &"leave": PackedStringArray("Quel concert !", "J'entends plus rien.", "Demain, j'ai yoga.")
 })

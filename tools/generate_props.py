@@ -359,6 +359,22 @@ def jacked_bus(has_fallen):
     return ["".join(row) for row in c]
 
 
+def cable_reel(is_pulled):
+    """Touret du câble de micro, au pied de la scène : plein, puis vidé d'un coup sec."""
+    c = canvas(18, 16)
+    for y in range(16):
+        for x in range(18):
+            r = (x - 8.5) ** 2 + (y - 7) ** 2
+            if r <= 49:
+                c[y][x] = "o" if r > 36 else "E" if r > 9 and not is_pulled else "H" if r > 9 else "e"
+            if not is_pulled and 9 < r <= 36 and int(r) % 7 < 2:
+                c[y][x] = "F"
+    c[7][8] = c[7][9] = "k"
+    c[14][2:16] = list("oooooooooooooo")
+    c[15][3:15] = list("oo........oo")
+    return ["".join(row) for row in c]
+
+
 def campfire(phase):
     rows = [
         "........................", "...........y............", "..........yy.....y......",
@@ -381,6 +397,7 @@ def main():
              "costume": [COSTUME], "puddle": [puddle(0), puddle(1), puddle(2)],
              "tent": [tent(i) for i in range(3)], "bus": [bus(i) for i in range(3)],
              "campfire": [campfire(0), campfire(1)],
+             "cable_reel": [cable_reel(False), cable_reel(True)],
              "lift": [lift(False), lift(True)],
              "jacked_bus": [jacked_bus(False), jacked_bus(True)]}
     for name, frames in props.items():

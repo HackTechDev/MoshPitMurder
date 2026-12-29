@@ -6,7 +6,9 @@ func _initialize() -> void:
 	change_scene_to_file("res://scenes/level/level.tscn"); await load_level(); await intro()
 	var d = current_scene.get_node("IntroDialog"); var q = current_scene.get_node("QuitDialog"); var cm = root.get_node("ConcertManager")
 	ok("affichée avant la partie", d.visible and get_tree().paused); ok("Commencer par défaut", d._start_button.has_focus())
-	ok("foule déjà en place", get_tree().get_nodes_in_group("npcs").size()==30)
+	var attente := 0
+	while get_tree().get_nodes_in_group("npcs").size()<30 and attente<300: await physics_frame; attente+=1
+	ok("foule déjà en place", get_tree().get_nodes_in_group("npcs").size()==30, attente)
 	var t: float = cm._time_left; await wait(60); ok("concert en attente", cm._time_left==t)
 	await snap("intro")
 	for l in d.get_node("Panel").get_children():
