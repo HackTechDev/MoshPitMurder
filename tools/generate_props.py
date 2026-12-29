@@ -375,6 +375,32 @@ def cable_reel(is_pulled):
     return ["".join(row) for row in c]
 
 
+MIC_STAND = [
+    ".ooo................o.",
+    "oeweoooooooooooooooooo",
+    "oeeeocececececececececo"[:22],
+    ".ooo................o.",
+]
+GUITAR = [
+    "...ooo..............oo",
+    "..orrro.oo........ooco",
+    ".orrrrrorooooooooooeco",
+    ".orrcrrrrrkkkkkkkkkkco",
+    ".orrcrrrrrooooooooooeo",
+    ".orrrrrorro.......ooco",
+    "..orrro.oo..........oo",
+    "...ooo................",
+]
+BOTTLE = [
+    ".........ooo",
+    "oooooooooogo",
+    "ogggwwggggyo",
+    "oGGGwwGGGGyo",
+    "oooooooooogo",
+    ".........ooo",
+]
+
+
 def campfire(phase):
     rows = [
         "........................", "...........y............", "..........yy.....y......",
@@ -398,6 +424,7 @@ def main():
              "tent": [tent(i) for i in range(3)], "bus": [bus(i) for i in range(3)],
              "campfire": [campfire(0), campfire(1)],
              "cable_reel": [cable_reel(False), cable_reel(True)],
+             "mic_stand": [MIC_STAND], "guitar": [GUITAR], "bottle": [BOTTLE],
              "lift": [lift(False), lift(True)],
              "jacked_bus": [jacked_bus(False), jacked_bus(True)]}
     for name, frames in props.items():

@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/weapon_pickup.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/hide_hint.png" id="2_hint"]
+
+[sub_resource type="RectangleShape2D" id="Shape_reach"]
+size = Vector2(12, 6)
+
+[node name="WeaponPickup" type="StaticBody2D" groups=["interactables"]]
+editor_description = "Arme improvisée : choisir la ressource dans l'inspecteur. Ne bloque pas le passage."
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+centered = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+shape = SubResource("Shape_reach")
+
+[node name="Hint" type="Sprite2D" parent="."]
+visible = false
+z_index = 11
+texture = ExtResource("2_hint")
+centered = false
+offset = Vector2(-7, -16)
+hframes = 2

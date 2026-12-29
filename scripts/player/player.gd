@@ -20,6 +20,9 @@ signal struck(point: Vector2)
 @export_range(0.0, 200.0, 1.0, "suffix:px") var follow_distance: float = 26.0
 @export_range(0.0, 60.0, 0.5, "suffix:s") var follow_delay: float = 2.5
 
+## Soupçon par seconde quand le joueur est couvert de sang.
+@export_range(0.0, 200.0, 1.0) var stain_suspicion: float = 18.0
+
 @export_group("Pogo")
 ## Vitesse ajoutée par les bousculades dans la fosse.
 @export_range(0.0, 400.0, 1.0, "suffix:px/s") var shove_speed: float = 50.0
@@ -90,6 +93,9 @@ var _push_hazard: Hazard
 ## Cabine où le joueur noie quelqu'un, ou null.
 var _drowning_spot: HidingSpot
 var _drown_time_left: float = 0.0
+## Arme improvisée en main, ou null : le couteau.
+var _weapon: WeaponData
+var _stain_time_left: float = 0.0
 var _cans_left: int = 0
 var _throw_cooldown_left: float = 0.0
 var _calls_left: int = 0
@@ -107,6 +113,7 @@ var _shove_time_left: float = 0.0
 @onready var _key_hint: Sprite2D = $KeyHint
 @onready var _key_hint_sheet: Texture2D = _key_hint.texture
 @onready var _outfit_hint: Sprite2D = $OutfitHint
+@onready var _weapon_sprite: Sprite2D = $Weapon
 @onready var _default_sheet: Texture2D = _sprite.sheet
 
 
@@ -152,6 +159,8 @@ func _physics_process(delta: float) -> void:
 	if is_carrying():
 		_carried_body.global_position = global_position + carry_offset
 		_bleed()
+	_update_stain(delta)
+	_update_weapon_sprite()
 	_outfit_hint.visible = can_change_outfit()
 	_key_hint.visible = _has_contextual_action()
 
@@ -175,6 +184,8 @@ func get_suspicion_rate(witness: Npc) -> float:
 	var body: Npc = _find_body_in_reach()
 	if body != null and not body.is_disguised:
 		return witness.stats.body_suspicion
+	if _stain_time_left > 0.0:
+		return stain_suspicion
 	if _follow_time >= follow_delay and _followed != witness:
 		return witness.stats.follow_suspicion
 	return 0.0
@@ -241,6 +252,19 @@ func can_push() -> bool:
 	return _push_victim != null
 
 
+func has_weapon() -> bool:
+	return _weapon != null
+
+
+func take_weapon(weapon: WeaponData) -> void:
+	_weapon = weapon
+
+
+## Vrai si le joueur est couvert du sang de sa victime.
+func is_stained() -> bool:
+	return _stain_time_left > 0.0
+
+
 func get_cans_left() -> int:
 	return _cans_left
 
@@ -286,6 +310,9 @@ func _get_action() -> StringName:
 
 ## Tue le PNJ vivant le plus proche, s'il y en a un au contact.
 func _try_kill() -> void:
+	if has_weapon():
+		_swing_weapon()
+		return
 	var victim: Npc = _find_nearest_victim()
 	if victim == null:
 		return
@@ -303,9 +330,56 @@ func _try_kill() -> void:
 	_alert_listeners()
 
 
-## Prévient les PNJ et les policiers qui entendent le meurtre : aucun pendant un morceau.
-func _alert_listeners() -> void:
-	var radius: float = ConcertManager.get_hearing_radius()
+## Frappe tous ceux qui sont à portée de l'arme, devant le joueur. Elle ne résiste pas au choc.
+func _swing_weapon() -> void:
+	var weapon: WeaponData = _weapon
+	var victims: Array[Npc] = _find_weapon_victims(weapon)
+	if victims.is_empty():
+		return
+	_weapon = null
+	_last_victim = victims[0]
+	_facing = global_position.direction_to(_last_victim.global_position)
+	_cooldown_left = kill_cooldown
+	_murder_time_left = murder_visible_duration
+	for victim: Npc in victims:
+		victim.die()
+		struck.emit(victim.global_position)
+	if weapon.stain_duration > 0.0:
+		_stain_time_left = weapon.stain_duration
+		_start_trail()
+	AudioManager.play(weapon.sound)
+	var radius: float = ConcertManager.get_hearing_radius() * weapon.silence_noise_factor
+	if radius > 0.0:
+		AudioManager.play(&"death")
+	_alert_listeners(weapon.song_noise if ConcertManager.is_song_playing() else radius)
+
+
+## Du plus proche au plus éloigné, sans traverser les murs.
+func _find_weapon_victims(weapon: WeaponData) -> Array[Npc]:
+	var victims: Array[Npc] = []
+	for npc: Npc in get_tree().get_nodes_in_group(&"npcs"):
+		var way: Vector2 = npc.global_position - global_position
+		if (
+			npc.is_reachable()
+			and way.length() <= weapon.reach
+			and absf(_facing.angle_to(way)) <= deg_to_rad(weapon.swing_angle) / 2.0
+			and get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(
+				global_position, npc.global_position, throw_blocking_mask
+			)).is_empty()
+		):
+			victims.append(npc)
+	victims.sort_custom(func(a: Npc, b: Npc) -> bool:
+		return (
+			global_position.distance_squared_to(a.global_position)
+			< global_position.distance_squared_to(b.global_position)
+		)
+	)
+	return victims.slice(0, weapon.max_victims)
+
+
+## Prévient les PNJ et les policiers qui entendent le meurtre : aucun pendant un morceau, sauf
+## pour une arme bruyante.
+func _alert_listeners(radius: float = ConcertManager.get_hearing_radius()) -> void:
 	if radius <= 0.0:
 		return
 	for listener: Node2D in get_tree().get_nodes_in_group(&"murder_listeners"):
@@ -352,8 +426,7 @@ func _try_pick_up() -> void:
 		return
 	_carried_body = body
 	_carried_body.is_carried = true
-	_trail = BloodTrail.new()
-	_trail.points.append(global_position)
+	_start_trail()
 	AudioManager.play(&"pick_up")
 
 
@@ -407,7 +480,34 @@ func _slam_body() -> void:
 	AudioManager.play(&"cheer")
 
 
-## Laisse des gouttes de sang derrière le corps porté.
+func _start_trail() -> void:
+	_trail = BloodTrail.new()
+	_trail.points.append(global_position)
+
+
+## Couvert de sang, le joueur goutte même les mains vides.
+func _update_stain(delta: float) -> void:
+	if _stain_time_left <= 0.0:
+		return
+	_stain_time_left -= delta
+	if not is_carrying():
+		_bleed()
+
+
+## L'arme se voit dans sa main, du côté où il regarde.
+func _update_weapon_sprite() -> void:
+	_weapon_sprite.visible = has_weapon() and _sprite.visible and not is_carrying()
+	if not _weapon_sprite.visible:
+		return
+	_weapon_sprite.texture = _weapon.texture
+	_weapon_sprite.flip_h = _facing.x < 0.0
+	_weapon_sprite.position.x = -absf(_weapon_sprite.position.x) if _facing.x < 0.0 else (
+		absf(_weapon_sprite.position.x)
+	)
+	_weapon_sprite.show_behind_parent = _facing.y < -0.5
+
+
+## Laisse des gouttes de sang derrière le corps porté, ou derrière le joueur s'il en est couvert.
 func _bleed() -> void:
 	if global_position.distance_to(_trail.points[-1]) < blood_spacing:
 		return
@@ -484,7 +584,8 @@ func _update_follow(delta: float) -> void:
 func _get_speed() -> float:
 	if is_carrying():
 		return carry_speed
-	return move_speed * (costume_speed_factor if _costumed else 1.0)
+	var speed: float = move_speed * (_weapon.speed_factor if has_weapon() else 1.0)
+	return speed * (costume_speed_factor if _costumed else 1.0)
 
 
 func _has_free_hands() -> bool:
@@ -637,6 +738,8 @@ func _throw_can() -> void:
 ## Prend le t-shirt de la victime : la police cherche quelqu'un d'autre. Une fois par partie.
 func _change_outfit() -> void:
 	_outfit_changed = true
+	# Des vêtements propres.
+	_stain_time_left = 0.0
 	_update_sheet()
 	AudioManager.play(&"pick_up")
 	var dispatcher: PoliceDispatcher = get_tree().get_first_node_in_group(&"police_dispatcher")

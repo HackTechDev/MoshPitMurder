@@ -291,6 +291,11 @@ func is_dead() -> bool:
 	return is_in_group(&"bodies")
 
 
+## Vrai si on peut le frapper : vivant, et pas enfermé dans une cabine.
+func is_reachable() -> bool:
+	return not is_dead() and get_collision_layer_value(3)
+
+
 ## Désigne ce PNJ comme une cible à éliminer.
 func mark_as_target(show_marker: bool = true) -> void:
 	is_target = true

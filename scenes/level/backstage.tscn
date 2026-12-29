@@ -29,6 +29,10 @@
 [ext_resource type="Script" path="res://scripts/level/impact.gd" id="23_impact"]
 [ext_resource type="PackedScene" path="res://scenes/level/cable_trap.tscn" id="18_cable_trap"]
 [ext_resource type="PackedScene" path="res://scenes/level/poison_trap.tscn" id="18_poison_trap"]
+[ext_resource type="PackedScene" path="res://scenes/level/weapon_pickup.tscn" id="18_weapon"]
+[ext_resource type="Resource" path="res://resources/weapon_mic_stand.tres" id="24_mic_stand"]
+[ext_resource type="Resource" path="res://resources/weapon_guitar.tres" id="24_guitar"]
+[ext_resource type="Resource" path="res://resources/weapon_bottle.tres" id="24_bottle"]
 [ext_resource type="PackedScene" path="res://scenes/level/mascot_costume.tscn" id="18_mascot_costume"]
 [ext_resource type="PackedScene" path="res://scenes/level/stage_lift.tscn" id="20_stage_lift"]
 
@@ -141,6 +145,14 @@ position = Vector2(104, 42)
 
 [node name="MascotCostume" parent="Entities" instance=ExtResource("18_mascot_costume")]
 position = Vector2(32, 184)
+
+[node name="WeaponA" parent="Entities" instance=ExtResource("18_weapon")]
+position = Vector2(440, 196)
+weapon = ExtResource("24_guitar")
+
+[node name="WeaponB" parent="Entities" instance=ExtResource("18_weapon")]
+position = Vector2(184, 88)
+weapon = ExtResource("24_mic_stand")
 
 [node name="StageLift" parent="Entities" instance=ExtResource("20_stage_lift")]
 position = Vector2(384, 252)

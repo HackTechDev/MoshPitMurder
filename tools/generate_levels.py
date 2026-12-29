@@ -97,7 +97,7 @@ def replace(text, pattern, value):
     return result
 
 
-def build(name, level_map, spots, positions, zones, center, root="", nodes="", resources="",
+def build(name, level_map, spots, positions, zones, center, weapons, root="", nodes="", resources="",
           night=""):
     text = (LEVELS / "level.tscn").read_text()
     # Pas de deuxième scène avec les mêmes identifiants.
@@ -111,6 +111,9 @@ def build(name, level_map, spots, positions, zones, center, root="", nodes="", r
     assert count == 1
     text = re.sub(r'\[ext_resource [^\n]*id="(18_singer_trap|13_singer_dive)"\]\n', "", text)
     text = text.replace('dive_sheet = ExtResource("13_singer_dive")\n', "")
+    for node, (kind, x, y) in zip(("WeaponA", "WeaponB"), weapons):
+        text = replace(text, r'(\[node name="%s" [^\n]*\n)position = [^\n]*\nweapon = [^\n]*' % node,
+                       f'position = Vector2({x}, {y})\nweapon = ExtResource("24_{kind}")')
     # Cachettes : toutes celles du niveau d'origine sont remplacées.
     text = re.sub(r'\[node name="\w+" parent="Entities/HidingSpots" instance=.*?\n\n', "", text,
                   flags=re.S)
@@ -169,6 +172,7 @@ def camping():
            "PoisonTrap": (456, 42), "MascotCostume": (560, 24), "Player": (320, 280)},
           {"Pit": (72, 90, 232, 172, 0, -1), "Bar": (388, 56, 508, 92, 0, -1),
            "Toilets": (536, 184, 600, 280, 1, 0)}, 144,
+          [("guitar", 344, 256), ("bottle", 512, 88)],
           root="vision_factor = 0.75\n",
           resources=scene("tent") + scene("campfire"),
           night="Color(0.5, 0.52, 0.78, 1)",
@@ -202,6 +206,7 @@ def backstage():
            "PoisonTrap": (104, 42), "MascotCostume": (32, 184), "Player": (320, 280)},
           {"Pit": (392, 90, 572, 136, 0, -1), "Bar": (56, 56, 168, 100, 0, -1),
            "Toilets": (536, 184, 600, 312, 1, 0)}, 480,
+          [("guitar", 440, 196), ("mic_stand", 184, 88)],
           resources=scene("stage_lift"),
           nodes='[node name="StageLift" parent="Entities" instance=ExtResource("20_stage_lift")]\n'
                 "position = Vector2(384, 252)\n\n")
@@ -227,6 +232,7 @@ def parking():
            "PoisonTrap": (88, 42), "MascotCostume": (560, 24), "Player": (376, 296)},
           {"Pit": (232, 90, 424, 156, 0, -1), "Bar": (40, 56, 152, 92, 0, -1),
            "Toilets": (536, 88, 600, 216, 1, 0)}, 320,
+          [("mic_stand", 440, 176), ("bottle", 152, 100)],
           resources=scene("bus") + scene("jacked_bus"),
           nodes='[node name="JackedBus" parent="Entities" instance=ExtResource("20_jacked_bus")]\n'
                 "position = Vector2(272, 264)\n\n")
