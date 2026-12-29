@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BandTracks" format=3]
+
+[ext_resource type="Script" path="res://scripts/autoload/band_tracks.gd" id="1_tracks"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/how_patient_thou_art_1.ogg" id="2_clip"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/how_patient_thou_art_2.ogg" id="3_clip"]
+
+[resource]
+script = ExtResource("1_tracks")
+band = "Limace Funèbre"
+style = "Funeral doom"
+title = "How Patient Thou Art"
+energy = 0.2
+clips = Array[AudioStream]([ExtResource("2_clip"), ExtResource("3_clip")])

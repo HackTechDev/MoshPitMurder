@@ -136,4 +136,4 @@ Voir aussi [les tests](tests/README.md) et [les idées d'amélioration](IMPROVEM
 
 ## Licence
 
-Le jeu est sous [licence MIT](LICENSE), sauf la chanson « Mosh Pit Murder » (`assets/audio/music/`) : créée avec Suno, elle reste soumise aux conditions de ce service.
+Le jeu est sous [licence MIT](LICENSE), sauf les extraits de chansons (`assets/audio/music/`) : créées avec Suno, elles restent soumises aux conditions de ce service.

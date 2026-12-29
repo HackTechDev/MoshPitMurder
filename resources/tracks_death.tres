@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BandTracks" format=3]
+
+[ext_resource type="Script" path="res://scripts/autoload/band_tracks.gd" id="1_tracks"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/the_great_old_ones_1.ogg" id="2_clip"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/the_great_old_ones_2.ogg" id="3_clip"]
+
+[resource]
+script = ExtResource("1_tracks")
+band = "Poulpe Putride"
+style = "Old school death metal"
+title = "The Great Old Ones"
+clips = Array[AudioStream]([ExtResource("2_clip"), ExtResource("3_clip")])

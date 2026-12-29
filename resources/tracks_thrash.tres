@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BandTracks" format=3]
+
+[ext_resource type="Script" path="res://scripts/autoload/band_tracks.gd" id="1_tracks"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/mosh_pit_murder_1.ogg" id="2_clip"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/mosh_pit_murder_2.ogg" id="3_clip"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/mosh_pit_murder_3.ogg" id="4_clip"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/mosh_pit_murder_4.ogg" id="5_clip"]
+
+[resource]
+script = ExtResource("1_tracks")
+band = "Mosh Pit Murder"
+style = "Thrash metal"
+title = "Mosh Pit Murder"
+clips = Array[AudioStream]([ExtResource("2_clip"), ExtResource("3_clip"), ExtResource("4_clip"), ExtResource("5_clip")])

@@ -21,7 +21,7 @@ func _initialize() -> void:
 	ok("public devant le groupe", n.position.y > current_scene.get_node("Entities/Band").position.y)
 	# un groupe par style : musiciens différents, changés dans la fumée
 	var am = root.get_node("AudioManager"); var cmb = root.get_node("ConcertManager"); var bande: Array = current_scene.get_node("Entities/Band").get_children(); var vus := {}
-	for c in [["Old school death metal","death"],["Black metal symphonique","black"],["Funeral DOOM","doom"],["Thrash metal",""],["",""]]:
+	for c in [["Thrash metal",""],["Old school death metal","death"],["Black metal symphonique","black"],["Funeral DOOM","doom"],["",""]]:
 		var s := SongInfo.new(); s.style=c[0]; s.title="t"; s.stream=am._songs[0].stream; am._songs=[s] as Array[SongInfo]; am._playlist.clear(); am._lineup.clear()
 		cmb._song_playing=false; cmb._time_left=0.0; await wait(3); var avant: bool = bande[0]._smoke.visible; await wait(60)
 		var noms: Array = bande.map(func(b): return b.texture.resource_path.get_file()); vus[noms]=1

@@ -1,10 +1,11 @@
 [gd_resource type="Resource" script_class="SoundBank" format=3]
 
 [ext_resource type="Script" path="res://scripts/autoload/sound_bank.gd" id="1_bank"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/mosh_pit_murder_1.ogg" id="mosh_pit_murder_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/mosh_pit_murder_2.ogg" id="mosh_pit_murder_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/mosh_pit_murder_3.ogg" id="mosh_pit_murder_3"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/mosh_pit_murder_4.ogg" id="mosh_pit_murder_4"]
+[ext_resource type="Script" path="res://scripts/autoload/band_tracks.gd" id="2_tracks"]
+[ext_resource type="Resource" path="res://resources/tracks_thrash.tres" id="tracks_thrash"]
+[ext_resource type="Resource" path="res://resources/tracks_black.tres" id="tracks_black"]
+[ext_resource type="Resource" path="res://resources/tracks_doom.tres" id="tracks_doom"]
+[ext_resource type="Resource" path="res://resources/tracks_death.tres" id="tracks_death"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/crowd_loop.wav" id="crowd_loop"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/stab.wav" id="stab"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/death.wav" id="death"]
@@ -41,7 +42,7 @@
 
 [resource]
 script = ExtResource("1_bank")
-songs = Array[AudioStream]([ExtResource("mosh_pit_murder_1"), ExtResource("mosh_pit_murder_2"), ExtResource("mosh_pit_murder_3"), ExtResource("mosh_pit_murder_4")])
+bands = Array[ExtResource("2_tracks")]([ExtResource("tracks_thrash"), ExtResource("tracks_black"), ExtResource("tracks_doom"), ExtResource("tracks_death")])
 crowd = ExtResource("crowd_loop")
 song_volume = -4.5
 crowd_volume = -14.0

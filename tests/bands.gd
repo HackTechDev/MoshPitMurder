@@ -18,7 +18,11 @@ func _initialize() -> void:
 	ok("fichier absent, hors du dossier et groupes mal écrits signalés", l.problems.size()==4, l.problems)
 	for bad in ["{","[]","{}",'{"groupes":3}']: put(dir,bad); l=BandLibrary.read(dir); ok("JSON refusé : "+bad, l.songs.is_empty() and l.problems.size()==1, l.problems)
 	ok("sans dossier : rien à signaler", BandLibrary.read(dir.path_join("rien")).problems.is_empty())
-	am._load_songs(dir.path_join("rien")); ok("secours : morceaux intégrés", am._songs.map(func(x): return x.stream)==Array(am.BANK.songs))
+	am._load_songs(dir.path_join("rien")); ok("secours : morceaux intégrés", am._songs.size()==10 and am._songs[0].stream==am.BANK.bands[0].clips[0])
+	var membre: Node = load("res://scenes/level/band_member.tscn").instantiate(); var looks: Array = membre.looks; membre.free(); ok("un dessin par groupe intégré", am.BANK.bands.map(func(b): return looks.map(func(l): return l.matches(b.style)).find(true))==[-1,1,2,0])
+	var passages := {}; am._song=null
+	for i in 8: var s: SongInfo = am._choose_song(); passages[s.band]=passages.get(s.band,0)+1; ok("extrait depuis le début", s.resume_position==0.0) if i==7 else null
+	ok("chacun deux fois par concert", passages.values()==[2,2,2,2], passages); ok("doom calme", am._songs.filter(func(x): return x.style=="Funeral doom").all(func(x): return x.energy==0.2))
 	put(dir,'{"groupes":[{"nom":"A","chansons":["a.mp3"]}]}'); am._load_songs(dir); am._song=null
 	change_scene_to_file("res://scenes/level/level.tscn"); await load_level(); cm._time_left=1e9
 	ok("joue la chanson du dossier", am._music.playing and am._music.stream==am._songs[0].stream and am._music.stream is AudioStreamMP3)

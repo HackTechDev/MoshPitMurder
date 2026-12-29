@@ -3,12 +3,8 @@ extends Resource
 ## Sons du jeu. Pour remplacer un son, glisser un autre fichier dans l'inspecteur.
 
 @export_group("Musique et ambiance")
-## Morceaux joués à tour de rôle, dans un ordre aléatoire, si le dossier « bands » est vide.
-@export var songs: Array[AudioStream] = []
-## Nom du groupe et titre affichés pour ces morceaux.
-@export var song_band: String = "Mosh Pit Murder"
-@export var song_style: String = "Thrash metal"
-@export var song_title: String = "Mosh Pit Murder"
+## Groupes qui se relaient sur scène si le dossier « bands » est vide.
+@export var bands: Array[BandTracks] = []
 @export var crowd: AudioStream
 @export_range(-60.0, 12.0, 0.5, "suffix:dB") var song_volume: float = -9.0
 @export_range(-60.0, 12.0, 0.5, "suffix:dB") var crowd_volume: float = -14.0

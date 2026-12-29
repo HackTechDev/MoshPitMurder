@@ -105,13 +105,15 @@ func _use_bank_songs() -> void:
 	_playlist.clear()
 	_lineup.clear()
 	_songs = []
-	for stream: AudioStream in BANK.songs:
-		var song: SongInfo = SongInfo.new()
-		song.stream = stream
-		song.title = BANK.song_title
-		song.band = BANK.song_band
-		song.style = BANK.song_style
-		_songs.append(song)
+	for tracks: BandTracks in BANK.bands:
+		for clip: AudioStream in tracks.clips:
+			var song: SongInfo = SongInfo.new()
+			song.stream = clip
+			song.title = tracks.title
+			song.band = tracks.band
+			song.style = tracks.style
+			song.energy = tracks.energy
+			_songs.append(song)
 
 
 func _stop_music() -> void:
