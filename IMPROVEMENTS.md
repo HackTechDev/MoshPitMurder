@@ -15,15 +15,10 @@ Rien de ce qui suit n'est développé : c'est une réserve d'idées à trier.
 
 ## 7. Nouvelles façons de tuer
 
-Idées venues d'une joueuse. Principe : chaque lieu a ses propres dangers.
+Idées venues d'une joueuse. La poussée et un danger par lieu sont faits ; il reste :
 
 | Idée | Intérêt | Effort |
 |---|---|---|
-| ★ **Pousser quelqu'un** : action contextuelle, dans le dos d'une personne proche d'un danger. | Base de tous les dangers ci-dessous | M |
-| ★ **Feu de camp** (camping) : y pousser quelqu'un. | Le feu n'est qu'un décor | S |
-| ★ **Monte-charge ouvert** (coulisses) : y pousser quelqu'un, le corps disparaît. | Un danger propre au lieu | S |
-| ★ **Bus sur cric** (parking) : le faire retomber sur quelqu'un. | Un danger propre au lieu | S |
-| ★ **Chanteur qui glisse** (la fosse) : il embroche le premier rang avec son pied de micro. | Le plus drôle, et le plus « concert » | M |
 | **Reflet sur les objets utilisables** : les pièges se remarquent de plus loin. | On peut finir une partie sans les voir | S |
 | **Noyade** : suivre quelqu'un dans une cabine de toilettes. | Discret, le corps est déjà caché | M |
 | **Groupe électrogène et bidon d'essence** : verser une traînée, puis l'allumer. | Spectaculaire ; le feu doit se propager et faire fuir la foule | L |
@@ -38,6 +33,8 @@ Ces points se règlent sans programmer, dans `resources/` ou dans l'inspecteur.
 - **Silences** : 15 s suffisent-elles à gêner le joueur, ou attend-il simplement le morceau suivant ?
 - **Police** : 10 s avant l'arrivée laissent-elles le temps de réagir sans rendre l'alerte anodine ?
 - **Poursuite** : 10 s de recherches avant d'abandonner, est-ce trop facile à attendre ?
+- **Dangers** : le monte-charge fait disparaître un corps toutes les 25 s, le chanteur tombe toutes les
+  75 s sans accuser personne. Trop facile ?
 - **Headbang** : est-il assez utile pour que l'on pense à s'en servir ?
 
 ## 9. Côté technique

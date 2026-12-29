@@ -11,7 +11,10 @@ func _initialize() -> void:
 		await fresh(); cm._song.energy=0.7; cm._time_left=cm.get_phase_duration()*(1.0-S.pogo_start)-1.0
 		p.position=c[1]; mk(c[1]+Vector2(6,0),Vector2.DOWN); var w := mk(c[1]+Vector2(50,0),Vector2.LEFT); await wait(3); await press(); await wait(20)
 		ok("pogo, meurtre "+c[0], (st(w)=="Panic")==(c[2]=="oui"), st(w))
-	await fresh(); cm._time_left=cm.get_phase_duration()*(1.0-S.pogo_start)-1.0; p.position=Vector2(320,140); await wait(60); ok("bousculé", p.position.distance_to(Vector2(320,140))>5.0, p.position)
+	await fresh(); cm._time_left=cm.get_phase_duration()*(1.0-S.pogo_start)-1.0; p.position=Vector2(320,140); var far := 0.0
+	# Les bousculades peuvent le ramener au point de départ : on retient le plus grand écart.
+	for i in 120: await wait(1); far=maxf(far,p.position.distance_to(Vector2(320,140)))
+	ok("bousculé", far>5.0, far)
 	# fin annoncée, titre
 	h=current_scene.get_node("Hud"); cm._time_left=cm.get_phase_duration()-1.0; await wait(3); ok("titre annoncé", h._announcement.text!="", h._announcement.text)
 	cm._time_left=4.0; await wait(2); ok("fin annoncée", cm.is_song_ending() and h._announcement.text=="")

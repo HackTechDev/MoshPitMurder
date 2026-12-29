@@ -29,9 +29,9 @@ pour tous. L'affiche de fin donne le rang, du simple spectateur à la légende.
 | | |
 |---|---|
 | ![Le camping la nuit, avec ses tentes et son feu de camp](docs/images/camping.webp) | ![Les coulisses, divisées par des cloisons](docs/images/coulisses.webp) |
-| **Le camping.** La nuit, on voit moins loin. | **Les coulisses.** Des cloisons coupent la vue. |
+| **Le camping.** La nuit, on voit moins loin. On se réchauffe au feu, dos tourné. | **Les coulisses.** Des cloisons coupent la vue. Attention au monte-charge ouvert. |
 | ![Le parking et ses bus de tournée](docs/images/parking.webp) | ![L'affiche de fin : rang Roadie, score, chiffres de la soirée et victimes](docs/images/affiche.webp) |
-| **Le parking.** Les soutes des bus servent de cachettes. | **L'affiche.** Une touche l'enregistre en image. |
+| **Le parking.** Les soutes des bus servent de cachettes. L'un d'eux tient sur un cric. | **L'affiche.** Une touche l'enregistre en image. |
 
 ## Les touches
 
@@ -40,7 +40,7 @@ pour tous. L'affiche de fin donne le rang, du simple spectateur à la légende.
 | Flèches ou ZQSD | Se déplacer |
 | Espace | Tuer une personne au contact |
 | A (maintenue, dans le dos) | Étrangler : silencieux, mais très visible |
-| E | Porter, poser ou cacher un corps ; se servir d'un objet du décor |
+| E | Porter, poser ou cacher un corps ; se servir d'un objet du décor ; pousser quelqu'un, de dos, dans un danger |
 | C | Lancer une canette pour attirer les curieux |
 | T (près d'un corps) | Changer de tenue, une fois par partie |
 | V (à l'arrêt) | Faux témoignage, une fois par partie : envoyer la police à l'autre bout du festival |

@@ -50,6 +50,10 @@ Aucun recoin de 16 px ou moins où le joueur peut entrer : la police ne peut pas
 - Étrangler (A) : dans le dos, touche maintenue ; inaudible, mais très visible pendant l'acte
 - Objets du décor (`Interactable`, touche E) : console, ampli qui tombe, flaque électrifiée, pinte
   empoisonnée, costume de mascotte (méconnaissable, mais on lui demande des photos : `PHOTO`)
+- Pousser (E) : dans le dos de quelqu'un, vers un danger proche (`Hazard`) ; vu et entendu comme un
+  meurtre. Un danger par lieu : feu de camp, monte-charge (`StageLift`, le corps disparaît), bus sur
+  cric (`JackedBus`), chanteur qui tombe de scène (`SingerTrap`, la fosse) ; et la flaque sous tension
+- Les flâneurs viennent voir les curiosités (`Attraction`), dos tourné
 - Canettes (C) : le bruit attire les curieux ; nombre limité
 - Changer de tenue (T) : près d'un corps, une fois par partie, la police perd la trace
 - Porter / poser un corps : vitesse réduite, très suspect si vu
