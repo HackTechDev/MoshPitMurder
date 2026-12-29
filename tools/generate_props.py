@@ -539,7 +539,7 @@ def main():
              "generator": [generator(i) for i in range(3)], "fuel_can": [FUEL_CAN],
              "fuel": [FUEL], "flame": [flame(0), flame(1)],
              "pool": [pool(False, 0), pool(False, 1), pool(True, 0), pool(True, 1)],
-             "swim": [SWIM], "bones": [BONES],
+             "swim": [SWIM, [row.replace("2", "l").replace("3", "h") for row in SWIM]], "bones": [BONES],
              "acid_barrel": [acid_barrel(False), acid_barrel(True)],
              "lift": [lift(False), lift(True)],
              "jacked_bus": [jacked_bus(False), jacked_bus(True)]}

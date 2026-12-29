@@ -29,6 +29,7 @@ func exit() -> void:
 
 
 func physics_update(delta: float) -> void:
+	npc.show_water(_pool.is_deep_at(npc.global_position), _pool.is_acid())
 	match _step:
 		Step.IN:
 			if _move_to(_spot, delta):

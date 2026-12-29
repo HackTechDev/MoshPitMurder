@@ -65,6 +65,11 @@ func enter_water(npc: Npc) -> Vector2:
 	return _hazard.global_position + offset * swim_extents
 
 
+## Vrai si ce point est assez loin du bord pour que l'eau couvre le baigneur.
+func is_deep_at(point: Vector2) -> bool:
+	return Rect2(_hazard.global_position - swim_extents, swim_extents * 2.0).grow(1.0).has_point(point)
+
+
 func leave_water(npc: Npc) -> void:
 	_swimmers.erase(npc)
 

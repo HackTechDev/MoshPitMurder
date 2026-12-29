@@ -384,12 +384,18 @@ func set_inside(inside: bool) -> void:
 	set_collision_layer_value(3, not inside)
 
 
-## Entre dans l'eau ou en sort : il n'en dépasse que la tête et les épaules.
+## Entre dans l'eau ou en sort.
 func set_swimming(swimming: bool) -> void:
-	_water.visible = swimming
+	_water.hide()
 	_agent.avoidance_enabled = not swimming
 	set_vision_enabled(not swimming)
 	set_collision_layer_value(3, not swimming)
+
+
+## Dessine l'eau devant le baigneur : il n'en dépasse que la tête et les épaules.
+func show_water(is_deep: bool, is_acid: bool) -> void:
+	_water.visible = is_deep
+	_water.frame = int(is_acid)
 
 
 ## Transforme le PNJ en corps : plus de déplacement, de vision ni de collision.

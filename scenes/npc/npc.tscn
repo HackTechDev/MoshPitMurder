@@ -94,6 +94,7 @@ visible = false
 texture = ExtResource("50_water")
 centered = false
 offset = Vector2(-10, -11)
+hframes = 2
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
 script = ExtResource("3_machine")

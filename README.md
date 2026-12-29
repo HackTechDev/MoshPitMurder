@@ -30,14 +30,24 @@ pour tous. L'affiche de fin donne le rang, du simple spectateur à la légende.
 |---|---|
 | ![Le camping la nuit, avec ses tentes et son feu de camp](docs/images/camping.webp) | ![Les coulisses, divisées par des cloisons](docs/images/coulisses.webp) |
 | **Le camping.** La nuit, on voit moins loin. On se réchauffe au feu, dos tourné. | **Les coulisses.** Des cloisons coupent la vue. Attention au monte-charge ouvert. |
-| ![Le parking et ses bus de tournée](docs/images/parking.webp) | ![L'affiche de fin : rang Roadie, score, chiffres de la soirée et victimes](docs/images/affiche.webp) |
-| **Le parking.** Les soutes des bus servent de cachettes. L'un d'eux tient sur un cric. | **L'affiche.** Une touche l'enregistre en image. |
+| ![Le parking et ses bus de tournée](docs/images/parking.webp) | ![L'hôtel et sa piscine, au pied d'une petite scène](docs/images/hotel.webp) |
+| **Le parking.** Les soutes des bus servent de cachettes. L'un d'eux tient sur un cric. | **L'hôtel.** Une piscine, des baigneurs, et un bidon mal étiqueté. |
+
+![L'affiche de fin : rang Roadie, score, chiffres de la soirée et victimes](docs/images/affiche.webp)
 
 ## Tuer avec le décor
 
 Un reflet signale les objets utilisables avec E.
 
+| | |
+|---|---|
+| ![Le chanteur tombe de scène au-dessus du premier rang](docs/images/chanteur.webp) | ![Une traînée d'essence en feu devant la fosse](docs/images/feu.webp) |
+| **La fosse.** Tirez sur le câble du micro : le chanteur embroche le premier rang. | **L'essence.** Versez, allumez, courez. |
+| ![Des baigneurs dans une piscine devenue verte](docs/images/piscine.webp) | ![Le tueur derrière une personne qui se réchauffe au feu de camp](docs/images/pousser.webp) |
+| **La piscine.** Il ne restera que les os. | **Le feu de camp.** Une petite poussée suffit. |
+
 - **Pousser** : de dos, dans le feu de camp, le monte-charge, la flaque sous tension ou la piscine acide.
+- **Faire tomber** : l'ampli de la fosse, ou le bus sur cric du parking.
 - **Noyer** : suivre quelqu'un dans une cabine de toilettes. Le corps y est déjà caché.
 - **Mettre le feu** : prendre le bidon du groupe électrogène, appuyer sur E pour verser en marchant, encore
   sur E pour s'arrêter, puis sur E près de la traînée pour l'allumer. Et s'éloigner.
