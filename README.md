@@ -117,6 +117,8 @@ Une chanson peut aussi préciser son titre, la durée du morceau en secondes et 
 
 Un autre groupe joue à chaque morceau, et une longue chanson reprend là où elle s'était arrêtée. Le nom du groupe et le titre restent affichés pendant tout le morceau. Le style choisit aussi les musiciens : s'il contient « death », « black » ou « doom », le groupe a ses propres dessins.
 
+![Quatre groupes sur la même scène : le thrash et son chanteur à tête de bouc, le black metal aux visages peints, le doom en robes de moines, le death et sa goule](docs/images/groupes.webp)
+
 Vos chansons remplacent les extraits fournis avec le jeu. Dans la version exportée, ce dossier est à côté de l'exécutable. La version web ne peut pas le lire.
 
 ## Exporter et tester
