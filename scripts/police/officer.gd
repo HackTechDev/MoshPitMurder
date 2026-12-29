@@ -426,6 +426,10 @@ func _walk_towards(target: Vector2, speed: float) -> bool:
 		facing = direction
 	velocity = direction * speed
 	move_and_slide()
+	# Au coin d'un obstacle, il le longe à sa vitesse normale au lieu de s'y frotter.
+	if get_slide_collision_count() > 0 and get_real_velocity().length() < speed * 0.5:
+		velocity = direction.slide(get_slide_collision(0).get_normal()).normalized() * speed
+		move_and_slide()
 	if global_position.distance_to(_last_progress_position) >= stats.stuck_distance:
 		_last_progress_position = global_position
 		_stuck_time = 0.0
