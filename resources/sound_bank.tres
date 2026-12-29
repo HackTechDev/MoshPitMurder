@@ -32,6 +32,9 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/choke.wav" id="choke"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/burn.wav" id="burn"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/lift_fall.wav" id="lift_fall"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/drown.wav" id="drown"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/smash.wav" id="smash"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/glass.wav" id="glass"]
 
 [resource]
 script = ExtResource("1_bank")
@@ -66,6 +69,9 @@ effects = Dictionary[StringName, AudioStream]({
 &"can": ExtResource("can"),
 &"lift_fall": ExtResource("lift_fall"),
 &"burn": ExtResource("burn"),
+&"drown": ExtResource("drown"),
+&"smash": ExtResource("smash"),
+&"glass": ExtResource("glass"),
 &"choke": ExtResource("choke")
 })
 effects_volume = -4.0

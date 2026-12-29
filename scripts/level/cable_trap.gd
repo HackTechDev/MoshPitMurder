@@ -19,6 +19,7 @@ var _elapsed: float = -1.0
 
 
 func _ready() -> void:
+	super()
 	_hazard.active = false
 	_hazard.global_position = get_puddle_center()
 

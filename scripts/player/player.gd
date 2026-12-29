@@ -31,6 +31,10 @@ signal struck(point: Vector2)
 ## Ouverture de l'angle, dans le dos de la victime.
 @export_range(0.0, 360.0, 1.0, "suffix:°") var back_angle: float = 150.0
 
+@export_group("Noyer")
+## Temps passé dans la cabine avec la victime : le joueur y est invisible, mais bloqué.
+@export_range(0.1, 20.0, 0.1, "suffix:s") var drown_duration: float = 2.4
+
 @export_group("Pousser")
 ## Écart toléré entre la direction de la poussée et celle du danger.
 @export_range(0.0, 360.0, 1.0, "suffix:°") var push_angle: float = 120.0
@@ -83,6 +87,9 @@ var _strangle_time_left: float = 0.0
 ## Personne que le joueur peut pousser en ce moment, et danger où elle tomberait. Null sinon.
 var _push_victim: Npc
 var _push_hazard: Hazard
+## Cabine où le joueur noie quelqu'un, ou null.
+var _drowning_spot: HidingSpot
+var _drown_time_left: float = 0.0
 var _cans_left: int = 0
 var _throw_cooldown_left: float = 0.0
 var _calls_left: int = 0
@@ -113,7 +120,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	# get_vector limite la longueur à 1 : les diagonales ne sont pas plus rapides.
 	var direction: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	if _strangled != null:
+	if _strangled != null or _drowning_spot != null:
 		direction = Vector2.ZERO
 	velocity = direction * _get_speed()
 	velocity += _get_shove(delta)
@@ -126,8 +133,9 @@ func _physics_process(delta: float) -> void:
 	_murder_time_left = maxf(_murder_time_left - delta, 0.0)
 	_throw_cooldown_left = maxf(_throw_cooldown_left - delta, 0.0)
 	_update_strangling(delta)
+	_update_drowning(delta)
 	_update_push()
-	if Input.is_action_just_pressed("carry") and _strangled == null:
+	if Input.is_action_just_pressed("carry") and _strangled == null and _drowning_spot == null:
 		if is_carrying():
 			_release_body()
 		else:
@@ -145,7 +153,7 @@ func _physics_process(delta: float) -> void:
 		_carried_body.global_position = global_position + carry_offset
 		_bleed()
 	_outfit_hint.visible = can_change_outfit()
-	_key_hint.visible = can_push() or (not is_carrying() and _find_body_in_reach() != null)
+	_key_hint.visible = _has_contextual_action()
 
 	# Uniquement à l'arrêt, les mains libres, et pas pendant un meurtre.
 	_headbanging = (
@@ -162,7 +170,7 @@ func is_incriminated() -> bool:
 
 ## Soupçon par seconde que le joueur inspire à ce témoin, sans preuve. Nul s'il headbangue.
 func get_suspicion_rate(witness: Npc) -> float:
-	if _headbanging or _costumed:
+	if _headbanging or _costumed or _drowning_spot != null:
 		return 0.0
 	var body: Npc = _find_body_in_reach()
 	if body != null and not body.is_disguised:
@@ -206,7 +214,7 @@ func find_hiding_spot() -> HidingSpot:
 ## Objet du décor utilisable à portée, si le joueur a les mains libres et n'est pas près d'un
 ## corps ou de quelqu'un à pousser. Sinon null.
 func find_interactable() -> Interactable:
-	if can_push() or is_carrying() or _costumed or _strangled != null or _find_body_in_reach() != null:
+	if _drowning_spot != null or can_push() or is_carrying() or _costumed or _strangled != null or _find_body_in_reach() != null:
 		return null
 	for interactable: Interactable in get_tree().get_nodes_in_group(&"interactables"):
 		if interactable.can_use(global_position):
@@ -332,6 +340,8 @@ func _interact() -> void:
 	var interactable: Interactable = find_interactable()
 	if interactable != null:
 		interactable.use(self)
+	elif find_occupied_toilet() != null:
+		_start_drowning(find_occupied_toilet())
 	else:
 		_try_pick_up()
 
@@ -478,7 +488,7 @@ func _get_speed() -> float:
 
 
 func _has_free_hands() -> bool:
-	return not is_carrying() and _strangled == null
+	return not is_carrying() and _strangled == null and _drowning_spot == null
 
 
 ## Meurtre silencieux : dans le dos seulement, et il faut garder la touche appuyée.
@@ -493,6 +503,51 @@ func _try_strangle() -> void:
 	_facing = global_position.direction_to(victim.global_position)
 	victim.set_grabbed(true)
 	AudioManager.play(&"choke")
+
+
+## Cabine à portée où quelqu'un vient de s'enfermer, ou null.
+func find_occupied_toilet() -> HidingSpot:
+	if not _has_free_hands():
+		return null
+	for spot: HidingSpot in get_tree().get_nodes_in_group(&"hiding_spots"):
+		if spot.user != null and spot.get_distance_to(global_position) <= spot.use_distance:
+			return spot
+	return null
+
+
+## Vrai si la touche d'action sert à autre chose qu'un objet du décor, qui affiche la sienne.
+func _has_contextual_action() -> bool:
+	if can_push():
+		return true
+	if not _has_free_hands() or find_interactable() != null:
+		return false
+	return find_occupied_toilet() != null or _find_body_in_reach() != null
+
+
+## Entre dans la cabine derrière l'occupant : cela se voit, mais ne s'entend pas.
+func _start_drowning(spot: HidingSpot) -> void:
+	_drowning_spot = spot
+	_drown_time_left = drown_duration
+	_last_victim = null
+	_murder_time_left = murder_visible_duration
+	_facing = global_position.direction_to(spot.global_position)
+	spot.user.set_grabbed(true)
+	_sprite.hide()
+	AudioManager.play(&"drown")
+
+
+func _update_drowning(delta: float) -> void:
+	if _drowning_spot == null:
+		return
+	_drown_time_left -= delta
+	if _drown_time_left > 0.0:
+		return
+	var victim: Npc = _drowning_spot.user
+	victim.die()
+	_drowning_spot.store(victim)
+	_drowning_spot = null
+	_cooldown_left = kill_cooldown
+	_sprite.show()
 
 
 func _is_behind(victim: Npc) -> bool:

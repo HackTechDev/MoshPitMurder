@@ -369,7 +369,39 @@ def lift_fall():
     return place(1.7, (scream(700, 220, 0.9, 67), 0, 0.6), (thud(48, 68), 1.0, 0.9))
 
 
+def drown():
+    """Bouillonnement étouffé, puis la chasse d'eau."""
+    t = seconds(2.6)
+    rng = np.random.default_rng(69)
+    bubbles = np.zeros(len(t))
+    for start in np.sort(rng.uniform(0, 1.5, 26)):
+        u = np.clip(t - start, 0, None)
+        freq = rng.uniform(180, 420)
+        bubbles += (t >= start) * np.sin(2 * np.pi * (freq * u + 900 * u ** 2)) * np.exp(-u * 28)
+    flush = shape(rng.normal(0, 1, len(t)), band(200, 1800)) * np.exp(-((t - 1.95) / 0.3) ** 2)
+    return fade(normalize(bubbles) + 0.7 * normalize(flush), 0.01, 0.2)
+
+
+def smash():
+    """Guitare fracassée : bois qui casse et cordes qui sonnent."""
+    t = seconds(0.4)
+    wood = shape(np.random.default_rng(70).normal(0, 1, len(t)), band(300, 3500)) * np.exp(-t * 16)
+    return place(1.4, (thud(90, 71), 0, 0.9), (normalize(wood), 0, 0.8),
+                 (normalize(ringing_chord(3, 1.2, 72)), 0.01, 0.7))
+
+
+def glass():
+    """Bouteille brisée."""
+    t = seconds(0.6)
+    rng = np.random.default_rng(73)
+    shards = sum(np.sin(2 * np.pi * f * t) * np.exp(-t * d) for f, d in
+                 zip(rng.uniform(2500, 7500, 12), rng.uniform(8, 30, 12)))
+    burst = shape(rng.normal(0, 1, len(t)), band(2000, 9000)) * np.exp(-t * 40)
+    return fade(normalize(shards) + normalize(burst), 0.001, 0.1)
+
+
 EFFECTS = {
+    "drown": (drown, 0.35), "smash": (smash, 0.85), "glass": (glass, 0.5),
     "lift_fall": (lift_fall, 0.7),
     "burn": (burn, 0.7),
     "amp_crash": (amp_crash, 0.9), "zap": (zap, 0.55), "can": (can, 0.6), "choke": (choke, 0.4),
