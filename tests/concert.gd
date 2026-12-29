@@ -18,6 +18,9 @@ func _initialize() -> void:
 	# fin annoncée, titre
 	h=current_scene.get_node("Hud"); cm._time_left=cm.get_phase_duration()-1.0; await wait(3); ok("titre annoncé", h._announcement.text!="", h._announcement.text)
 	cm._time_left=4.0; await wait(2); ok("fin annoncée", cm.is_song_ending() and h._announcement.text=="")
+	ok("groupe et titre jusqu'à la fin", h._song.visible and h._song_label.text==cm.get_song().get_full_title() and cm.get_song().band in h._song_label.text, h._song_label.text)
+	var vrai: SongInfo = cm._song; cm._song=SongInfo.new(); cm._song.band="W".repeat(40); cm._song.title="W".repeat(40); await wait(2); ok("titre trop long : la sortie reste visible", h._song.get_rect().end.x<=288.0, h._song.get_rect()); cm._song=vrai
+	cm._song_playing=false; await wait(2); ok("rien pendant un silence", not h._song.visible); cm._song_playing=true
 	# solo
 	cm._time_left=0.0; await wait(2); cm._solo_planned=true; cm._time_left=S.silence_duration*(1.0-S.solo_start)-1.0; await wait(3); ok("solo : bruit couvert", cm.is_solo() and cm.get_hearing_radius()==0.0)
 	cm._time_left=1.0; await wait(3); ok("solo fini", not cm.is_solo() and cm.get_hearing_radius()==S.silence_hearing_radius)

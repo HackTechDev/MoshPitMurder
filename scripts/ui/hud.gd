@@ -20,6 +20,9 @@ signal restart_requested
 @export_range(0.5, 10.0, 0.5) var blink_speed: float = 2.0
 @export var blink_color: Color = Color(1.6, 1.5, 1.0)
 
+## Largeur maximale du texte « Groupe - Titre » : au-delà, il est coupé et ne couvre pas la sortie.
+@export_range(50.0, 600.0, 1.0, "suffix:px") var song_text_width: float = 255.0
+
 @export_group("Alerte de police")
 ## Nombre de changements par seconde du gyrophare.
 @export_range(0.5, 20.0, 0.5) var siren_speed: float = 4.0
@@ -30,6 +33,8 @@ var _siren_time: float = 0.0
 @onready var _concert_label: Label = $ConcertGauge/Label
 @onready var _concert_icon: TextureRect = $ConcertIcon
 @onready var _announcement: Label = $Announcement
+@onready var _song: Control = $Song
+@onready var _song_label: Label = $Song/Label
 @onready var _targets_label: Label = $Targets/Label
 @onready var _tools_label: Label = $Tools/Label
 @onready var _police: Control = $Police
@@ -61,6 +66,7 @@ func _process(delta: float) -> void:
 	# L'écran de fin affiche ses propres messages.
 	if not _result.visible:
 		_update_announcement(playing)
+	_update_song(playing)
 	_clue_label.text = level.get_clue()
 	_clue.visible = not _clue_label.text.is_empty()
 	_update_police(delta)
@@ -121,6 +127,23 @@ func _update_announcement(playing: bool) -> void:
 		_announcement.text = ""
 	var blink: bool = ConcertManager.is_song_ending() and fmod(elapsed * blink_speed, 1.0) < 0.5
 	_concert_gauge.modulate = blink_color if blink else Color.WHITE
+
+
+## Groupe et titre, visibles pendant tout le morceau. Le cadre suit la longueur du texte.
+func _update_song(playing: bool) -> void:
+	var song: SongInfo = ConcertManager.get_song()
+	_song.visible = playing and song != null and not song.title.is_empty()
+	if not _song.visible or _song_label.text == song.get_full_title():
+		return
+	_song_label.text = song.get_full_title()
+	var font: Font = _song_label.get_theme_font(&"font")
+	var font_size: int = _song_label.get_theme_font_size(&"font_size")
+	var width: float = font.get_string_size(
+		_song_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size
+	).x
+	_song_label.size.x = ceilf(minf(width + 1.0, song_text_width))
+	# Même marge à droite que dans les autres cadres.
+	_song.size.x = _song_label.position.x + _song_label.size.x + 5.0
 
 
 ## Ce qu'il reste au joueur, avec la touche correspondante.

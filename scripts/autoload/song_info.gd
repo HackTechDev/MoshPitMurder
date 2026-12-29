@@ -15,7 +15,12 @@ var resume_position: float = 0.0
 var energy: float = 0.7
 
 
+## « Groupe - Titre », ou le titre seul quand le groupe n'a pas de nom.
+func get_full_title() -> String:
+	return title if band.is_empty() else "%s - %s" % [band, title]
+
+
 ## Annonce au début d'un morceau : « Groupe - Titre (Style) ».
 func get_announcement() -> String:
-	var text: String = title if band.is_empty() else "%s - %s" % [band, title]
+	var text: String = get_full_title()
 	return text if style.is_empty() else "%s (%s)" % [text, style]
