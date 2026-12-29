@@ -28,6 +28,9 @@ func physics_update(delta: float) -> void:
 		npc.face_towards(_attraction.global_position)
 	_pause_left -= delta
 	if _pause_left <= 0.0:
+		if _wants_to_swim():
+			npc.change_state(^"Swim")
+			return
 		_start_pause()
 		_pick_destination()
 
@@ -51,6 +54,16 @@ func _pick_destination() -> void:
 		npc.move_to(
 			NavigationUtils.random_reachable_point(npc.get_navigation_map(), npc.global_position)
 		)
+
+
+## Au bord d'une piscine propre, l'envie de plonger peut le prendre.
+func _wants_to_swim() -> bool:
+	return (
+		_attraction != null
+		and _attraction.pool != null
+		and not _attraction.pool.is_acid()
+		and randf() < npc.stats.swim_chance
+	)
 
 
 ## Se dirige vers une curiosité au hasard. Faux s'il n'y a plus de place.

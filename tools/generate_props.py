@@ -429,6 +429,63 @@ def flame(phase):
     return rows if phase == 0 else [row[::-1] for row in rows]
 
 
+def pool(is_acid, phase):
+    """Piscine vue de dessus : margelle, paroi du fond, eau qui ondule ou acide qui bouillonne."""
+    c = canvas(128, 64)
+    water, light, wall = ("l", "h", "m") if is_acid else ("2", "3", "1")
+    for y in range(64):
+        for x in range(128):
+            border = min(x, 127 - x, y, 63 - y)
+            if border == 0:
+                key = "o" if (min(x, 127 - x) > 1 or min(y, 63 - y) > 1) else "."
+            elif border < 6:
+                key = "v" if x % 16 == 0 or y % 16 == 0 or border == 5 else "w"
+            elif y < 12:
+                key = wall if (x + y) % 8 else "o"
+            else:
+                key = water
+                wave = (x + 3 * phase + (y // 6) * 11) % 23
+                if y % 6 == 2 and wave < 6:
+                    key = light
+                if is_acid and (x * 13 + y * 29 + phase * 47) % 157 == 0:
+                    key = "w"
+            c[y][x] = key
+    # Échelle.
+    for x in (100, 107):
+        for y in range(1, 18):
+            c[y][x] = "e"
+    for y in (6, 10, 14):
+        for x in range(101, 107):
+            c[y][x] = "e"
+    return ["".join(row) for row in c]
+
+
+# Eau devant un baigneur : cache tout sous les épaules.
+SWIM = [
+    "....3w3www3w3w3.....", "..33222222222233w...", ".32222222222222223..", "32222222222222222223",
+] + ["22222222222222222222"] * 6 + [".222222222222222222.", "..2222222222222222.."]
+BONES = [
+    ".ooooo..................", "owwwwwo..oo..oo..oo..oo.", "owkwkwoooowoowoowoooowwo", "owwkwwwwwwwwwwwwwwwwwwo.",
+    "owwwwwoooowoowoowoooowwo", ".okwko...oo..oo..oo..oo.", "..ooo...................",
+]
+
+
+def acid_barrel(is_empty):
+    c = canvas(16, 20)
+    for y in range(20):
+        for x in range(1, 15):
+            edge = x in (1, 14) or y in (0, 19)
+            c[y][x] = "o" if edge else "n" if y in (5, 14) else "h" if x < 4 else "M" if x > 11 else "m"
+    for dy, row in enumerate(["ooooo", "oyyyo", "oykyo", "oyyyo", "oykyo", "ooooo"]):
+        for dx, key in enumerate(row):
+            c[7 + dy][5 + dx] = key
+    for x in range(3, 13):
+        c[1][x] = c[2][x] = "k" if is_empty else "l"
+    if not is_empty:
+        c[3][11] = c[4][11] = c[5][11] = "l"
+    return ["".join(row) for row in c]
+
+
 MIC_STAND = [
     ".ooo................o.",
     "oeweoooooooooooooooooo",
@@ -481,6 +538,9 @@ def main():
              "mic_stand": [MIC_STAND], "guitar": [GUITAR], "bottle": [BOTTLE],
              "generator": [generator(i) for i in range(3)], "fuel_can": [FUEL_CAN],
              "fuel": [FUEL], "flame": [flame(0), flame(1)],
+             "pool": [pool(False, 0), pool(False, 1), pool(True, 0), pool(True, 1)],
+             "swim": [SWIM], "bones": [BONES],
+             "acid_barrel": [acid_barrel(False), acid_barrel(True)],
              "lift": [lift(False), lift(True)],
              "jacked_bus": [jacked_bus(False), jacked_bus(True)]}
     for name, frames in props.items():

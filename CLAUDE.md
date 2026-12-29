@@ -53,6 +53,12 @@ Aucun recoin de 16 px ou moins où le joueur peut entrer : la police ne peut pas
 - Pousser (E) : dans le dos de quelqu'un, vers un danger proche (`Hazard`) ; vu et entendu comme un
   meurtre. Un danger par lieu : feu de camp, monte-charge (`StageLift`, le corps disparaît), bus sur
   cric (`JackedBus`), chanteur qui tombe de scène (`SingerTrap`, la fosse) ; et la flaque sous tension
+- Noyer (E) : dans une cabine occupée ; l'entrée se voit, le corps est caché sur place
+- Armes à usage unique (`WeaponPickup`, `resources/weapon_*.tres`) : une en main, casse au premier coup
+- Essence : bidon du `Generator`, flaques `FuelSpot` versées en marchant puis allumées ; le feu tue aussi
+  le joueur et fait exploser le groupe
+- Piscine (`Pool`, hôtel) : baigneurs (`SWIM`), acide versé avec `AcidBarrel`, corps dissous
+- `Glint` : reflet sur les objets utilisables
 - Les flâneurs viennent voir les curiosités (`Attraction`), dos tourné
 - Canettes (C) : le bruit attire les curieux ; nombre limité
 - Changer de tenue (T) : près d'un corps, une fois par partie, la police perd la trace
@@ -124,7 +130,7 @@ Machine à états, un script par état :
 - Fenêtre de départ, et N en fin de partie : lieu, difficulté, cibles, partie du jour (tirée de la date)
 - Difficultés : `resources/difficulty_*.tres` ; barème : `resources/score_settings.tres`
 - `RunStats` : bilan de la partie ; records dans `user://records.cfg`
-- Niveaux `camping`, `backstage`, `parking` écrits par `tools/generate_levels.py` à partir de
+- Niveaux `camping`, `backstage`, `parking`, `hotel` écrits par `tools/generate_levels.py` à partir de
   `level.tscn` : le relancer après une modification des éléments communs
 
 ## Étapes

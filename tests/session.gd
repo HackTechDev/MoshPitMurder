@@ -29,7 +29,7 @@ func _initialize() -> void:
 	for i in 2: await click(o._difficulty)
 	await click(o._targets); await click(o._level); ok("choix", gs.difficulty_index==0 and gs.clue_mode and gs.level_index==1, o._level.text); await click(o._difficulty); await click(o._difficulty); ok("difficulté brutale", gs.get_difficulty().display_name=="Brutal")
 	var large := []
-	for i in 4:
+	for i in root.get_node("GameSession").LEVELS.size():
 		await click(o._level)
 		for b in o.get_children(): if b.get_minimum_size().x>192: large.append(b.text)
 	ok("textes dans les boutons", large.is_empty(), large); await snap("options")

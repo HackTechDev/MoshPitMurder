@@ -22,8 +22,8 @@ Après huit morceaux, le public rentre chez lui : une cible qui s'en va, c'est p
 
 ## Choisir sa partie
 
-La fenêtre de départ propose quatre lieux (la fosse, le camping la nuit, les coulisses, le parking des
-bus), trois difficultés, des cibles marquées ou décrites par un indice, et une partie du jour identique
+La fenêtre de départ propose cinq lieux (la fosse, le camping la nuit, les coulisses, le parking des
+bus, l'hôtel et sa piscine), trois difficultés, des cibles marquées ou décrites par un indice, et une partie du jour identique
 pour tous. L'affiche de fin donne le rang, du simple spectateur à la légende.
 
 | | |
@@ -32,6 +32,18 @@ pour tous. L'affiche de fin donne le rang, du simple spectateur à la légende.
 | **Le camping.** La nuit, on voit moins loin. On se réchauffe au feu, dos tourné. | **Les coulisses.** Des cloisons coupent la vue. Attention au monte-charge ouvert. |
 | ![Le parking et ses bus de tournée](docs/images/parking.webp) | ![L'affiche de fin : rang Roadie, score, chiffres de la soirée et victimes](docs/images/affiche.webp) |
 | **Le parking.** Les soutes des bus servent de cachettes. L'un d'eux tient sur un cric. | **L'affiche.** Une touche l'enregistre en image. |
+
+## Tuer avec le décor
+
+Un reflet signale les objets utilisables avec E.
+
+- **Pousser** : de dos, dans le feu de camp, le monte-charge, la flaque sous tension ou la piscine acide.
+- **Noyer** : suivre quelqu'un dans une cabine de toilettes. Le corps y est déjà caché.
+- **Mettre le feu** : prendre le bidon du groupe électrogène, appuyer sur E pour verser en marchant, encore
+  sur E pour s'arrêter, puis sur E près de la traînée pour l'allumer. Et s'éloigner.
+- **Armes à usage unique**, avec Espace : le pied de micro porte loin mais ralentit, la guitare frappe
+  trois personnes mais s'entend, la bouteille est discrète mais vous couvre de sang.
+- **Dissoudre** : à l'hôtel, le bidon de produit rend la piscine acide pour ses baigneurs.
 
 ## Les touches
 

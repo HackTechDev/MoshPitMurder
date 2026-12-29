@@ -6,8 +6,9 @@ const LEVELS: Array[String] = [
 	"res://scenes/level/camping.tscn",
 	"res://scenes/level/backstage.tscn",
 	"res://scenes/level/parking.tscn",
+	"res://scenes/level/hotel.tscn",
 ]
-const LEVEL_NAMES: Array[String] = ["La fosse", "Camping", "Coulisses", "Parking"]
+const LEVEL_NAMES: Array[String] = ["La fosse", "Camping", "Coulisses", "Parking", "Hôtel"]
 const DIFFICULTIES: Array[DifficultySettings] = [
 	preload("res://resources/difficulty_easy.tres"),
 	preload("res://resources/difficulty_normal.tres"),

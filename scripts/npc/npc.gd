@@ -83,6 +83,7 @@ var _last_progress_position: Vector2
 @onready var _vision: NpcVision = $Vision
 @onready var _sprite: CharacterSprite = $Sprite
 @onready var _blood: Sprite2D = $Blood
+@onready var _water: Sprite2D = $Water
 @onready var _target_marker: Sprite2D = $TargetMarker
 @onready var _status_icon: Sprite2D = $StatusIcon
 @onready var _line_label: Label = $Line
@@ -381,6 +382,14 @@ func set_inside(inside: bool) -> void:
 	visible = not inside
 	set_vision_enabled(not inside)
 	set_collision_layer_value(3, not inside)
+
+
+## Entre dans l'eau ou en sort : il n'en dépasse que la tête et les épaules.
+func set_swimming(swimming: bool) -> void:
+	_water.visible = swimming
+	_agent.avoidance_enabled = not swimming
+	set_vision_enabled(not swimming)
+	set_collision_layer_value(3, not swimming)
 
 
 ## Transforme le PNJ en corps : plus de déplacement, de vision ni de collision.

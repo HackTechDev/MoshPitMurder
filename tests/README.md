@@ -24,6 +24,7 @@ Le fichier `.gdignore` masque ce dossier dans l'éditeur Godot et l'exclut des e
 | `tricks` | Pièges, meurtre silencieux, canette, changement de tenue, costume |
 | `hazards` | Pousser quelqu'un, et les dangers propres à chaque lieu |
 | `fuel` | Bidon d'essence, traînée, feu et explosion du groupe électrogène |
+| `pool` | Baignade, acide versé dans la piscine de l'hôtel |
 | `weapons` | Noyade, armes à usage unique, reflet sur les objets |
 | `patrol` | Silhouette, radio, patrouilles, faux témoignage, policier fan |
 | `levels` | Chaque niveau : foule, zones, cachettes et objets accessibles, arrestation |

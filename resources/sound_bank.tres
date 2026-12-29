@@ -37,6 +37,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/glass.wav" id="glass"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/pour.wav" id="pour"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/explosion.wav" id="explosion"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/acid.wav" id="acid"]
 
 [resource]
 script = ExtResource("1_bank")
@@ -76,6 +77,7 @@ effects = Dictionary[StringName, AudioStream]({
 &"glass": ExtResource("glass"),
 &"pour": ExtResource("pour"),
 &"explosion": ExtResource("explosion"),
+&"acid": ExtResource("acid"),
 &"choke": ExtResource("choke")
 })
 effects_volume = -4.0

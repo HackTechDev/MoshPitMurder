@@ -271,6 +271,12 @@ func can_push() -> bool:
 	return _push_victim != null
 
 
+## Le joueur vient de faire un geste qui l'accuse, sans victime à ses pieds.
+func expose() -> void:
+	_last_victim = null
+	_murder_time_left = murder_visible_duration
+
+
 func take_fuel() -> void:
 	_fuel_left = fuel_amount
 
@@ -713,8 +719,7 @@ func _pour() -> void:
 ## Allume la traînée : le geste se voit, comme un meurtre.
 func _light(spot: FuelSpot) -> void:
 	spot.light()
-	_last_victim = null
-	_murder_time_left = murder_visible_duration
+	expose()
 	AudioManager.play(&"desk")
 
 
@@ -761,7 +766,7 @@ func _update_push() -> void:
 		return
 	var direction: Vector2 = global_position.direction_to(victim.global_position)
 	for hazard: Hazard in hazards:
-		var way: Vector2 = hazard.global_position - victim.global_position
+		var way: Vector2 = hazard.get_entry(victim.global_position) - victim.global_position
 		if (
 			hazard.is_ready()
 			and way.length() <= hazard.reach

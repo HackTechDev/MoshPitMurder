@@ -71,7 +71,7 @@ func _burst() -> void:
 func _is_in_fuel(npc: Npc) -> bool:
 	return get_tree().get_nodes_in_group(&"fuel_spots").any(func(spot: FuelSpot) -> bool:
 		return (
-			(spot.is_wet() or spot.is_burning() or spot == self)
+			spot._state != State.BURNT
 			and spot.global_position.distance_to(npc.global_position) <= spot.burn_radius
 		)
 	)

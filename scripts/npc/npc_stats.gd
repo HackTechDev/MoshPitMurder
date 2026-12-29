@@ -19,6 +19,13 @@ extends Resource
 @export_range(0.0, 60.0, 0.1, "suffix:s") var min_visit: float = 6.0
 @export_range(0.0, 60.0, 0.1, "suffix:s") var max_visit: float = 12.0
 
+@export_group("Baignade")
+## Probabilité de plonger après avoir regardé la piscine.
+@export_range(0.0, 1.0, 0.05) var swim_chance: float = 0.7
+@export_range(0.0, 120.0, 0.5, "suffix:s") var min_swim: float = 10.0
+@export_range(0.0, 120.0, 0.5, "suffix:s") var max_swim: float = 18.0
+@export_range(1.0, 400.0, 1.0, "suffix:px/s") var swim_speed: float = 45.0
+
 @export_group("Foule")
 ## Part des PNJ qui rejoignent la fosse pendant un morceau.
 @export_range(0.0, 1.0, 0.05) var pit_ratio: float = 0.75

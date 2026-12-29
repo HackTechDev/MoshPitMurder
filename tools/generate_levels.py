@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Construit les niveaux camping, coulisses et parking dans scenes/level/, à partir de level.tscn.
+"""Construit les niveaux camping, coulisses, parking et hôtel dans scenes/level/, à partir de level.tscn.
 
-Attention : relancer ce script écrase ces trois scènes, y compris les retouches faites dans
+Attention : relancer ce script écrase ces quatre scènes, y compris les retouches faites dans
 l'éditeur. Les éléments communs (HUD, police, foule, fenêtres) sont recopiés de level.tscn.
 """
 import base64
@@ -16,6 +16,7 @@ GRASS = [((0, 0), 40), ((0, 1), 40), ((1, 1), 12), ((2, 1), 4), ((3, 1), 4), ((4
 MUD = [((3, 0), 10), ((5, 1), 10), ((6, 1), 3), ((7, 1), 1), ((8, 1), 1)]
 PLANKS = [((4, 0), 10), ((9, 1), 10), ((8, 3), 2)]
 TILES = [((6, 0), 12), ((8, 2), 1), ((9, 2), 1)]
+CLEAN_TILES = [((6, 0), 1)]
 ASPHALT = [((9, 0), 1)]
 FRONTS = [((0, 3), 12), ((1, 3), 1), ((2, 3), 1), ((3, 3), 1)]
 
@@ -245,8 +246,37 @@ def parking():
                 "position = Vector2(272, 264)\n\n")
 
 
+def hotel():
+    """Hôtel du groupe : concert privé au bord de la piscine."""
+    m = Map(4, CLEAN_TILES)
+    m.stage(9)
+    m.fill(3, 5, 16, 11, PLANKS)
+    m.bar(24, 34)
+    m.fill(23, 3, 35, 6, PLANKS)
+    m.fill(1, 15, 12, 21, GRASS)
+    m.fill(28, 17, 39, 21, GRASS)
+    rows = (10, 12, 14)
+    m.cabins(rows)
+    build("hotel", m,
+          cabins(rows) + [("Dumpster", "14_dumpster", 128, 352),
+                          ("FlightCase1", "14_flight_case", 480, 352),
+                          ("FlightCase2", "14_flight_case", 272, 32)],
+          {"SoundDesk": (216, 232), "AmpTrap": (258, 80), "CableTrap": (496, 136),
+           "PoisonTrap": (456, 42), "MascotCostume": (600, 24), "Player": (320, 296)},
+          {"Pit": (72, 90, 232, 172, 0, -1), "Bar": (388, 56, 540, 92, 0, -1),
+           "Toilets": (536, 152, 600, 248, 1, 0)}, 144,
+          [("bottle", 552, 88), ("guitar", 56, 280)],
+          resources=scene("pool") + scene("acid_barrel"),
+          nodes='[node name="Pool" parent="Entities" instance=ExtResource("20_pool")]\n'
+                "position = Vector2(368, 160)\n\n"
+                '[node name="AcidBarrel" parent="Entities" node_paths=PackedStringArray("pool") '
+                'instance=ExtResource("20_acid_barrel")]\n'
+                'position = Vector2(480, 240)\npool = NodePath("../Pool")\n\n')
+
+
 if __name__ == "__main__":
     camping()
     backstage()
     parking()
-    print(f"3 niveaux écrits dans {LEVELS}")
+    hotel()
+    print(f"4 niveaux écrits dans {LEVELS}")

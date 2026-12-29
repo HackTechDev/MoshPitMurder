@@ -5,6 +5,9 @@ extends Marker2D
 ## Places, par rapport à l'origine. Une seule personne par place.
 @export var spots: PackedVector2Array = PackedVector2Array()
 
+## Piscine où l'on peut plonger après l'avoir regardée, ou null.
+@export var pool: Pool
+
 var _visitors: Dictionary[int, Npc] = {}
 
 

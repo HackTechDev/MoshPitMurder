@@ -414,7 +414,20 @@ def explosion():
     return place(2.2, (thud(38, 76), 0, 1.0), (normalize(boom), 0, 1.0), (crash(), 0.05, 0.3))
 
 
+def acid():
+    """Liquide qui mousse et attaque."""
+    t = seconds(2.0)
+    rng = np.random.default_rng(77)
+    fizz = shape(rng.normal(0, 1, len(t)), band(2500, 8000)) * np.exp(-((t - 0.5) / 0.6) ** 2)
+    bubbles = np.zeros(len(t))
+    for start in rng.uniform(0, 1.6, 30):
+        u = np.clip(t - start, 0, None)
+        bubbles += (t >= start) * np.sin(2 * np.pi * rng.uniform(300, 800) * u) * np.exp(-u * 40)
+    return fade(0.7 * normalize(fizz) + normalize(bubbles), 0.02, 0.3)
+
+
 EFFECTS = {
+    "acid": (acid, 0.55),
     "pour": (pour, 0.35), "explosion": (explosion, 0.95),
     "drown": (drown, 0.35), "smash": (smash, 0.85), "glass": (glass, 0.5),
     "lift_fall": (lift_fall, 0.7),

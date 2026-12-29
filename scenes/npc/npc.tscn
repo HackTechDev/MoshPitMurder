@@ -24,6 +24,8 @@
 [ext_resource type="Script" path="res://scripts/npc/states/use_toilet_state.gd" id="16_toilet"]
 [ext_resource type="Script" path="res://scripts/npc/states/tackle_state.gd" id="17_tackle"]
 [ext_resource type="Script" path="res://scripts/npc/states/photo_state.gd" id="18_photo"]
+[ext_resource type="Texture2D" path="res://assets/props/swim.png" id="50_water"]
+[ext_resource type="Script" path="res://scripts/npc/states/swim_state.gd" id="51_swim"]
 
 [sub_resource type="RectangleShape2D" id="Shape_feet"]
 size = Vector2(12, 6)
@@ -87,6 +89,12 @@ time_horizon_agents = 0.6
 [node name="Vision" type="Node2D" parent="."]
 script = ExtResource("5_vision")
 
+[node name="Water" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("50_water")
+centered = false
+offset = Vector2(-10, -11)
+
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
 script = ExtResource("3_machine")
 initial_state = NodePath("Wander")
@@ -142,3 +150,6 @@ status_icon = 0
 
 [node name="Photo" type="Node" parent="StateMachine"]
 script = ExtResource("18_photo")
+
+[node name="Swim" type="Node" parent="StateMachine"]
+script = ExtResource("51_swim")
