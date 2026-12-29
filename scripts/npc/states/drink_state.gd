@@ -23,9 +23,8 @@ func physics_update(delta: float) -> void:
 	npc.idle_action = &"drink"
 	_time_left -= delta
 	if _time_left <= 0.0:
-		for trap: Node in get_tree().get_nodes_in_group(&"interactables"):
-			if trap is PoisonTrap and trap.serve(npc):
-				return
+		if npc.drink_poison():
+			return
 		if randf() < npc.stats.sleep_chance:
 			npc.change_state(^"Sleep")
 		elif npc.habit == Npc.Habit.BEER:

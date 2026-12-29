@@ -26,6 +26,7 @@
 [ext_resource type="Script" path="res://scripts/npc/states/photo_state.gd" id="18_photo"]
 [ext_resource type="Texture2D" path="res://assets/props/swim.png" id="50_water"]
 [ext_resource type="Script" path="res://scripts/npc/states/swim_state.gd" id="51_swim"]
+[ext_resource type="Script" path="res://scripts/npc/states/follow_route_state.gd" id="52_route"]
 
 [sub_resource type="RectangleShape2D" id="Shape_feet"]
 size = Vector2(12, 6)
@@ -154,3 +155,7 @@ script = ExtResource("18_photo")
 
 [node name="Swim" type="Node" parent="StateMachine"]
 script = ExtResource("51_swim")
+
+[node name="FollowRoute" type="Node" parent="StateMachine"]
+script = ExtResource("52_route")
+follows_concert = true

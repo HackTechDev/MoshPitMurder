@@ -112,6 +112,11 @@ def build(name, level_map, spots, positions, zones, center, weapons, root="", no
     assert count == 1
     text = re.sub(r'\[ext_resource [^\n]*id="(18_singer_trap|13_singer_dive)"\]\n', "", text)
     text = text.replace('dive_sheet = ExtResource("13_singer_dive")\n', "")
+    # Les rondes suivent le plan de la fosse, ses buissons aussi.
+    text = re.sub(r'\[node name="TargetRoutes" .*?(?=\[node name="PoliceDispatcher")', "", text,
+                  flags=re.S)
+    text = re.sub(r'\[sub_resource type="Curve2D" .*?\n\n', "", text, flags=re.S)
+    text = re.sub(r'\[ext_resource [^\n]*id="(14_bush|25_route)"\]\n', "", text)
     # Un groupe électrogène seulement là où l'on donne sa place.
     if "Generator" not in positions:
         text, count = re.subn(r'\[node name="Generator" .*?\n\n', "", text, flags=re.S)

@@ -19,6 +19,8 @@
 [ext_resource type="PackedScene" path="res://scenes/level/cabin.tscn" id="14_cabin"]
 [ext_resource type="PackedScene" path="res://scenes/level/dumpster.tscn" id="14_dumpster"]
 [ext_resource type="PackedScene" path="res://scenes/level/flight_case.tscn" id="14_flight_case"]
+[ext_resource type="PackedScene" path="res://scenes/level/bush.tscn" id="14_bush"]
+[ext_resource type="Script" path="res://scripts/level/target_route.gd" id="25_route"]
 [ext_resource type="PackedScene" path="res://scenes/ui/quit_dialog.tscn" id="15_quit"]
 [ext_resource type="PackedScene" path="res://scenes/ui/intro_dialog.tscn" id="16_intro"]
 [ext_resource type="PackedScene" path="res://scenes/level/sound_desk.tscn" id="17_desk"]
@@ -50,6 +52,36 @@ agent_radius = 8.0
 blend_mode = 1
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_vpf64"]
+
+[sub_resource type="Curve2D" id="Curve_BarNorth"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 104, 150, 0, 0, 0, 0, 96, 92, 0, 0, 0, 0, 152, 46, 0, 0, 0, 0, 40, 46)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve_BarSouth"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 104, 236, 0, 0, 0, 0, 64, 316, 0, 0, 0, 0, 128, 326, 0, 0, 0, 0, 208, 316)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve_FrontRow"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 288, 108, 0, 0, 0, 0, 224, 262, 0, 0, 0, 0, 432, 320, 0, 0, 0, 0, 384, 256)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve_StageRight"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 462, 106, 0, 0, 0, 0, 560, 76, 0, 0, 0, 0, 604, 84, 0, 0, 0, 0, 530, 36)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve_Toilets"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 568, 200, 0, 0, 0, 0, 608, 316, 0, 0, 0, 0, 476, 262)
+}
+point_count = 3
 
 [node name="Level" type="Node2D" unique_id=19048858]
 script = ExtResource("3_level")
@@ -130,6 +162,27 @@ position = Vector2(608, 112)
 
 [node name="FlightCase" parent="Entities/HidingSpots" instance=ExtResource("14_flight_case")]
 position = Vector2(160, 32)
+
+[node name="BushNorthWest" parent="Entities/HidingSpots" instance=ExtResource("14_bush")]
+position = Vector2(96, 80)
+
+[node name="BushNorthEast" parent="Entities/HidingSpots" instance=ExtResource("14_bush")]
+position = Vector2(560, 64)
+
+[node name="BushSouthWest" parent="Entities/HidingSpots" instance=ExtResource("14_bush")]
+position = Vector2(64, 304)
+
+[node name="BushSouth" parent="Entities/HidingSpots" instance=ExtResource("14_bush")]
+position = Vector2(208, 304)
+
+[node name="BushSouthEast" parent="Entities/HidingSpots" instance=ExtResource("14_bush")]
+position = Vector2(432, 304)
+
+[node name="BushEast" parent="Entities/HidingSpots" instance=ExtResource("14_bush")]
+position = Vector2(608, 304)
+
+[node name="DumpsterSouthEast" parent="Entities/HidingSpots" instance=ExtResource("14_dumpster")]
+position = Vector2(432, 352)
 
 [node name="SoundDesk" parent="Entities" instance=ExtResource("17_desk")]
 position = Vector2(232, 230)
@@ -223,6 +276,39 @@ border_width = 2.0
 script = ExtResource("6_zone")
 kind = 2
 facing = Vector2(1, 0)
+
+[node name="TargetRoutes" type="Node2D" parent="."]
+editor_description = "Rondes des cibles, réparties entre elles. Déplacer les points des courbes, dupliquer ou supprimer des rondes."
+
+[node name="BarNorth" type="Path2D" parent="TargetRoutes" groups=["target_routes"]]
+visible = false
+curve = SubResource("Curve_BarNorth")
+script = ExtResource("25_route")
+clue = "ronde près du bar"
+
+[node name="BarSouth" type="Path2D" parent="TargetRoutes" groups=["target_routes"]]
+visible = false
+curve = SubResource("Curve_BarSouth")
+script = ExtResource("25_route")
+clue = "du bar à la benne"
+
+[node name="FrontRow" type="Path2D" parent="TargetRoutes" groups=["target_routes"]]
+visible = false
+curve = SubResource("Curve_FrontRow")
+script = ExtResource("25_route")
+clue = "devant le chanteur"
+
+[node name="StageRight" type="Path2D" parent="TargetRoutes" groups=["target_routes"]]
+visible = false
+curve = SubResource("Curve_StageRight")
+script = ExtResource("25_route")
+clue = "près de l'ampli"
+
+[node name="Toilets" type="Path2D" parent="TargetRoutes" groups=["target_routes"]]
+visible = false
+curve = SubResource("Curve_Toilets")
+script = ExtResource("25_route")
+clue = "hante les WC"
 
 [node name="PoliceDispatcher" type="Node" parent="." node_paths=PackedStringArray("entities", "exit_point") groups=["police_dispatcher"]]
 script = ExtResource("8_police")

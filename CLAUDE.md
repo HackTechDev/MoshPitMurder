@@ -64,7 +64,10 @@ Aucun recoin de 16 px ou moins où le joueur peut entrer : la police ne peut pas
 - Changer de tenue (T) : près d'un corps, une fois par partie, la police perd la trace
 - Porter / poser un corps : vitesse réduite, très suspect si vu
 - Headbang : paraît innocent, à l'arrêt uniquement
-- Cacher un corps dans une cachette (cabine, benne, caisse) : il peut y être découvert
+- Cacher un corps dans une cachette (cabine, benne, caisse, buisson) : il peut y être découvert
+- Se cacher (E, mains libres) dans une cachette `can_shelter` : les buissons de la fosse ; invisible,
+  sauf si la police fouille ce buisson ; impossible sous les yeux d'un poursuivant ; on peut en
+  surgir pour tuer ou étrangler
 - Slam : lâcher un corps dans la fosse bondée pendant un morceau, la foule l'emporte
 - Posé au bar, un corps passe de loin pour un ivrogne
 - Porter un corps laisse des gouttes de sang, que certains témoins suivent (`FOLLOW_TRAIL`)
@@ -83,6 +86,9 @@ Machine à états, un script par état :
 - Soupçon : traîner près d'un corps ou suivre quelqu'un finit par démasquer le tueur
 - Panique contagieuse pendant un silence ; répliques dans `resources/npc_lines.tres`
 - Un témoin éliminé avant la fin de son appel annule cet appel
+- Cibles de la fosse : une ronde chacune (`TargetRoute`, courbes de `TargetRoutes`, état
+  `FOLLOW_ROUTE`), indépendante de la musique ; deux cibles par ronde ; F1 affiche les rondes.
+  Les autres lieux n'en ont pas
 
 ### Concert (autoload `ConcertManager`)
 - Cycle : morceau 40 s, silence 15 s (réglables)

@@ -21,6 +21,9 @@ enum Habit { NONE, BEER, PIT, LONER }
 var facing: Vector2 = Vector2.DOWN
 var role: Role = Role.NORMAL
 var habit: Habit = Habit.NONE
+## Ronde que suit cette cible, ou null, et rang du prochain arrêt.
+var route: TargetRoute
+var route_index: int = 0
 var is_target: bool = false
 ## Rang de l'apparence dans « stats.looks ».
 var look_index: int = 0
@@ -231,6 +234,8 @@ func resume_routine() -> void:
 	var roll: float = randf()
 	if ConcertManager.is_over():
 		change_state(^"Leave")
+	elif route != null:
+		change_state(^"FollowRoute")
 	elif habit != Habit.NONE:
 		_follow_habit()
 	elif ConcertManager.is_song_playing():
@@ -240,6 +245,13 @@ func resume_routine() -> void:
 	else:
 		wander_in_toilets = roll < stats.bar_ratio + stats.toilets_ratio
 		change_state(^"Wander")
+
+
+## Donne une ronde à ce PNJ, qui la commence à l'arrêt « first_stop ».
+func assign_route(new_route: TargetRoute, first_stop: int) -> void:
+	route = new_route
+	route_index = first_stop % route.get_stop_count()
+	resume_routine()
 
 
 func _follow_habit() -> void:
@@ -263,7 +275,28 @@ func get_sheet() -> Texture2D:
 
 ## Indice qui décrit ce PNJ : « Crête verte, toujours au bar ».
 func get_clue() -> String:
-	return "%s, %s" % [stats.look_names[look_index], stats.habit_names[habit]]
+	var description: String = route.clue if route != null else stats.habit_names[habit]
+	return "%s, %s" % [stats.look_names[look_index], description]
+
+
+## Finit son verre. Vrai s'il était empoisonné.
+func drink_poison() -> bool:
+	return get_tree().get_nodes_in_group(&"interactables").any(
+		func(trap: Node) -> bool: return trap is PoisonTrap and trap.serve(self)
+	)
+
+
+## Choisit une cabine libre, ou une file d'attente. Faux si le PNJ n'en a pas envie, ou s'il n'y en a pas.
+func pick_toilet() -> bool:
+	if randf() >= stats.toilet_chance:
+		return false
+	var free_toilets: Array[Node] = get_tree().get_nodes_in_group(&"hiding_spots").filter(
+		func(spot: HidingSpot) -> bool: return spot.is_toilet and spot.has_queue_room(stats.max_queue)
+	)
+	if free_toilets.is_empty():
+		return false
+	toilet = free_toilets.pick_random()
+	return true
 
 
 func set_vision_enabled(enabled: bool) -> void:
@@ -309,6 +342,11 @@ func mark_as_target(show_marker: bool = true) -> void:
 ## Vrai si le PNJ mène une activité normale, que l'on peut interrompre.
 func is_available() -> bool:
 	return not is_dead() and _state_machine.current_state.follows_concert
+
+
+## Vrai si ce videur court après le joueur.
+func is_tackling() -> bool:
+	return _state_machine.current_state is TackleState
 
 
 ## Vrai si le PNJ n'a pas encore réagi au tueur.
@@ -449,6 +487,9 @@ func _on_velocity_computed(safe_velocity: Vector2) -> void:
 
 
 func _on_concert_phase_changed() -> void:
+	# Une ronde ne dépend pas de la musique, seulement de la fin du concert.
+	if route != null and not ConcertManager.is_over():
+		return
 	# Délai aléatoire : la foule ne bouge pas d'un seul bloc.
 	_activity_delay = randf() * stats.max_activity_delay
 

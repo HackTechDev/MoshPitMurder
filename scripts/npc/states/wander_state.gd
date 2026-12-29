@@ -41,7 +41,7 @@ func _start_pause() -> void:
 
 func _pick_destination() -> void:
 	_leave_attraction()
-	if npc.wander_in_toilets and _pick_toilet():
+	if npc.wander_in_toilets and npc.pick_toilet():
 		npc.change_state(^"UseToilet")
 	elif npc.wander_in_toilets:
 		npc.move_to_zone(CrowdZone.Kind.TOILETS)
@@ -88,16 +88,3 @@ func _leave_attraction() -> void:
 
 func _should_join_friend() -> bool:
 	return is_instance_valid(npc.friend) and randf() < npc.stats.friend_follow_chance
-
-
-## Choisit une cabine libre, ou une file d'attente. Faux si le PNJ n'en a pas envie, ou s'il n'y en a pas.
-func _pick_toilet() -> bool:
-	if randf() >= npc.stats.toilet_chance:
-		return false
-	var free_toilets: Array[Node] = get_tree().get_nodes_in_group(&"hiding_spots").filter(
-		func(spot: HidingSpot) -> bool: return spot.is_toilet and spot.has_queue_room(npc.stats.max_queue)
-	)
-	if free_toilets.is_empty():
-		return false
-	npc.toilet = free_toilets.pick_random()
-	return true

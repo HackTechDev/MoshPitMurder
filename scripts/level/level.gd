@@ -81,12 +81,26 @@ func _on_crowd_spawned(npcs: Array[Npc]) -> void:
 	_targets = npcs.slice(0, target_count)
 	for npc: Npc in npcs:
 		npc.died.connect(_on_npc_died.bind(npc))
+	_assign_routes()
 	if GameSession.uses_clues():
 		_give_clues(npcs)
 	# Les PNJ sont placés au hasard : les premiers suffisent.
 	for npc: Npc in npcs.slice(0, target_count):
 		npc.mark_as_target(not GameSession.uses_clues())
 		npc.left.connect(_on_target_left)
+
+
+## Répartit les rondes du niveau entre les cibles. Celles qui partagent une ronde partent d'arrêts
+## éloignés, pour ne pas se suivre. Sans ronde, elles se comportent comme les autres.
+func _assign_routes() -> void:
+	var routes: Array[Node] = get_tree().get_nodes_in_group(&"target_routes")
+	if routes.is_empty():
+		return
+	var walkers: int = ceili(float(_targets.size()) / routes.size())
+	for i: int in _targets.size():
+		var route: TargetRoute = routes[i % routes.size()]
+		var rank: int = floori(float(i) / routes.size())
+		_targets[i].assign_route(route, floori(float(rank * route.get_stop_count()) / walkers))
 
 
 ## Donne une habitude à chacun, sans qu'un innocent corresponde à l'indice d'une cible.

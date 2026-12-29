@@ -310,6 +310,11 @@ func _search_spot(delta: float) -> void:
 		return
 	_collect_time = 0.0
 	mode = Mode.COLLECT
+	var player: Player = get_tree().get_first_node_in_group(&"player")
+	if player.get_shelter() == _spot:
+		# Il cherchait un corps, il trouve le tueur.
+		player_reached.emit()
+		return
 	if _spot.has_body():
 		_spot.take_body()
 		dispatcher.add_patrol()

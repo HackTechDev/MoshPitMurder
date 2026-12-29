@@ -105,6 +105,8 @@ var _push_hazard: Hazard
 ## Cabine où le joueur noie quelqu'un, ou null.
 var _drowning_spot: HidingSpot
 var _drown_time_left: float = 0.0
+## Cachette où le joueur est tapi, ou null.
+var _shelter: HidingSpot
 ## Arme improvisée en main, ou null : le couteau.
 var _weapon: WeaponData
 var _stain_time_left: float = 0.0
@@ -143,10 +145,13 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	# get_vector limite la longueur à 1 : les diagonales ne sont pas plus rapides.
 	var direction: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	if _strangled != null or _drowning_spot != null:
+	if _shelter != null:
+		_update_shelter()
+	if _strangled != null or _drowning_spot != null or _shelter != null:
 		direction = Vector2.ZERO
 	velocity = direction * _get_speed()
-	velocity += _get_shove(delta)
+	if _shelter == null:
+		velocity += _get_shove(delta)
 	move_and_slide()
 	if direction != Vector2.ZERO:
 		_facing = direction.normalized()
@@ -161,6 +166,8 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("carry") and _strangled == null and _drowning_spot == null:
 		if is_carrying():
 			_release_body()
+		elif _shelter != null:
+			_leave_shelter()
 		else:
 			_interact()
 	if Input.is_action_just_pressed("kill") and _cooldown_left <= 0.0 and _has_free_hands():
@@ -183,7 +190,10 @@ func _physics_process(delta: float) -> void:
 
 	# Uniquement à l'arrêt, les mains libres, et pas pendant un meurtre.
 	_headbanging = (
-		Input.is_action_pressed("headbang") and direction == Vector2.ZERO and not is_incriminated()
+		Input.is_action_pressed("headbang")
+		and direction == Vector2.ZERO
+		and _shelter == null
+		and not is_incriminated()
 	)
 	_sprite.play_action(_get_action(), _facing, velocity.length())
 
@@ -196,7 +206,7 @@ func is_incriminated() -> bool:
 
 ## Soupçon par seconde que le joueur inspire à ce témoin, sans preuve. Nul s'il headbangue.
 func get_suspicion_rate(witness: Npc) -> float:
-	if _headbanging or _costumed or _drowning_spot != null:
+	if _headbanging or _costumed or _drowning_spot != null or _shelter != null:
 		return 0.0
 	var body: Npc = _find_body_in_reach()
 	if body != null and not body.is_disguised:
@@ -244,7 +254,7 @@ func find_hiding_spot() -> HidingSpot:
 ## Objet du décor utilisable à portée, si le joueur a les mains libres et n'est pas près d'un
 ## corps ou de quelqu'un à pousser. Sinon null.
 func find_interactable() -> Interactable:
-	if _drowning_spot != null or can_push() or is_carrying() or _costumed or _strangled != null or _find_body_in_reach() != null:
+	if not _has_free_hands() or can_push() or _costumed or _find_body_in_reach() != null:
 		return null
 	for interactable: Interactable in get_tree().get_nodes_in_group(&"interactables"):
 		if interactable.can_use(global_position):
@@ -252,8 +262,25 @@ func find_interactable() -> Interactable:
 	return null
 
 
-## Faux si le costume de mascotte cache le joueur, sauf s'il se trahit.
+## Cachette où le joueur peut se tapir, les mains libres. Null si un poursuivant le regarde : il
+## verrait où il entre.
+func find_shelter() -> HidingSpot:
+	if not _has_free_hands() or _costumed or is_incriminated():
+		return null
+	var spot: HidingSpot = find_hiding_spot()
+	return spot if spot != null and spot.can_shelter and not _is_watched_by_pursuer() else null
+
+
+## Cachette où le joueur est tapi, ou null.
+func get_shelter() -> HidingSpot:
+	return _shelter
+
+
+## Faux si le joueur est tapi dans une cachette, ou si le costume de mascotte le cache, sauf s'il se
+## trahit.
 func is_recognizable() -> bool:
+	if _shelter != null:
+		return false
 	return not _costumed or is_incriminated()
 
 
@@ -320,7 +347,7 @@ func has_spare_outfit() -> bool:
 
 ## Vrai si le joueur peut prendre les vêtements du corps à ses pieds, sans être vu de la police.
 func can_change_outfit() -> bool:
-	if _outfit_changed or _costumed or is_carrying() or _find_body_in_reach() == null:
+	if _outfit_changed or _costumed or _shelter != null or is_carrying() or _find_body_in_reach() == null:
 		return false
 	var dispatcher: PoliceDispatcher = get_tree().get_first_node_in_group(&"police_dispatcher")
 	return not dispatcher.is_player_watched()
@@ -461,6 +488,8 @@ func _interact() -> void:
 		_toggle_pouring()
 	elif _find_body_in_reach() == null and find_fuel() != null:
 		_light(find_fuel())
+	elif _find_body_in_reach() == null and find_shelter() != null:
+		_enter_shelter(find_shelter())
 	else:
 		_try_pick_up()
 
@@ -636,7 +665,9 @@ func _get_speed() -> float:
 
 
 func _has_free_hands() -> bool:
-	return not is_carrying() and _strangled == null and _drowning_spot == null
+	return (
+		not is_carrying() and _strangled == null and _drowning_spot == null and _shelter == null
+	)
 
 
 ## Meurtre silencieux : dans le dos seulement, et il faut garder la touche appuyée.
@@ -665,14 +696,17 @@ func find_occupied_toilet() -> HidingSpot:
 
 ## Vrai si la touche d'action sert à autre chose qu'un objet du décor, qui affiche la sienne.
 func _has_contextual_action() -> bool:
-	if can_push():
+	if can_push() or _shelter != null:
 		return true
 	if not _has_free_hands() or find_interactable() != null:
 		return false
 	if has_fuel():
 		return not _pouring
 	return (
-		find_occupied_toilet() != null or _find_body_in_reach() != null or find_fuel() != null
+		find_occupied_toilet() != null
+		or _find_body_in_reach() != null
+		or find_fuel() != null
+		or find_shelter() != null
 	)
 
 
@@ -747,6 +781,42 @@ func _update_drowning(delta: float) -> void:
 	_drowning_spot = null
 	_cooldown_left = kill_cooldown
 	_sprite.show()
+
+
+func _enter_shelter(spot: HidingSpot) -> void:
+	_shelter = spot
+	_sprite.hide()
+	_facing = global_position.direction_to(spot.global_position)
+	spot.set_sheltering(true)
+
+
+func _leave_shelter() -> void:
+	_shelter.set_sheltering(false)
+	_shelter = null
+	_sprite.show()
+
+
+## Tapi, le joueur sort dès qu'il bouge, ou pour attaquer quelqu'un qui passe à sa portée.
+func _update_shelter() -> void:
+	for action: StringName in [&"move_left", &"move_right", &"move_up", &"move_down"]:
+		if Input.is_action_just_pressed(action):
+			_leave_shelter()
+			return
+	var victim: Npc = _find_nearest_victim()
+	if victim == null or _cooldown_left > 0.0:
+		return
+	var strangles: bool = Input.is_action_just_pressed("silent_kill") and _is_behind(victim)
+	if strangles or Input.is_action_just_pressed("kill"):
+		_facing = global_position.direction_to(victim.global_position)
+		_leave_shelter()
+
+
+## Vrai si un policier ou un videur lancé à la poursuite du joueur le voit en ce moment.
+func _is_watched_by_pursuer() -> bool:
+	var dispatcher: PoliceDispatcher = get_tree().get_first_node_in_group(&"police_dispatcher")
+	return dispatcher.is_player_watched() or get_tree().get_nodes_in_group(&"npcs").any(
+		func(npc: Npc) -> bool: return npc.is_tackling() and npc.can_see(global_position)
+	)
 
 
 func _is_behind(victim: Npc) -> bool:

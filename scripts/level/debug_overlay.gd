@@ -1,12 +1,13 @@
 class_name DebugOverlay
 extends Node2D
-## Affichage de debug (F1) : cônes de vision, états et rayon d'audition d'un meurtre.
+## Affichage de debug (F1) : cônes de vision, états, rondes des cibles et rayon d'audition d'un meurtre.
 
 ## Nombre de rayons par cône : plus il y en a, plus l'ombre des murs est précise.
 @export_range(2, 64) var rays_per_cone: int = 12
 @export_range(4, 32) var font_size: int = 8
 @export var cone_color: Color = Color(1.0, 1.0, 0.4, 0.06)
 @export var hearing_color: Color = Color(0.4, 0.8, 1.0, 0.9)
+@export var route_color: Color = Color(1.0, 0.5, 0.2, 0.8)
 @export var text_color: Color = Color.WHITE
 ## Position du texte par rapport aux pieds du personnage.
 @export var text_offset: Vector2 = Vector2(0.0, 9.0)
@@ -35,6 +36,8 @@ func _draw() -> void:
 	for officer: Officer in officers:
 		_draw_cone(officer.global_position, officer.get_vision_edge(rays_per_cone))
 	_draw_hearing_radius()
+	for route: TargetRoute in get_tree().get_nodes_in_group(&"target_routes"):
+		_draw_route(route)
 	# Textes en dernier, pour rester lisibles par-dessus les cônes.
 	for npc: Npc in npcs:
 		_draw_text(npc.global_position, npc.get_state_name())
@@ -57,6 +60,13 @@ func _draw_hearing_radius() -> void:
 	var radius: float = ConcertManager.get_hearing_radius()
 	if player != null and radius > 0.0:
 		draw_arc(player.global_position, radius, 0.0, TAU, 64, hearing_color, 1.0)
+
+
+## Arrêts d'une ronde, reliés en ligne droite.
+func _draw_route(route: TargetRoute) -> void:
+	for i: int in route.get_stop_count():
+		draw_line(route.get_stop(i), route.get_stop(i + 1), route_color, 1.0)
+		draw_circle(route.get_stop(i), 2.0, route_color)
 
 
 func _draw_text(feet: Vector2, text: String) -> void:

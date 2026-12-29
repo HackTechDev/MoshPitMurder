@@ -16,7 +16,7 @@ Après huit morceaux, le public rentre chez lui : une cible qui s'en va, c'est p
 | | |
 |---|---|
 | ![Quatre témoins paniquent autour du tueur et de sa victime](docs/images/meurtre.webp) | ![Le tueur porte un corps devant une benne](docs/images/cachette.webp) |
-| **Évitez les témoins.** Qui vous voit s'enfuit, puis appelle la police. Rattrapez-le avant la fin de son appel. | **Cachez les corps.** Dans une benne ou une cabine de toilettes, par exemple. Attention aux traces de sang. |
+| **Évitez les témoins.** Qui vous voit s'enfuit, puis appelle la police. Rattrapez-le avant la fin de son appel. | **Cachez les corps.** Dans une benne, une cabine de toilettes ou un buisson, par exemple. Attention aux traces de sang. |
 | ![Trois policiers courent derrière le tueur](docs/images/poursuite.webp) | ![La foule se presse au bar pendant un silence](docs/images/silence.webp) |
 | **Semez la police.** Elle court là où elle vous a vu, cherche, puis abandonne. | **Ayez l'air normal.** De loin, un policier ne reconnaît pas un spectateur qui secoue la tête. |
 
@@ -34,6 +34,15 @@ pour tous. L'affiche de fin donne le rang, du simple spectateur à la légende.
 | **Le parking.** Les soutes des bus servent de cachettes. L'un d'eux tient sur un cric. | **L'hôtel.** Une piscine, des baigneurs, et un bidon mal étiqueté. |
 
 ![L'affiche de fin : rang Roadie, score, chiffres de la soirée et victimes](docs/images/affiche.webp)
+
+## Les rondes et les buissons de la fosse
+
+Dans la fosse, chaque cible suit sa ronde : les mêmes arrêts, dans le même ordre, avec ou sans musique.
+Observez-la, puis attendez-la à un endroit isolé.
+
+Les buissons cachent un corps, ou vous : E pour entrer, E ou une direction pour sortir. Tapi, vous êtes
+invisible et vous pouvez attaquer qui passe à portée. Mais impossible d'y entrer sous les yeux d'un
+poursuivant, et la police peut fouiller le buisson.
 
 ## Tuer avec le décor
 
@@ -62,7 +71,7 @@ Un reflet signale les objets utilisables avec E.
 | Flèches ou ZQSD | Se déplacer |
 | Espace | Tuer une personne au contact |
 | A (maintenue, dans le dos) | Étrangler : silencieux, mais très visible |
-| E | Porter, poser ou cacher un corps ; se servir d'un objet du décor ; pousser quelqu'un, de dos, dans un danger |
+| E | Porter, poser ou cacher un corps ; se cacher dans un buisson ; se servir d'un objet du décor ; pousser quelqu'un, de dos, dans un danger |
 | C | Lancer une canette pour attirer les curieux |
 | T (près d'un corps) | Changer de tenue, une fois par partie |
 | V (à l'arrêt) | Faux témoignage, une fois par partie : envoyer la police à l'autre bout du festival |

@@ -7,7 +7,7 @@ func body_at(o: Vector2) -> Npc:
 func _initialize() -> void:
 	change_scene_to_file("res://scenes/level/level.tscn"); await load_level()
 	await fresh(); var d = current_scene.get_node("PoliceDispatcher"); var hs = ents.get_node("HidingSpots")
-	ok("7 cachettes", hs.get_child_count()==7)
+	ok("14 cachettes", hs.get_child_count()==14)
 	var map: RID = current_scene.get_world_2d().navigation_map; var ex := Vector2(320,340)
 	for s in hs.get_children():
 		var r := false

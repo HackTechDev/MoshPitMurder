@@ -3,7 +3,7 @@ extends StaticBody2D
 ## Cachette : le joueur peut y jeter le corps qu'il porte. L'origine est au milieu du bord avant.
 ## Un corps caché peut être découvert : policier qui fouille, trace de sang, cabine utilisée.
 
-enum Fill { EMPTY, PARTIAL, FULL }
+enum Fill { EMPTY, PARTIAL, FULL, SHELTER }
 enum Hint { ARROW, KEY }
 
 ## Nombre de corps que la cachette peut contenir.
@@ -16,6 +16,8 @@ enum Hint { ARROW, KEY }
 
 ## Vrai pour une cabine, dont les PNJ se servent.
 @export var is_toilet: bool = false
+## Vrai si le joueur peut s'y cacher lui-même. L'image compte alors une vue de plus, avec ses yeux.
+@export var can_shelter: bool = false
 ## Où se placer pour l'ouvrir, par rapport à l'origine.
 @export var front_offset: Vector2 = Vector2(0.0, 10.0)
 
@@ -74,6 +76,15 @@ func store(body: Npc) -> void:
 	# Retiré tout de suite : le corps n'est libéré qu'à la fin de la frame.
 	body.remove_from_group(&"bodies")
 	body.queue_free()
+	AudioManager.play(&"hide")
+
+
+## Le joueur s'y cache, ou en sort.
+func set_sheltering(sheltering: bool) -> void:
+	if sheltering:
+		_sprite.frame = Fill.SHELTER
+	else:
+		_update_fill()
 	AudioManager.play(&"hide")
 
 

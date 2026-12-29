@@ -4,6 +4,7 @@
 Attention : relancer ce script écrase les PNG, y compris les retouches faites à la main.
 Chaque planche de cachette contient trois images côte à côte : vide, entamée, pleine.
 """
+import random
 import sys
 from pathlib import Path
 
@@ -525,6 +526,28 @@ def campfire(phase):
         row[::-1] if i < 9 else row for i, row in enumerate(rows)]
 
 
+def bush(state):
+    """Buisson de deux tuiles : vide, entamé, plein (des bottes dépassent), puis les yeux du joueur."""
+    grid = canvas(32, 26)
+    lumps = [(7, 17, 7, 7), (24, 17, 7, 7), (16, 11, 10, 9), (12, 18, 9, 7), (21, 18, 8, 7)]
+    inside = {(x, y) for x in range(32) for y in range(26) for cx, cy, rx, ry in lumps
+              if ((x + .5 - cx) / rx) ** 2 + ((y + .5 - cy) / ry) ** 2 <= 1}
+    leaves = random.Random(7)
+    for x, y in sorted(inside):
+        edge = any((x + dx, y + dy) not in inside for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        light = y + leaves.randint(-3, 3) + abs(x - 13) // 3
+        grid[y][x] = "o" if edge else "h" if light < 8 else "m" if light < 14 else (
+            "M" if light < 20 else "n")
+    rows = ["".join(row) for row in grid]
+    if state == 3:
+        return stamp(rows, ["ooooooooo", "owwooowwo", "owkooowko", "ooooooooo"], 11, 12)
+    if state:
+        rows = stamp(rows, ["bb.b", ".bB.", "..b."], 8, 17)
+    if state == 2:
+        rows = stamp(rows, BOOTS, 19, 21)
+    return rows
+
+
 def main():
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else (
         Path(__file__).resolve().parent.parent / "assets" / "props")
@@ -533,6 +556,7 @@ def main():
              "fuse_box": [FUSE_BOX, FUSE_BOX_ON], "pint": [PINT, PINT_POISONED],
              "costume": [COSTUME], "puddle": [puddle(0), puddle(1), puddle(2)],
              "tent": [tent(i) for i in range(3)], "bus": [bus(i) for i in range(3)],
+             "bush": [bush(i) for i in range(4)],
              "campfire": [campfire(0), campfire(1)],
              "cable_reel": [cable_reel(False), cable_reel(True)],
              "mic_stand": [MIC_STAND], "guitar": [GUITAR], "bottle": [BOTTLE],
