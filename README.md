@@ -115,7 +115,7 @@ Une chanson peut aussi préciser son titre, la durée du morceau en secondes et 
 {"fichier": "morceau1.mp3", "titre": "Morceau un", "duree": 45, "energie": 0.9}
 ```
 
-Un autre groupe joue à chaque morceau, et une longue chanson reprend là où elle s'était arrêtée. Le nom du groupe et le titre restent affichés pendant tout le morceau.
+Un autre groupe joue à chaque morceau, et une longue chanson reprend là où elle s'était arrêtée. Le nom du groupe et le titre restent affichés pendant tout le morceau. Le style choisit aussi les musiciens : s'il contient « death », « black » ou « doom », le groupe a ses propres dessins.
 
 Vos chansons remplacent les extraits fournis avec le jeu. Dans la version exportée, ce dossier est à côté de l'exécutable. La version web ne peut pas le lire.
 

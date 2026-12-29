@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BandLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/band_look.gd" id="1_look"]
+[ext_resource type="Texture2D" path="res://assets/sprites/band_doom_drummer.png" id="2_drummer"]
+[ext_resource type="Texture2D" path="res://assets/sprites/band_doom_guitarist.png" id="3_guitarist"]
+[ext_resource type="Texture2D" path="res://assets/sprites/band_doom_bassist.png" id="4_bassist"]
+[ext_resource type="Texture2D" path="res://assets/sprites/band_doom_singer.png" id="5_singer"]
+[ext_resource type="Texture2D" path="res://assets/sprites/band_doom_singer_dive.png" id="6_singer_dive"]
+
+[resource]
+script = ExtResource("1_look")
+keywords = PackedStringArray("doom")
+drummer = ExtResource("2_drummer")
+guitarist = ExtResource("3_guitarist")
+bassist = ExtResource("4_bassist")
+singer = ExtResource("5_singer")
+singer_dive = ExtResource("6_singer_dive")
+tempo = 0.5

@@ -79,6 +79,7 @@ position = Vector2(0, 81)
 [node name="Drummer" parent="Entities/Band" instance=ExtResource("12_band")]
 position = Vector2(320, -39)
 texture = ExtResource("13_drummer")
+role = 0
 play_fps = 8.0
 warning_speed = 2.0
 plays_solo = true
@@ -87,10 +88,12 @@ rest_frames = PackedInt32Array(4, 5, 4, 4)
 [node name="Guitarist" parent="Entities/Band" instance=ExtResource("12_band")]
 position = Vector2(260, -12)
 texture = ExtResource("13_guitarist")
+role = 1
 
 [node name="Bassist" parent="Entities/Band" instance=ExtResource("12_band")]
 position = Vector2(366, -12)
 texture = ExtResource("13_bassist")
+role = 2
 play_frames = PackedInt32Array(2, 3, 0, 1)
 play_fps = 4.0
 rest_frames = PackedInt32Array(4, 4, 4, 5)

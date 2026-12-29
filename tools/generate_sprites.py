@@ -6,7 +6,7 @@ Attention : relancer ce script écrase les PNG, y compris les retouches faites �
 Planche : cases de 16x24, une colonne par pose (voir POSES), trois lignes (face, dos, profil
 droit). Le corps allongé (24x16) est placé sous ces lignes, en bas à gauche.
 
-Groupe (band_*.png) : six cases de 32x24 en ligne, quatre pour jouer, deux pour la pause.
+Groupes (band_*.png, puis band_death_*, band_black_* et band_doom_*) : six cases de 32x24 en ligne, quatre pour jouer, deux pour la pause.
 """
 import struct
 import sys
@@ -579,6 +579,134 @@ HEADS = {
 }
 
 
+# Têtes des musiciens de death, de black et de doom : de face, puis baissées.
+HEADS["curtain"] = {"down": HEADS["long"]["up"], "bang": HEADS["long"]["bang"]}
+HEADS["corpse"] = {
+    "down": [
+        "...OOOOOO...",
+        "..OHHHHHHO..",
+        ".OHHHHHHHHO.",
+        ".OHHhHHhHHO.",
+        ".OHhWWWWhHO.",
+        ".OHKKWWKKHO.",
+        ".OHKRWWRKHO.",
+        ".OHWKWWKWHO.",
+        ".OHhWKKWhHO.",
+        ".OHhOOOOhHO.",
+        ".OHhO..OhHO.",
+        ".OhO....OhO.",
+        "..O......O..",
+    ],
+    "bang": HEADS["long"]["bang"],
+}
+HEADS["plague"] = {
+    "down": [
+        "....OOOO....",
+        "...OCCCCO...",
+        "...OCCCCO...",
+        ".OOOccccOOO.",
+        "OCCCCCCCCCCO",
+        ".OOOOOOOOOO.",
+        "..OKRKKRKO..",
+        "..OKKWWKKO..",
+        "...OKWWKO...",
+        "....OWWO....",
+        "....OZWO....",
+        ".....OZO....",
+        "......O.....",
+    ],
+    "bang": [
+        "............",
+        "...OOOOOO...",
+        ".OOCCCCCCOO.",
+        "OCCCccccCCCO",
+        "OCCcCCCCcCCO",
+        "OCCcCCCCcCCO",
+        "OCCCccccCCCO",
+        ".OOCCCCCCOO.",
+        "...OOWWOO...",
+        "....OZWO....",
+        ".....OO.....",
+    ],
+}
+HEADS["ghoul"] = {
+    "down": [
+        "...OOOOOO...",
+        "..ONNMNNNO..",
+        ".ONMNNMNMNO.",
+        ".ONNMNNNMNO.",
+        ".OSOOSSOOSO.",
+        ".OSKKSSWWSO.",
+        ".OSKGSSWESO.",
+        ".OsSSssSSsO.",
+        "..OWEWEWEO..",
+        "..OEWEWEWO..",
+        "...OOOOOO...",
+    ],
+    "bang": [
+        "...OOOOOO...",
+        "..ONNMNNNO..",
+        ".ONMNMNMNNO.",
+        ".ONNMNMNNMO.",
+        ".ONMNNMNMNO.",
+        ".ONNMNNNMNO.",
+        ".OSNNMNNMSO.",
+        "..OSSSSSSO..",
+        "...OOOOOO...",
+    ],
+}
+HOOD_BANG = [
+    "............",
+    ".....OO.....",
+    "...OOCCOO...",
+    "..OCCCCCCO..",
+    ".OCCCccCCCO.",
+    ".OCCcCCcCCO.",
+    ".OCCcCCcCCO.",
+    ".OCCCccCCCO.",
+    "..OCCCCCCO..",
+    "...OOOOOO...",
+]
+HEADS["hood"] = {
+    "down": [
+        ".....OO.....",
+        "...OOCCOO...",
+        "..OCCCCCCO..",
+        ".OCCCccCCCO.",
+        ".OCcOOOOcCO.",
+        ".OCOEEEEOCO.",
+        ".OCOGEEGOCO.",
+        ".OCOEEEEOCO.",
+        ".OCcOEEOcCO.",
+        "..OCcOOcCO..",
+        "...OCCCCO...",
+        "....OOOO....",
+    ],
+    "bang": HOOD_BANG,
+}
+HEADS["hermit"] = {
+    "down": [
+        ".....OO.....",
+        "...OOCCOO...",
+        "..OCCCCCCO..",
+        ".OCCCccCCCO.",
+        ".OCcssssOCO.",
+        ".OCOSSSSOCO.",
+        ".OCOESSEOCO.",
+        ".OCODSSDOCO.",
+        ".OCDDMMDDCO.",
+        "..ODDDDDDO..",
+        "..ODDDDDDO..",
+        "..ODdDDdDO..",
+        "...ODDDDO...",
+        "...OdDDdO...",
+        "....OddO....",
+        ".....OO.....",
+    ],
+    "bang": HOOD_BANG,
+}
+
+
 def shade(color, factor):
     return "%02x%02x%02x" % tuple(int(int(color[i:i + 2], 16) * factor) for i in (0, 2, 4))
 
@@ -663,6 +791,79 @@ GUITAR = [
     "..OmmmmmmO..........",
     "...OOOOOO...........",
 ]
+
+
+# Guitares : pointes pour le death, « V » pour le black, grosse caisse pour le doom.
+GUITAR_NECK = [
+    ".................OO.",
+    "...............OObKO",
+]
+GUITAR_AXE = GUITAR_NECK + [
+    ".O...........OObbKKO",
+    ".OOO..OO...OObbbOO..",
+    ".OmmOOmO.OObbbOO....",
+    "..OmmmmOObbbOO......",
+    "..OmKKmmbbOO........",
+    ".OmmKKmmmmO.........",
+    "OmmmmOmmOOO.........",
+    "OOOOO.OO............",
+]
+GUITAR_V = GUITAR_NECK + [
+    "OO...........OObbKKO",
+    "OmmOO......OObbbOO..",
+    ".OmmmOO..OObbbOO....",
+    "..OmmmmOObbbOO......",
+    "..OmmKmmbbOO........",
+    ".OmmmmmmmO..........",
+    "OmmOOOOmmO..........",
+    "OOO....OOmO.........",
+    ".........OO.........",
+]
+GUITAR_ROUND = GUITAR_NECK + [
+    "..OOOO.......OObbKKO",
+    ".OmmmmO....OObbbOO..",
+    "OmmmmmmOOOObbbOO....",
+    "OmmmmmmmbbbbOO......",
+    "OmmKKmmbbmOO........",
+    "OmmKKmmmmmO.........",
+    "OmmmmmmmmO..........",
+    ".OmmmmmmO...........",
+    "..OOOOOO............",
+]
+SPLATTER = [(6, 12, "R"), (7, 12, "R"), (9, 13, "R"), (6, 13, "R"), (8, 14, "R"), (7, 15, "R"),
+            (9, 16, "R")]
+SPIKES = [(3, 10, "Z"), (4, 11, "Z"), (11, 11, "Z"), (12, 10, "Z"), (6, 17, "Z"), (8, 17, "Z"),
+          (9, 17, "Z")]
+CROSS = [(7, 12, "Z"), (7, 13, "Z"), (7, 14, "Z"), (6, 14, "Z"), (8, 14, "Z"), (7, 15, "Z")]
+ROPE = [(5, 16, "b"), (6, 16, "b"), (7, 16, "b"), (8, 16, "b"), (9, 16, "b"), (10, 16, "b"),
+        (9, 17, "b")]
+# Autres groupes, par style : les musiciens, puis la forme et les couleurs des guitares.
+OTHER_BANDS = {
+    "death": ({
+        "singer": look("ghoul", "8ab060", "8ab060", "d8d4c8", "5a6a3a", logo=SPLATTER),
+        "guitarist": look("curtain", "d8a888", "c04a28", "4a4450", "5a6a3a", logo=SPLATTER),
+        "bassist": look("beard", "f0c0a0", "b86830", "e8e0c8", "6a5a3a", beard="b86830",
+                        logo=SPLATTER),
+        "drummer": look("curtain", "e0a888", "8a5a38", "e0a888", "34303e", logo=SPLATTER),
+    }, GUITAR_AXE, {"guitarist": "a81e2e", "bassist": "7a9a3a"}),
+    "black": ({
+        "singer": look("corpse", "f4f0e6", "4a4660", "2a2632", "2a2632",
+                       logo=SPIKES + CROSS),
+        "guitarist": look("corpse", "f4f0e6", "d8d0b8", "2a2632", "2a2632", logo=SPIKES),
+        "bassist": look("plague", "c8c0b8", "4a4660", "343044", "2a2632", hat="4a4660",
+                        logo=SPIKES),
+        "drummer": look("corpse", "e8e4dc", "4a4660", "e8e4dc", "2a2632", logo=CROSS),
+    }, GUITAR_V, {"guitarist": "e8e4f0", "bassist": "8a2030"}),
+    "doom": ({
+        "singer": look("hermit", "d8b090", "d8d4d0", "6a4a88", "6a4a88", hat="6a4a88",
+                       beard="d8d4d0", logo=ROPE),
+        "guitarist": look("hood", "c8a080", "8a6a48", "8a6a48", "8a6a48", hat="8a6a48",
+                          logo=ROPE),
+        "bassist": look("hood", "a87050", "4a7060", "4a7060", "4a7060", hat="4a7060",
+                        logo=ROPE),
+        "drummer": look("hood", "c8a080", "7a3a48", "7a3a48", "7a3a48", hat="7a3a48"),
+    }, GUITAR_ROUND, {"guitarist": "e0a030", "bassist": "5a88b8"}),
+}
 
 
 class Canvas:
@@ -793,12 +994,12 @@ def draw_dead(person, face="closed"):
     return lying
 
 
-def draw_band_front(name, person, frame):
+def draw_band_front(role, person, frame, guitar=GUITAR):
     """Chanteur, guitariste ou bassiste : quatre images de jeu, deux de pause."""
     c = Canvas(BAND_W, H)
     body = Canvas(W, H)
     playing, bang, drinking = frame < 4, frame in (1, 3), frame == 5
-    singer = name == "band_singer"
+    singer = role == "singer"
     body.blit(LEGS_FRONT[{0: "a", 2: "b"}.get(frame, "idle")], 0, 18)
     draw_torso(body, person, "down", TORSO["down"], 10)
     draw_head(body, person, "down", 0, 4 if bang else 0, bang=bang)
@@ -816,7 +1017,7 @@ def draw_band_front(name, person, frame):
         else:
             c.blit(["OOO", "OZO", "OKO", ".K."] + [".K."] * 7 + ["OOO"], 24, 12)
     else:
-        c.blit(GUITAR, 6, 11)
+        c.blit(guitar, 6, 11)
         c.blit(["SS", "SS"], 19 if frame % 2 else 17, 14)
         c.blit(["OSS", "OSS"], 10, 14 + (2 if frame in (1, 3) else 0))
     if drinking:
@@ -875,12 +1076,44 @@ def draw_drummer(person, frame):
     return c
 
 
-def build_band_sheet(name, person):
-    palette = dict(person["palette"], m=INSTRUMENTS.get(name, "000000"), b="d0a468")
-    frames = [draw_drummer(person, i) if name == "band_drummer"
-              else draw_band_front(name, person, i) for i in range(6)]
+def build_band_sheet(role, person, instrument=None, guitar=GUITAR):
+    palette = dict(person["palette"], m=instrument or "000000", b="d0a468")
+    frames = [draw_drummer(person, i) if role == "drummer"
+              else draw_band_front(role, person, i, guitar) for i in range(6)]
     images = [to_pixels(frame, palette) for frame in frames]
     return [sum((image[y] for image in images), []) for y in range(H)]
+
+
+def build_dive_sheet(singer):
+    palette = dict(singer["palette"], m="000000", b="d0a468")
+    dive = [to_pixels(draw_singer_dive(singer, landed), palette) for landed in (False, True)]
+    return [a + b for a, b in zip(*dive)]
+
+
+def build_smoke():
+    """Fumée de scène, cinq cases de 32x32 : elle monte, cache un musicien, puis se dissipe."""
+    # Boules de fumée : centre et rayon, pour chaque case.
+    frames = [
+        [(10, 28, 4), (17, 27, 5), (23, 29, 3)],
+        [(8, 25, 6), (16, 21, 8), (24, 25, 6), (16, 28, 7)],
+        [(9, 24, 8), (22, 24, 8), (16, 17, 9), (10, 13, 7), (22, 12, 7), (16, 8, 6)],
+        [(7, 17, 6), (25, 16, 6), (15, 8, 6), (12, 26, 5), (22, 27, 4)],
+        [(5, 11, 3), (26, 9, 3), (15, 4, 3), (21, 20, 2)],
+    ]
+    pixels = []
+    for y in range(32):
+        row = []
+        for balls in frames:
+            for x in range(32):
+                inside = [(cx, cy, r) for cx, cy, r in balls
+                          if (x - cx) ** 2 + (y - cy) ** 2 <= r * r]
+                # Éclairée d'en haut : le bas de chaque boule est dans l'ombre.
+                lit = any((x - cx + 1) ** 2 + (y - cy + 2) ** 2 <= (r - 1) ** 2
+                          for cx, cy, r in inside)
+                row.append((0, 0, 0, 0) if not inside else
+                           (212, 208, 220, 255) if lit else (156, 150, 172, 255))
+        pixels.append(row)
+    return pixels
 
 
 def used_poses(name):
@@ -964,15 +1197,20 @@ def main():
     for name, person in LOOKS.items():
         write_png(target / f"{name}.png", build_sheet(name, person))
     for name, person in BAND.items():
-        write_png(target / f"{name}.png", build_band_sheet(name, person))
-    singer = BAND["band_singer"]
-    dive = [to_pixels(draw_singer_dive(singer, landed), dict(singer["palette"], m="000000"))
-            for landed in (False, True)]
-    write_png(target / "band_singer_dive.png", [a + b for a, b in zip(*dive)])
+        write_png(target / f"{name}.png",
+                  build_band_sheet(name.removeprefix("band_"), person, INSTRUMENTS.get(name)))
+    write_png(target / "band_singer_dive.png", build_dive_sheet(BAND["band_singer"]))
+    for style, (members, guitar, colors) in OTHER_BANDS.items():
+        for role, person in members.items():
+            write_png(target / f"band_{style}_{role}.png",
+                      build_band_sheet(role, person, colors.get(role), guitar))
+        write_png(target / f"band_{style}_singer_dive.png", build_dive_sheet(members["singer"]))
+    write_png(target / "smoke.png", build_smoke())
     write_png(target / "blood.png", build_blood())
     write_png(target / "can.png", build_can())
     write_png(target / "blood_drop.png", build_blood_drop())
-    print(f"{len(LOOKS) + len(BAND)} personnages dessinés dans {target}")
+    count = len(LOOKS) + len(BAND) + sum(len(band[0]) for band in OTHER_BANDS.values())
+    print(f"{count} personnages dessinés dans {target}")
 
 
 if __name__ == "__main__":

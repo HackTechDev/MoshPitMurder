@@ -98,6 +98,7 @@ Machine à états, un script par état :
   le bruit pendant un silence ; ballade : couvre mal le bruit
 - Console : coupe ou relance la musique, un PNJ vient réparer (`REPAIR`)
 - `bands.json` : un groupe a `name`, `style` et `chansons` ; une chanson est un nom de fichier, ou un objet `fichier`, `titre`, `duree`, `energie`
+- Musiciens selon le style : `BandLook` (`resources/band_*.tres`, mots cherchés dans `style`), changés dans un nuage de fumée
 
 ### Police
 - Arrive par la sortie 10 s après la fin d'un appel
