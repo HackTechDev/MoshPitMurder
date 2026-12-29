@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/level/campfire.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/props/campfire.png" id="2_sheet"]
+[ext_resource type="Script" path="res://scripts/level/hazard.gd" id="3_hazard"]
+[ext_resource type="Script" path="res://scripts/level/attraction.gd" id="4_attraction"]
 
 [sub_resource type="RectangleShape2D" id="Shape_footprint"]
 size = Vector2(20, 10)
@@ -24,3 +26,17 @@ hframes = 2
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -5)
 shape = SubResource("Shape_footprint")
+
+[node name="Hazard" type="Node2D" parent="." groups=["hazards"]]
+position = Vector2(0, -4)
+script = ExtResource("3_hazard")
+reach = 34.0
+body_offset = Vector2(0, 12)
+body_color = Color(0.32, 0.28, 0.3, 1)
+sound = &"burn"
+line = &"burn"
+
+[node name="Attraction" type="Marker2D" parent="." groups=["attractions"]]
+position = Vector2(0, -5)
+script = ExtResource("4_attraction")
+spots = PackedVector2Array(-22, 0, 22, 0, 0, 16, 0, -16)

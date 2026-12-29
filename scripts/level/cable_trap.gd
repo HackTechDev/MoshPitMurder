@@ -15,6 +15,12 @@ signal player_electrocuted
 var _elapsed: float = -1.0
 
 @onready var _puddle: Sprite2D = $Puddle
+@onready var _hazard: Hazard = $Hazard
+
+
+func _ready() -> void:
+	_hazard.active = false
+	_hazard.global_position = get_puddle_center()
 
 
 func _physics_process(delta: float) -> void:
@@ -22,6 +28,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_elapsed += delta
 	var live: bool = is_live()
+	_hazard.active = live
 	_sprite.frame = 1 if _elapsed < arm_delay + live_duration else 0
 	_puddle.frame = 1 + int(_elapsed * 12.0) % 2 if live else 0
 	if live:

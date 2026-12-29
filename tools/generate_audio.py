@@ -353,7 +353,19 @@ def choke():
     return fade(voice(freqs, EH, 0.3, 65, 0.6), 0.05, 0.3) * (0.6 + 0.4 * np.sin(2 * np.pi * 7 * t))
 
 
+def burn():
+    """Souffle de flammes, puis grésillement."""
+    t = seconds(1.6)
+    rng = np.random.default_rng(66)
+    whoosh = shape(rng.normal(0, 1, len(t)), band(80, 900)) * np.exp(-((t - 0.18) / 0.22) ** 2)
+    pops = (rng.random(len(t)) > 0.9985) * rng.random(len(t))
+    sizzle = shape(rng.normal(0, 1, len(t)), band(3000, 9000)) * np.exp(-t * 2.2)
+    crackle = shape(pops, band(900, 6000))
+    return fade(normalize(whoosh) + 0.25 * normalize(sizzle) + 0.5 * normalize(crackle), 0.01, 0.3)
+
+
 EFFECTS = {
+    "burn": (burn, 0.7),
     "amp_crash": (amp_crash, 0.9), "zap": (zap, 0.55), "can": (can, 0.6), "choke": (choke, 0.4),
     "drum_solo": (drum_solo, 0.8), "desk": (desk, 0.6),
     "crowd_loop": (crowd_loop, 0.6), "cheer": (cheer, 0.7), "song_end": (song_end, 0.9),

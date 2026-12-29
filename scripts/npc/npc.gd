@@ -541,6 +541,25 @@ func _set_disguised(disguised: bool) -> void:
 		_sprite.play_dead()
 
 
+## Pousse le PNJ jusqu'à « target » : il n'y peut plus rien. « on_arrival » est appelée au bout.
+func shove_to(target: Vector2, speed: float, on_arrival: Callable) -> void:
+	set_grabbed(true)
+	collision_layer = 0
+	face_towards(target)
+	_sprite.play_action(&"panic", facing, stats.panic_speed)
+	var duration: float = global_position.distance_to(target) / maxf(speed, 1.0)
+	var tween: Tween = create_tween()
+	tween.tween_property(self, "global_position", target, duration)
+	tween.tween_callback(on_arrival)
+
+
+## Fait disparaître ce corps, qui ne sera jamais retrouvé.
+func vanish() -> void:
+	# Retiré tout de suite : le corps n'est libéré qu'à la fin de la frame.
+	remove_from_group(&"bodies")
+	queue_free()
+
+
 ## Immobilise le PNJ que le joueur étrangle, ou le relâche.
 func set_grabbed(grabbed: bool) -> void:
 	stop()

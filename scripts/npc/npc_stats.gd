@@ -14,6 +14,11 @@ extends Resource
 @export_range(0.0, 60.0, 0.1, "suffix:s") var min_pause: float = 0.5
 @export_range(0.0, 60.0, 0.1, "suffix:s") var max_pause: float = 4.0
 
+## Probabilité d'aller voir une curiosité (feu de camp…) plutôt que de flâner au hasard.
+@export_range(0.0, 1.0, 0.05) var attraction_chance: float = 0.35
+@export_range(0.0, 60.0, 0.1, "suffix:s") var min_visit: float = 6.0
+@export_range(0.0, 60.0, 0.1, "suffix:s") var max_visit: float = 12.0
+
 @export_group("Foule")
 ## Part des PNJ qui rejoignent la fosse pendant un morceau.
 @export_range(0.0, 1.0, 0.05) var pit_ratio: float = 0.75

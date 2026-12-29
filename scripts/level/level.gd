@@ -34,10 +34,12 @@ func _ready() -> void:
 	_hud.restart_requested.connect(_restart)
 	_player.struck.connect(_impact.hit)
 	for trap: Node in get_tree().get_nodes_in_group(&"interactables"):
-		if trap is AmpTrap:
+		if trap.has_signal(&"fell"):
 			trap.fell.connect(_impact.hit)
 		if trap is CableTrap:
 			trap.player_electrocuted.connect(_end_game.bind(false, "Électrocuté !"))
+	for hazard: Hazard in get_tree().get_nodes_in_group(&"hazards"):
+		hazard.received.connect(_impact.hit)
 	_hud.show_targets(_targets_killed, target_count)
 	# Calcul au chargement : la navigation suit toujours les tuiles posées dans l'éditeur.
 	_navigation_region.bake_navigation_polygon(false)

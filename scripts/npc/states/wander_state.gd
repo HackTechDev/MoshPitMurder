@@ -4,6 +4,8 @@ extends NpcState
 ## Il reste aux toilettes si c'est là qu'il est allé pendant le silence.
 
 var _pause_left: float = 0.0
+## Curiosité que le PNJ regarde ou va regarder, ou null.
+var _attraction: Attraction
 
 
 func enter() -> void:
@@ -12,6 +14,7 @@ func enter() -> void:
 
 
 func exit() -> void:
+	_leave_attraction()
 	npc.stop()
 
 
@@ -21,6 +24,8 @@ func physics_update(delta: float) -> void:
 		if npc.is_stuck():
 			_pick_destination()
 		return
+	if _attraction != null:
+		npc.face_towards(_attraction.global_position)
 	_pause_left -= delta
 	if _pause_left <= 0.0:
 		_start_pause()
@@ -32,10 +37,13 @@ func _start_pause() -> void:
 
 
 func _pick_destination() -> void:
+	_leave_attraction()
 	if npc.wander_in_toilets and _pick_toilet():
 		npc.change_state(^"UseToilet")
 	elif npc.wander_in_toilets:
 		npc.move_to_zone(CrowdZone.Kind.TOILETS)
+	elif randf() < npc.stats.attraction_chance and _visit_attraction():
+		_pause_left = randf_range(npc.stats.min_visit, npc.stats.max_visit)
 	elif _should_join_friend():
 		var offset: Vector2 = Vector2.from_angle(randf() * TAU) * npc.stats.friend_distance
 		npc.move_to(npc.friend.global_position + offset)
@@ -43,6 +51,26 @@ func _pick_destination() -> void:
 		npc.move_to(
 			NavigationUtils.random_reachable_point(npc.get_navigation_map(), npc.global_position)
 		)
+
+
+## Se dirige vers une curiosité au hasard. Faux s'il n'y a plus de place.
+func _visit_attraction() -> bool:
+	var attractions: Array[Node] = get_tree().get_nodes_in_group(&"attractions")
+	if attractions.is_empty():
+		return false
+	var attraction: Attraction = attractions.pick_random()
+	var spot: Vector2 = attraction.reserve(npc)
+	if not spot.is_finite():
+		return false
+	_attraction = attraction
+	npc.move_to(spot)
+	return true
+
+
+func _leave_attraction() -> void:
+	if _attraction != null:
+		_attraction.release(npc)
+		_attraction = null
 
 
 func _should_join_friend() -> bool:

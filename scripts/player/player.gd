@@ -31,6 +31,10 @@ signal struck(point: Vector2)
 ## Ouverture de l'angle, dans le dos de la victime.
 @export_range(0.0, 360.0, 1.0, "suffix:°") var back_angle: float = 150.0
 
+@export_group("Pousser")
+## Écart toléré entre la direction de la poussée et celle du danger.
+@export_range(0.0, 360.0, 1.0, "suffix:°") var push_angle: float = 120.0
+
 @export_group("Canettes")
 @export var can_scene: PackedScene
 @export_range(0, 100) var can_count: int = 5
@@ -76,6 +80,9 @@ var _murder_time_left: float = 0.0
 var _trail: BloodTrail
 var _strangled: Npc
 var _strangle_time_left: float = 0.0
+## Personne que le joueur peut pousser en ce moment, et danger où elle tomberait. Null sinon.
+var _push_victim: Npc
+var _push_hazard: Hazard
 var _cans_left: int = 0
 var _throw_cooldown_left: float = 0.0
 var _calls_left: int = 0
@@ -119,6 +126,7 @@ func _physics_process(delta: float) -> void:
 	_murder_time_left = maxf(_murder_time_left - delta, 0.0)
 	_throw_cooldown_left = maxf(_throw_cooldown_left - delta, 0.0)
 	_update_strangling(delta)
+	_update_push()
 	if Input.is_action_just_pressed("carry") and _strangled == null:
 		if is_carrying():
 			_release_body()
@@ -137,7 +145,7 @@ func _physics_process(delta: float) -> void:
 		_carried_body.global_position = global_position + carry_offset
 		_bleed()
 	_outfit_hint.visible = can_change_outfit()
-	_key_hint.visible = not is_carrying() and _find_body_in_reach() != null
+	_key_hint.visible = can_push() or (not is_carrying() and _find_body_in_reach() != null)
 
 	# Uniquement à l'arrêt, les mains libres, et pas pendant un meurtre.
 	_headbanging = (
@@ -168,7 +176,10 @@ func get_suspicion_rate(witness: Npc) -> float:
 func get_incriminating_body() -> Npc:
 	if _strangled != null:
 		return null
-	return _carried_body if is_carrying() else _last_victim
+	if is_carrying():
+		return _carried_body
+	# Un danger a pu faire disparaître la victime.
+	return _last_victim if is_instance_valid(_last_victim) else null
 
 
 ## Vrai si le joueur est pris dans un pogo.
@@ -193,9 +204,9 @@ func find_hiding_spot() -> HidingSpot:
 
 
 ## Objet du décor utilisable à portée, si le joueur a les mains libres et n'est pas près d'un
-## corps. Sinon null.
+## corps ou de quelqu'un à pousser. Sinon null.
 func find_interactable() -> Interactable:
-	if is_carrying() or _costumed or _strangled != null or _find_body_in_reach() != null:
+	if can_push() or is_carrying() or _costumed or _strangled != null or _find_body_in_reach() != null:
 		return null
 	for interactable: Interactable in get_tree().get_nodes_in_group(&"interactables"):
 		if interactable.can_use(global_position):
@@ -215,6 +226,11 @@ func is_costumed() -> bool:
 func set_costumed(costumed: bool) -> void:
 	_costumed = costumed
 	_update_sheet()
+
+
+## Vrai si quelqu'un est à portée, de dos, avec un danger juste derrière lui.
+func can_push() -> bool:
+	return _push_victim != null
 
 
 func get_cans_left() -> int:
@@ -308,8 +324,11 @@ func _find_body_in_reach() -> Npc:
 	return body
 
 
-## Touche d'action, les mains libres : soulève un corps, sinon se sert de l'objet à portée.
+## Touche d'action, les mains libres : pousse quelqu'un, se sert de l'objet à portée, ou soulève un corps.
 func _interact() -> void:
+	if can_push():
+		_push()
+		return
 	var interactable: Interactable = find_interactable()
 	if interactable != null:
 		interactable.use(self)
@@ -467,14 +486,56 @@ func _try_strangle() -> void:
 	var victim: Npc = _find_nearest_victim()
 	if victim == null or _cooldown_left > 0.0:
 		return
-	var direction: Vector2 = global_position.direction_to(victim.global_position)
-	if absf(victim.facing.angle_to(direction)) > deg_to_rad(back_angle) / 2.0:
+	if not _is_behind(victim):
 		return
 	_strangled = victim
 	_strangle_time_left = strangle_duration
-	_facing = direction
+	_facing = global_position.direction_to(victim.global_position)
 	victim.set_grabbed(true)
 	AudioManager.play(&"choke")
+
+
+func _is_behind(victim: Npc) -> bool:
+	var direction: Vector2 = global_position.direction_to(victim.global_position)
+	return absf(victim.facing.angle_to(direction)) <= deg_to_rad(back_angle) / 2.0
+
+
+## Cherche quelqu'un à pousser : au contact, de dos, et le danger dans la direction de la poussée.
+func _update_push() -> void:
+	_push_victim = null
+	_push_hazard = null
+	var hazards: Array[Node] = get_tree().get_nodes_in_group(&"hazards")
+	if hazards.is_empty() or _cooldown_left > 0.0 or not _has_free_hands():
+		return
+	var victim: Npc = _find_nearest_victim()
+	if victim == null or not _is_behind(victim):
+		return
+	var direction: Vector2 = global_position.direction_to(victim.global_position)
+	for hazard: Hazard in hazards:
+		var way: Vector2 = hazard.global_position - victim.global_position
+		if (
+			hazard.is_ready()
+			and way.length() <= hazard.reach
+			and absf(direction.angle_to(way)) <= deg_to_rad(push_angle) / 2.0
+		):
+			_push_victim = victim
+			_push_hazard = hazard
+			return
+
+
+## Pousse la victime dans le danger : aussi visible et bruyant qu'un coup de couteau.
+func _push() -> void:
+	_last_victim = _push_victim
+	_facing = global_position.direction_to(_push_victim.global_position)
+	_cooldown_left = kill_cooldown
+	_murder_time_left = murder_visible_duration
+	_push_hazard.take(_push_victim)
+	_push_victim = null
+	_push_hazard = null
+	AudioManager.play(&"drop")
+	if not ConcertManager.is_song_playing():
+		AudioManager.play(&"death")
+	_alert_listeners()
 
 
 func _update_strangling(delta: float) -> void:

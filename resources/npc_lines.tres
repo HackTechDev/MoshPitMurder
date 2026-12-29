@@ -18,5 +18,6 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"repair": PackedStringArray("Qui a touché à ma console ?", "C'est le jack. Toujours."),
 &"suspicion": PackedStringArray("Il est louche, lui.", "Tu veux ma photo ?"),
 &"photo": PackedStringArray("Une photo avec la mascotte !", "Trop mignon !"),
+&"burn": PackedStringArray("Hum, la merguez.", "Qui a lancé un barbecue ?", "Bien cuit, pour moi."),
 &"leave": PackedStringArray("Quel concert !", "J'entends plus rien.", "Demain, j'ai yoga.")
 })
