@@ -7,6 +7,7 @@ extends Resource
 @export var songs: Array[AudioStream] = []
 ## Nom du groupe et titre affichés pour ces morceaux.
 @export var song_band: String = "Mosh Pit Murder"
+@export var song_style: String = "Thrash metal"
 @export var song_title: String = "Mosh Pit Murder"
 @export var crowd: AudioStream
 @export_range(-60.0, 12.0, 0.5, "suffix:dB") var song_volume: float = -9.0

@@ -22,8 +22,18 @@ func _initialize() -> void:
 	put(dir,'{"groupes":[{"nom":"A","chansons":["a.mp3"]}]}'); am._load_songs(dir); am._song=null
 	change_scene_to_file("res://scenes/level/level.tscn"); await load_level(); cm._time_left=1e9
 	ok("joue la chanson du dossier", am._music.playing and am._music.stream==am._songs[0].stream and am._music.stream is AudioStreamMP3)
-	am._music.stop(); am._song_position=40.0; cm._song_playing=false; cm._time_left=0.0; await wait(3)
-	ok("reprend où elle s'était arrêtée", am._music.playing and am._song_position==40.0 and am._music.get_playback_position()>=39.9, am._music.get_playback_position())
-	am._music.stop(); am._song_position=80.0; cm._song_playing=false; cm._time_left=0.0; await wait(3)
-	ok("fin trop proche : recommence", am._music.playing and am._song_position==0.0 and am._music.get_playback_position()<30.0)
+	am._music.stop(); am._song.resume_position=40.0; cm._song_playing=false; cm._time_left=0.0; await wait(3)
+	ok("reprend où elle s'était arrêtée", am._music.playing and am._song.resume_position==40.0 and am._music.get_playback_position()>=39.9, am._music.get_playback_position())
+	am._music.stop(); am._song.resume_position=80.0; cm._song_playing=false; cm._time_left=0.0; await wait(3)
+	ok("fin trop proche : recommence", am._music.playing and am._song.resume_position==0.0 and am._music.get_playback_position()<30.0)
+	# trois groupes : un autre à chaque morceau, chacun reprend où il s'était arrêté
+	put(dir,'{"groupes":[{"name":"A","style":"Doom","chansons":["a.mp3"]},{"name":"B","chansons":["a.mp3","a.mp3"]},{"name":"C","chansons":["a.mp3"]}]}'); am._load_songs(dir); am._song=null; var suite := []; var pos := {}; var ok_pos := true
+	var alterne := true; var toutes := true
+	for tirage in 100:
+		am._playlist.clear(); am._lineup.clear(); am._song=null; suite.clear(); var jouees := {}
+		for i in 9:
+			var s: SongInfo = am._choose_song(); suite.append(s.band); jouees[s]=1; ok_pos=ok_pos and s.resume_position==pos.get(s,0.0); s.resume_position+=40.0 if s.resume_position<40.0 else -40.0; pos[s]=s.resume_position
+		alterne=alterne and range(8).all(func(i): return suite[i]!=suite[i+1]); toutes=toutes and jouees.size()==4
+	ok("jamais deux fois le même groupe de suite", alterne, suite); ok("toutes les chansons passent", toutes); ok("chacune reprend où elle s'était arrêtée", ok_pos)
+	ok("annonce", am._songs[0].get_announcement()=="A - A (Doom)" and am._songs[1].get_announcement()=="B - A", am._songs[0].get_announcement())
 	quit()

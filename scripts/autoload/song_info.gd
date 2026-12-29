@@ -9,5 +9,13 @@ var band: String = ""
 var style: String = ""
 ## Durée du morceau en secondes, ou 0 pour la durée par défaut du concert.
 var duration: float = 0.0
+## Endroit où elle s'est arrêtée, en secondes : elle reprendra là.
+var resume_position: float = 0.0
 ## De 0 (ballade) à 1 (déchaîné) : attire la foule, couvre le bruit et déclenche les pogos.
 var energy: float = 0.7
+
+
+## Annonce au début d'un morceau : « Groupe - Titre (Style) ».
+func get_announcement() -> String:
+	var text: String = title if band.is_empty() else "%s - %s" % [band, title]
+	return text if style.is_empty() else "%s (%s)" % [text, style]

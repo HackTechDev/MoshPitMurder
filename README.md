@@ -115,7 +115,9 @@ Une chanson peut aussi préciser son titre, la durée du morceau en secondes et 
 {"fichier": "morceau1.mp3", "titre": "Morceau un", "duree": 45, "energie": 0.9}
 ```
 
-Elles remplacent les extraits fournis avec le jeu. Dans la version exportée, ce dossier est à côté de l'exécutable. La version web ne peut pas le lire.
+Un autre groupe joue à chaque morceau, et une longue chanson reprend là où elle s'était arrêtée. Le nom, le titre et le style s'affichent au début du morceau.
+
+Vos chansons remplacent les extraits fournis avec le jeu. Dans la version exportée, ce dossier est à côté de l'exécutable. La version web ne peut pas le lire.
 
 ## Exporter et tester
 

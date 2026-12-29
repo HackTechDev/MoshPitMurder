@@ -11,10 +11,11 @@ var _crowd: AudioStreamPlayer
 var _voices: Array[AudioStreamPlayer] = []
 ## Chansons du dossier « bands », sinon celles de la banque.
 var _songs: Array[SongInfo] = []
+## File des chansons : la prochaine d'un groupe est la première à son nom.
 var _playlist: Array[SongInfo] = []
+## Groupes qui doivent encore jouer avant de recommencer un tour.
+var _lineup: Array[String] = []
 var _song: SongInfo
-## Endroit où la chanson en cours s'est arrêtée, en secondes.
-var _song_position: float = 0.0
 var _last_played: Dictionary[StringName, int] = {}
 var _crowd_tween: Tween
 
@@ -97,46 +98,62 @@ func _load_songs(folder: String) -> void:
 	if _songs.is_empty():
 		_use_bank_songs()
 	_playlist.clear()
+	_lineup.clear()
 
 
 func _use_bank_songs() -> void:
 	_playlist.clear()
+	_lineup.clear()
 	_songs = []
 	for stream: AudioStream in BANK.songs:
 		var song: SongInfo = SongInfo.new()
 		song.stream = stream
 		song.title = BANK.song_title
 		song.band = BANK.song_band
+		song.style = BANK.song_style
 		_songs.append(song)
 
 
 func _stop_music() -> void:
 	if _music.playing:
-		_song_position = _music.get_playback_position()
+		_song.resume_position = _music.get_playback_position()
 	_music.stop()
 
 
-## Chanson du prochain morceau. Une longue chanson continue tant qu'il en reste assez.
+## Chanson du prochain morceau : elle reprend là où elle s'était arrêtée, ou au début s'il n'en
+## reste pas assez.
 func _choose_song() -> SongInfo:
 	if _songs.is_empty():
 		return SongInfo.new()
+	_song = _next_song()
 	var needed: float = ConcertManager.SETTINGS.song_duration
-	if _song != null and _song.duration > 0.0:
+	if _song.duration > 0.0:
 		needed = _song.duration
-	if _song == null or _song.stream.get_length() - _song_position < needed:
-		_song = _next_song()
-		_song_position = 0.0
+	if _song.stream.get_length() - _song.resume_position < needed:
+		_song.resume_position = 0.0
 	return _song
 
 
+## Un autre groupe monte sur scène à chaque morceau, dans un ordre tiré au hasard. Chaque groupe
+## joue toutes ses chansons avant d'en répéter une.
 func _next_song() -> SongInfo:
 	if _playlist.is_empty():
 		_playlist = _songs.duplicate()
 		_playlist.shuffle()
-		# Pas deux fois le même morceau de suite.
-		if _playlist.size() > 1 and _playlist[0] == _song:
-			_playlist.append(_playlist.pop_front())
-	return _playlist.pop_front()
+	if _lineup.is_empty():
+		for song: SongInfo in _songs:
+			if song.band not in _lineup:
+				_lineup.append(song.band)
+		_lineup.shuffle()
+		# Pas deux fois le même groupe de suite.
+		if _song != null and _lineup.size() > 1 and _lineup[0] == _song.band:
+			_lineup.append(_lineup.pop_front())
+	var band: String = _lineup.pop_front()
+	var index: int = _playlist.find_custom(func(song: SongInfo) -> bool: return song.band == band)
+	var next: SongInfo = _playlist.pop_at(index)
+	# La chanson jouée repasse à la fin de la file.
+	_playlist.append(next)
+	return next
 
 
 func _on_song_started() -> void:
@@ -144,7 +161,7 @@ func _on_song_started() -> void:
 	if _song == null:
 		return
 	_music.stream = _song.stream
-	_music.play(_song_position)
+	_music.play(_song.resume_position)
 	play(&"cheer")
 
 

@@ -116,7 +116,7 @@ func _update_announcement(playing: bool) -> void:
 	if level.can_ask_encore():
 		_announcement.text = "Headbang dans la fosse pour un rappel !"
 	elif playing and elapsed >= 0.0 and elapsed <= title_duration and not song.title.is_empty():
-		_announcement.text = "%s - %s" % [song.band, song.title] if song.band else song.title
+		_announcement.text = song.get_announcement()
 	else:
 		_announcement.text = ""
 	var blink: bool = ConcertManager.is_song_ending() and fmod(elapsed * blink_speed, 1.0) < 0.5

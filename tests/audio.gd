@@ -16,7 +16,6 @@ func _initialize() -> void:
 		titres[am._music.stream]=1; cm._time_left=0.0; await wait(3)
 		if i==0:
 			ok("silence : musique coupée, foule", not am._music.playing and am._crowd.playing); ok("accord final", on("song_end")); await wait(150); ok("fondu de la foule", absf(am._crowd.volume_db+14)<0.1, am._crowd.volume_db)
-		am._song_position=40.0 # en accéléré, la chanson n'avance presque pas
 		cm._time_left=0.0; await wait(3)
 	ok("quatre extraits différents", titres.size()==4); ok("reprise", am._music.playing and not am._crowd.playing)
 	var o := Vector2(320,240)
